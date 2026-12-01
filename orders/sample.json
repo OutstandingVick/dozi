@@ -1,0 +1,12 @@
+{
+  "orderId": "DOZI-P1-0001",
+  "usdtPaid": "1.10",
+  "costSheet": [
+    { "role": "tailor", "ngn": "1200" },
+    { "role": "rider", "ngn": "300" }
+  ],
+  "payees": [
+    { "role": "tailor", "address": "0x84aF458CD8F79503ececc815F157208503fc6436", "ngn": "1200" },
+    { "role": "rider", "address": "0x5e632721C8fC55036CA1668f8E12135AF425Ab3b", "ngn": "300" }
+  ]
+}
