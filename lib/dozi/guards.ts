@@ -1,5 +1,7 @@
 import { parseUnits, type Address } from "viem";
 import type { Order } from "./order";
+import type { ReadClaims } from "./doziClaims";
+import { orderIdToBytes32 } from "./doziClaims";
 
 /** Rule-based checks. Each returns a result instead of throwing so a run can report all failures at once. */
 export type GuardResult = { guard: string; ok: boolean; detail: string };
@@ -43,6 +45,24 @@ export function checkFundsCover(order: Order, usdtNeeded: bigint, usdtDecimals: 
   return usdtNeeded <= paid
     ? pass(g, `needs ${usdtNeeded} of ${paid} atomic USD₮ paid`)
     : fail(g, `conversion needs ${usdtNeeded} atomic USD₮ but the order paid only ${paid}`);
+}
+
+/** The order must not already be paid on-chain (DoziClaims.orderPaid). */
+export async function checkNotDuplicate(claims: ReadClaims, orderId: string): Promise<GuardResult> {
+  const g = "duplicate-order";
+  return (await claims.orderPaid(orderIdToBytes32(orderId)))
+    ? fail(g, `order "${orderId}" was already paid`)
+    : pass(g, `order "${orderId}" has not been paid`);
+}
+
+/** Every payee must be on the owner's allowlist in DoziClaims. */
+export async function checkPayeesAllowlisted(claims: ReadClaims, payees: readonly Address[]): Promise<GuardResult> {
+  const g = "payee-allowlist";
+  const results = await Promise.all(payees.map(async (a) => [a, await claims.isPayee(a)] as const));
+  const unknown = results.filter(([, ok]) => !ok).map(([a]) => a);
+  return unknown.length
+    ? fail(g, `not on the owner's payee allowlist: ${unknown.join(", ")}`)
+    : pass(g, `all ${payees.length} payees are allowlisted`);
 }
 
 export type { Address };
