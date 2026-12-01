@@ -2,7 +2,7 @@ import "dotenv/config";
 import { createPublicClient, createWalletClient, http, parseAbi, parseEventLogs } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { celo } from "viem/chains";
-import { withAttribution } from "@celo/attribution-tags";
+import { verifyTx, withAttribution } from "@celo/attribution-tags";
 
 // ERC-8004 Identity Registry on Celo mainnet (chain 42220)
 const IDENTITY_REGISTRY = "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432";
@@ -37,3 +37,6 @@ const [event] = parseEventLogs({ abi, logs: receipt.logs, eventName: "Registered
 
 console.log(`tx: https://celoscan.io/tx/${hash}`);
 console.log(`agentId: ${event?.args.agentId ?? "(see tx logs)"}`);
+
+const decoded = await verifyTx({ client: publicClient, hash });
+console.log(`tag check: ${decoded?.codes.includes(ATTRIBUTION_TAG) ? "OK" : "MISSING"}`);
