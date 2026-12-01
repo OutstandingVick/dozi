@@ -9,16 +9,16 @@ contract PayeesTest is BaseTest {
     event PayeeRemoved(address indexed payee);
 
     function test_ownerAddsPayee() public {
+        address newPayee = makeAddr("supplier");
         vm.expectEmit(address(claims));
-        emit PayeeAdded(tailor);
+        emit PayeeAdded(newPayee);
         vm.prank(owner);
-        claims.addPayee(tailor);
-        assertTrue(claims.isPayee(tailor));
+        claims.addPayee(newPayee);
+        assertTrue(claims.isPayee(newPayee));
     }
 
     function test_ownerRemovesPayee() public {
         vm.startPrank(owner);
-        claims.addPayee(tailor);
         vm.expectEmit(address(claims));
         emit PayeeRemoved(tailor);
         claims.removePayee(tailor);
@@ -33,8 +33,6 @@ contract PayeesTest is BaseTest {
     }
 
     function test_strangerCannotRemovePayee() public {
-        vm.prank(owner);
-        claims.addPayee(tailor);
         vm.prank(stranger);
         vm.expectRevert(DoziClaims.NotOwner.selector);
         claims.removePayee(tailor);
@@ -44,11 +42,10 @@ contract PayeesTest is BaseTest {
         vm.startPrank(owner);
         vm.expectRevert(DoziClaims.ZeroAddress.selector);
         claims.addPayee(address(0));
-        claims.addPayee(tailor);
         vm.expectRevert(abi.encodeWithSelector(DoziClaims.AlreadyPayee.selector, tailor));
         claims.addPayee(tailor);
-        vm.expectRevert(abi.encodeWithSelector(DoziClaims.NotPayee.selector, rider));
-        claims.removePayee(rider);
+        vm.expectRevert(abi.encodeWithSelector(DoziClaims.NotPayee.selector, stranger));
+        claims.removePayee(stranger);
         vm.stopPrank();
     }
 
