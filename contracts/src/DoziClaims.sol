@@ -13,12 +13,18 @@ contract DoziClaims {
     address public immutable owner;
     /// @notice The Dozi agent (session key or EOA) allowed to create claims.
     address public agent;
+    /// @notice Addresses the agent may pay. Managed by the owner only.
+    mapping(address => bool) public isPayee;
 
     error NotOwner();
     error NotAgent();
     error ZeroAddress();
+    error AlreadyPayee(address payee);
+    error NotPayee(address payee);
 
     event AgentSet(address indexed agent);
+    event PayeeAdded(address indexed payee);
+    event PayeeRemoved(address indexed payee);
 
     modifier onlyOwner() {
         if (msg.sender != owner) revert NotOwner();
@@ -43,5 +49,20 @@ contract DoziClaims {
         if (agent_ == address(0)) revert ZeroAddress();
         agent = agent_;
         emit AgentSet(agent_);
+    }
+
+    /// @notice Allow the agent to pay `payee`.
+    function addPayee(address payee) external onlyOwner {
+        if (payee == address(0)) revert ZeroAddress();
+        if (isPayee[payee]) revert AlreadyPayee(payee);
+        isPayee[payee] = true;
+        emit PayeeAdded(payee);
+    }
+
+    /// @notice Stop the agent paying `payee`. Existing claims stay claimable.
+    function removePayee(address payee) external onlyOwner {
+        if (!isPayee[payee]) revert NotPayee(payee);
+        isPayee[payee] = false;
+        emit PayeeRemoved(payee);
     }
 }
