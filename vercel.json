@@ -1,1 +1,0 @@
-{ "outputDirectory": "public", "headers": [{ "source": "/agent.json", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }, { "key": "Content-Type", "value": "application/json" }] }] }
