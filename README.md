@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dozi
 
-## Getting Started
+AI payout agent for Nigerian exporters. When an international order is paid in USD₮, Dozi converts on Textile FX and pays each maker (tailor, supplier, rider) in cNGN within minutes, under an owner-controlled Altana mandate: spend cap, payee list, expiry, one-tap revoke.
 
-First, run the development server:
+## ERC-8004 registration (Celo mainnet)
+
+| | |
+|---|---|
+| Agent ID | **10200** |
+| Identity Registry | [`0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`](https://celoscan.io/address/0x8004A169FB4a3325136EB29fA0ceB6D2e539a432) |
+| Owner | [`0x920F18447a0F97Ac55dA8C8BbcB6e1607B2c40C3`](https://celoscan.io/address/0x920F18447a0F97Ac55dA8C8BbcB6e1607B2c40C3) |
+| Agent card | https://dozi-navy.vercel.app/agent.json |
+| Registration tx | [`0x3eb679d2…4d409416`](https://celoscan.io/tx/0x3eb679d20a3965506c2305c1aa8633537f464df189dc5b941729dc41d4409416) |
+| Attribution tag | `celo_ed5ff827b4f9` (ERC-8021) |
+
+## Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Registering
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`scripts/register.mts` registers the agent card with the Identity Registry and checks the attribution tag on the transaction. It reads `AGENT_PRIVATE_KEY`, `AGENT_URI` and `ATTRIBUTION_TAG` from `.env`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run register
+```
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Running it again mints a new agent ID. Dozi is already registered as 10200.
