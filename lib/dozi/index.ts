@@ -12,5 +12,5 @@ export type { Conversion } from "./verbs/convert";
 export type { Payment, PayeeShare } from "./verbs/pay";
 export type { Receipt, TxEntry, TagCheck, ExtraTx } from "./verbs/receipt";
 
-export { checkCostSheet, checkFundsCover, checkNotDuplicate, checkPayeesAllowlisted } from "./guards";
-export type { GuardResult } from "./guards";
+export { checkCostSheet, checkFundsCover, checkNotDuplicate, checkPayeesAllowlisted, checkRate, envReferenceRate } from "./guards";
+export type { GuardResult, ReferenceRateSource } from "./guards";

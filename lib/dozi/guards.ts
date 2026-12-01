@@ -65,4 +65,36 @@ export async function checkPayeesAllowlisted(claims: ReadClaims, payees: readonl
     : pass(g, `all ${payees.length} payees are allowlisted`);
 }
 
+/** Where the reference rate comes from. Phase 1 reads a fixed value from env (REFERENCE_NGN_PER_USDT). */
+export type ReferenceRateSource = { name: string; ngnPerUsdt(): Promise<string | undefined> };
+
+export function envReferenceRate(value: string | undefined): ReferenceRateSource {
+  return { name: "env:REFERENCE_NGN_PER_USDT", ngnPerUsdt: async () => value };
+}
+
+const FX_DP = 6;
+
+/** Deviation of `rate` from `reference`, in basis points (rounded up). */
+export function deviationBps(rate: string, reference: string): bigint {
+  const r = parseUnits(rate, FX_DP);
+  const ref = parseUnits(reference, FX_DP);
+  if (ref === 0n) throw new Error("reference rate is zero");
+  const diff = r > ref ? r - ref : ref - r;
+  return (diff * 10_000n + ref - 1n) / ref;
+}
+
+/**
+ * The quoted rate (cNGN per USD₮) must be within `maxBps` of the reference rate.
+ * Fails closed: with no reference rate there is nothing to compare against, so the run stops.
+ */
+export async function checkRate(rate: string, source: ReferenceRateSource, maxBps: number): Promise<GuardResult> {
+  const g = "fx-rate";
+  const reference = await source.ngnPerUsdt();
+  if (!reference) return fail(g, `no reference rate from ${source.name}`);
+  const bps = deviationBps(rate, reference);
+  return bps <= BigInt(maxBps)
+    ? pass(g, `rate ${rate} is ${bps} bps from reference ${reference} (max ${maxBps})`)
+    : fail(g, `rate ${rate} is ${bps} bps from reference ${reference}, above the ${maxBps} bps limit`);
+}
+
 export type { Address };
