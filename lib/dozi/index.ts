@@ -11,3 +11,6 @@ export type { Quote, Decimals } from "./verbs/quote";
 export type { Conversion } from "./verbs/convert";
 export type { Payment, PayeeShare } from "./verbs/pay";
 export type { Receipt, TxEntry, TagCheck, ExtraTx } from "./verbs/receipt";
+
+export { checkCostSheet, checkFundsCover } from "./guards";
+export type { GuardResult } from "./guards";
