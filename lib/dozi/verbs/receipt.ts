@@ -106,3 +106,9 @@ export async function verifyReceiptTags(
   );
   return { ...receipt, transactions, allTagged: transactions.every((t) => t.tagCheck.ok) };
 }
+
+/** receipt — build the order receipt and verify the attribution tag on every transaction. */
+export async function receipt(args: Parameters<typeof buildReceipt>[0] & { client: DoziPublicClient }): Promise<Receipt> {
+  const { client, ...rest } = args;
+  return verifyReceiptTags(buildReceipt(rest), client);
+}
