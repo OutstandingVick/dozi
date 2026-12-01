@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "register": "tsx scripts/register.ts"
+    "register": "tsx scripts/register.mts"
   },
   "dependencies": {
     "@celo/attribution-tags": "^0.7.0",
