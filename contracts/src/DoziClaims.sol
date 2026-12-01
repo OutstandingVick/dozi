@@ -43,10 +43,14 @@ contract DoziClaims is ReentrancyGuard {
     error LengthMismatch();
     error EmptyOrder();
     error ZeroAmount();
+    error UnknownClaim(uint256 claimId);
+    error NotClaimPayee();
+    error AlreadySettled(uint256 claimId);
 
     event AgentSet(address indexed agent);
     event PayeeAdded(address indexed payee);
     event PayeeRemoved(address indexed payee);
+    event Claimed(uint256 indexed claimId, address indexed payee, uint256 amount);
     event ClaimCreated(uint256 indexed claimId, bytes32 indexed orderId, address indexed payee, uint256 amount);
 
     modifier onlyOwner() {
@@ -122,5 +126,20 @@ contract DoziClaims is ReentrancyGuard {
             emit ClaimCreated(id, orderId, payee, amount);
         }
         token.safeTransferFrom(msg.sender, address(this), total);
+    }
+
+    /// @notice Withdraw a claim. Only that claim's payee can call this.
+    function claim(uint256 claimId) external nonReentrant {
+        Claim storage c = _openClaim(claimId);
+        if (msg.sender != c.payee) revert NotClaimPayee();
+        c.settled = true;
+        emit Claimed(claimId, c.payee, c.amount);
+        token.safeTransfer(c.payee, c.amount);
+    }
+
+    function _openClaim(uint256 claimId) private view returns (Claim storage c) {
+        c = claims[claimId];
+        if (c.payee == address(0)) revert UnknownClaim(claimId);
+        if (c.settled) revert AlreadySettled(claimId);
     }
 }
