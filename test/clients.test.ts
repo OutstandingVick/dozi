@@ -76,3 +76,10 @@ test("every transaction from the wallet client ends with the attribution suffix"
   }
   assert.ok(parseTransaction(sent[1]).data?.startsWith("0x095ea7b3"));
 });
+
+test("altana mode refuses to start instead of faking a session key", async () => {
+  const { createSigner, AltanaNotReadyError } = await import("../lib/dozi/signer");
+  const cfg = loadConfig({ ATTRIBUTION_TAG: TAG, AGENT_PRIVATE_KEY: key, AGENT_MODE: "altana" });
+  assert.throws(() => createSigner(cfg), AltanaNotReadyError);
+  assert.equal(createSigner(loadConfig({ ATTRIBUTION_TAG: TAG, AGENT_PRIVATE_KEY: key })).account.address, account.address);
+});

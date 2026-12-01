@@ -1,7 +1,7 @@
 import { createPublicClient, createWalletClient, http, type Account, type Chain, type Transport } from "viem";
-import { privateKeyToAccount } from "viem/accounts";
 import { withAttribution } from "@celo/attribution-tags";
 import { chainOf, type DoziConfig } from "./config";
+import { createSigner, type DoziSigner } from "./signer";
 
 export class MissingAttributionTagError extends Error {
   constructor() {
@@ -35,7 +35,8 @@ export function createDoziPublicClient(config: DoziConfig) {
 
 export type DoziPublicClient = ReturnType<typeof createDoziPublicClient>;
 
-export function createDoziClients(config: DoziConfig, account: Account = privateKeyToAccount(config.AGENT_PRIVATE_KEY)) {
+export function createDoziClients(config: DoziConfig, signer: DoziSigner = createSigner(config)) {
+  const { account } = signer;
   const chain = chainOf(config);
   const publicClient = createDoziPublicClient(config);
   const walletClient = createTaggedWalletClient({
@@ -44,5 +45,5 @@ export function createDoziClients(config: DoziConfig, account: Account = private
     transport: http(config.RPC_URL),
     attributionTag: config.ATTRIBUTION_TAG,
   });
-  return { publicClient, walletClient, account };
+  return { publicClient, walletClient, account, signer };
 }
