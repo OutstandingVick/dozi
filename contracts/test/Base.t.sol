@@ -14,10 +14,11 @@ abstract contract BaseTest is Test {
     address internal tailor = makeAddr("tailor");
     address internal rider = makeAddr("rider");
     address internal stranger = makeAddr("stranger");
+    uint256 internal constant RECLAIM_DELAY = 30 days;
 
     function setUp() public virtual {
         cngn = new MockCNGN();
-        claims = new DoziClaims(cngn, owner, agent);
+        claims = new DoziClaims(cngn, owner, agent, RECLAIM_DELAY);
         vm.startPrank(owner);
         claims.addPayee(tailor);
         claims.addPayee(rider);

@@ -3,12 +3,13 @@ pragma solidity 0.8.28;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
 /// @title DoziClaims
 /// @notice Holds cNGN for makers until they claim it. Only the Dozi agent can lock funds,
 ///         and only to payees the owner has allowlisted.
-contract DoziClaims is ReentrancyGuard {
+contract DoziClaims is ReentrancyGuard, Pausable {
     using SafeERC20 for IERC20;
 
     struct Claim {
@@ -25,6 +26,8 @@ contract DoziClaims is ReentrancyGuard {
     address public immutable owner;
     /// @notice The Dozi agent (session key or EOA) allowed to create claims.
     address public agent;
+    /// @notice Seconds after creation before the owner may reclaim an unclaimed claim.
+    uint256 public immutable reclaimDelay;
     /// @notice Addresses the agent may pay. Managed by the owner only.
     mapping(address => bool) public isPayee;
     /// @notice True once an order has been paid. An order can be paid only once.
@@ -46,11 +49,13 @@ contract DoziClaims is ReentrancyGuard {
     error UnknownClaim(uint256 claimId);
     error NotClaimPayee();
     error AlreadySettled(uint256 claimId);
+    error ReclaimTooEarly(uint256 claimId, uint256 availableAt);
 
     event AgentSet(address indexed agent);
     event PayeeAdded(address indexed payee);
     event PayeeRemoved(address indexed payee);
     event Claimed(uint256 indexed claimId, address indexed payee, uint256 amount);
+    event Reclaimed(uint256 indexed claimId, address indexed to, uint256 amount);
     event ClaimCreated(uint256 indexed claimId, bytes32 indexed orderId, address indexed payee, uint256 amount);
 
     modifier onlyOwner() {
@@ -63,11 +68,12 @@ contract DoziClaims is ReentrancyGuard {
         _;
     }
 
-    constructor(IERC20 token_, address owner_, address agent_) {
+    constructor(IERC20 token_, address owner_, address agent_, uint256 reclaimDelay_) {
         if (address(token_) == address(0) || owner_ == address(0) || agent_ == address(0)) revert ZeroAddress();
         token = token_;
         owner = owner_;
         agent = agent_;
+        reclaimDelay = reclaimDelay_;
         emit AgentSet(agent_);
     }
 
@@ -98,6 +104,7 @@ contract DoziClaims is ReentrancyGuard {
     function createClaims(bytes32 orderId, address[] calldata payees, uint256[] calldata amounts)
         external
         onlyAgent
+        whenNotPaused
         nonReentrant
         returns (uint256 firstClaimId)
     {
@@ -129,12 +136,32 @@ contract DoziClaims is ReentrancyGuard {
     }
 
     /// @notice Withdraw a claim. Only that claim's payee can call this.
-    function claim(uint256 claimId) external nonReentrant {
+    function claim(uint256 claimId) external whenNotPaused nonReentrant {
         Claim storage c = _openClaim(claimId);
         if (msg.sender != c.payee) revert NotClaimPayee();
         c.settled = true;
         emit Claimed(claimId, c.payee, c.amount);
         token.safeTransfer(c.payee, c.amount);
+    }
+
+    /// @notice Return an unclaimed claim to the owner once `reclaimDelay` has passed.
+    /// @dev Works while paused, so funds can always be recovered.
+    function reclaim(uint256 claimId) external onlyOwner nonReentrant {
+        Claim storage c = _openClaim(claimId);
+        uint256 availableAt = uint256(c.createdAt) + reclaimDelay;
+        if (block.timestamp < availableAt) revert ReclaimTooEarly(claimId, availableAt);
+        c.settled = true;
+        emit Reclaimed(claimId, owner, c.amount);
+        token.safeTransfer(owner, c.amount);
+    }
+
+    /// @notice Kill switch: stops new claims and withdrawals.
+    function pause() external onlyOwner {
+        _pause();
+    }
+
+    function unpause() external onlyOwner {
+        _unpause();
     }
 
     function _openClaim(uint256 claimId) private view returns (Claim storage c) {
