@@ -1,10 +1,14 @@
 import { formatUnits, type Address, type Hash } from "viem";
+import { verifyTx } from "@celo/attribution-tags";
+import type { DoziPublicClient } from "../clients";
 import { EXPLORERS, type ChainId } from "../config";
 import type { Decimals } from "./quote";
 import type { Conversion } from "./convert";
 import type { Payment } from "./pay";
 
-export type TxEntry = { label: string; hash: Hash; url: string; expectRevert?: boolean };
+export type TagCheck = { ok: boolean; codes: string[] };
+
+export type TxEntry = { label: string; hash: Hash; url: string; expectRevert?: boolean; tagCheck?: TagCheck };
 
 export type Receipt = {
   version: 1;
@@ -24,6 +28,8 @@ export type Receipt = {
   payees: { address: Address; amount: string; claimId: string }[];
   totalCngn: string;
   transactions: TxEntry[];
+  /** Set by verifyReceiptTags: true only when every transaction carries the attribution tag. */
+  allTagged?: boolean;
 };
 
 export type ExtraTx = { label: string; hash: Hash; expectRevert?: boolean };
@@ -78,4 +84,25 @@ export function buildReceipt(args: {
       ...(args.extra ?? []).map((x) => entry(x.label, x.hash, x.expectRevert)),
     ],
   };
+}
+
+type Verifier = (args: { client: DoziPublicClient; hash: Hash }) => Promise<{ codes: string[] } | null>;
+
+/**
+ * Run verifyTx on every transaction in the receipt and record whether it carries
+ * `receipt.attributionTag`. Reverted transactions are checked too: the tag is in the calldata.
+ */
+export async function verifyReceiptTags(
+  receipt: Receipt,
+  client: DoziPublicClient,
+  verifier: Verifier = verifyTx as unknown as Verifier,
+): Promise<Receipt> {
+  const transactions = await Promise.all(
+    receipt.transactions.map(async (tx) => {
+      const decoded = await verifier({ client, hash: tx.hash }).catch(() => null);
+      const codes = decoded?.codes ?? [];
+      return { ...tx, tagCheck: { ok: codes.includes(receipt.attributionTag), codes } };
+    }),
+  );
+  return { ...receipt, transactions, allTagged: transactions.every((t) => t.tagCheck.ok) };
 }
