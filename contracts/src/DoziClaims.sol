@@ -164,7 +164,7 @@ contract DoziClaims is ReentrancyGuard, Pausable {
         _unpause();
     }
 
-    function _openClaim(uint256 claimId) private view returns (Claim storage c) {
+    function _openClaim(uint256 claimId) internal view returns (Claim storage c) {
         c = claims[claimId];
         if (c.payee == address(0)) revert UnknownClaim(claimId);
         if (c.settled) revert AlreadySettled(claimId);
