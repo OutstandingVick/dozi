@@ -1,30 +1,58 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import { useState } from "react";
+import { verifyTypedData, type Hex } from "viem";
+import { MakerShell } from "@/components/maker/MakerShell";
+import { useMaker } from "@/components/maker/useMaker";
 
-// Web3Auth is browser-only and needs a client ID, so never render it on the server.
-const App = dynamic(
-  async () => {
-    const [{ Providers }, { default: LoginTest }] = await Promise.all([import("./providers"), import("./LoginTest")]);
-    return function Wrapped() {
-      return (
-        <Providers>
-          <LoginTest />
-        </Providers>
-      );
-    };
-  },
-  { ssr: false },
-);
+const PROBE = {
+  domain: { name: "Dozi sign-in check", version: "1", chainId: 42220 },
+  types: { Check: [{ name: "message", type: "string" }] },
+  primaryType: "Check",
+  message: { message: "I can sign on Celo" },
+} as const;
 
-export default function Page() {
-  if (!process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID) {
+function Inner() {
+  const m = useMaker();
+  const [sig, setSig] = useState<{ sig: Hex; ok: boolean }>();
+  if (!m.isConnected)
     return (
-      <main className="mx-auto max-w-md p-8 font-mono text-sm">
-        <h1 className="mb-4 text-xl font-bold">Google sign-in wallet test</h1>
-        <p>Set NEXT_PUBLIC_WEB3AUTH_CLIENT_ID in .env.local and restart the dev server.</p>
-      </main>
+      <>
+        <button className="rounded bg-black px-4 py-2 text-white disabled:opacity-50 dark:bg-white dark:text-black" disabled={m.loading} onClick={m.login}>
+          {m.loading ? "Connecting…" : "Sign in with Google"}
+        </button>
+        {m.error && <p className="mt-3 text-red-600">{m.error}</p>}
+      </>
     );
-  }
-  return <App />;
+  return (
+    <div className="space-y-3">
+      <p>
+        Celo address: <span className="break-all">{m.address}</span>
+      </p>
+      <button
+        className="rounded border px-3 py-1"
+        onClick={async () => {
+          const s = await m.sign(PROBE);
+          setSig({ sig: s, ok: await verifyTypedData({ address: m.address!, signature: s, ...PROBE }) });
+        }}
+      >
+        Sign a test message
+      </button>
+      {sig && <p>Signature {sig.ok ? "✔ verifies for this address" : "✖ does not verify"}</p>}
+      <button className="rounded border px-3 py-1" onClick={m.logout}>
+        Sign out
+      </button>
+    </div>
+  );
+}
+
+export default function LoginTest() {
+  return (
+    <main className="mx-auto max-w-md px-4 py-10 font-mono text-sm">
+      <h1 className="mb-6 text-xl font-bold">Google sign-in check</h1>
+      <MakerShell>
+        <Inner />
+      </MakerShell>
+    </main>
+  );
 }

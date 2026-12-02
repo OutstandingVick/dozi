@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-export const metadata = { title: "Dozi · Google sign-in test" };
+export const metadata = { title: "Dozi · Sign-in check" };
 
-export default function LoginTestLayout({ children }: { children: ReactNode }) {
+export default function Layout({ children }: { children: ReactNode }) {
   return children;
 }
