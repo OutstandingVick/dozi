@@ -1,12 +1,16 @@
-import { formatUnits } from "viem";
-import { checkCostSheet, checkNotDuplicate, checkPayeesAllowlisted, type GuardResult } from "./guards";
+import { formatUnits, type Address } from "viem";
+import { convert, pay, quote, receipt, type Conversion, type PayeeShare, type Payment, type Quote, type Receipt } from "./index";
+import type { DoziPublicClient, TaggedWalletClient } from "./clients";
+import type { ChainId } from "./config";
+import type { TextileClient } from "./textile";
+import { checkCostSheet, checkFundsCover, checkNotDuplicate, checkPayeesAllowlisted, checkRate, type GuardResult, type ReferenceRateSource } from "./guards";
 import type { ReadClaims } from "./doziClaims";
 import { analyzeNote } from "./llm/analyzeNote";
 import type { LlmClient } from "./llm/client";
 import { explainDecision } from "./llm/explainDecision";
 import { parseOrder, payeeShares, type Order } from "./order";
 import { logEvent, type Db } from "./store/db";
-import { getInvoice, transition, type Invoice, type InvoiceStatus } from "./store/invoices";
+import { getInvoice, listInvoices, transition, type Invoice, type InvoiceStatus } from "./store/invoices";
 import { getProduct, type Product } from "./store/products";
 import type { Decimals } from "./verbs/quote";
 
@@ -39,7 +43,7 @@ export type AgentDeps = {
   onHold?: (invoice: Invoice, reasons: string[], explanation: string) => Promise<void> | void;
 };
 
-export type ProcessResult = { invoiceId: string; status: InvoiceStatus | "ready"; reasons: string[] };
+export type ProcessResult = { invoiceId: string; status: InvoiceStatus | "ready"; reasons: string[]; order?: Order; shares?: ReturnType<typeof payeeShares> };
 
 /**
  * Checks that decide whether an order may be paid. Rule-based guards and the note check run
@@ -91,8 +95,124 @@ export async function processInvoice(deps: AgentDeps, invoiceId: string, opts: {
   if (!invoice) throw new Error(`unknown invoice ${invoiceId}`);
   if (invoice.status !== "paid") return { invoiceId, status: invoice.status, reasons: [`invoice is ${invoice.status}, not paid`] };
 
-  const { reasons } = await checkOrder(deps, invoice, opts);
+  const { order, shares, reasons } = await checkOrder(deps, invoice, opts);
   if (reasons.length) return holdOrder(deps, invoice, reasons);
   logEvent(deps.db, invoice.id, "order.ready", "all checks passed");
-  return { invoiceId, status: "ready", reasons: [] };
+  return { invoiceId, status: "ready", reasons: [], order, shares };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Settlement: quote -> convert -> pay -> receipt, through the four verbs only.
+// ---------------------------------------------------------------------------------------------
+
+/** The money-moving side, as four calls. The real one wraps lib/dozi's verbs; tests fake it. */
+export type Executor = {
+  quote(cngnOut: bigint): Promise<Quote>;
+  cancel(q: Quote): Promise<void>;
+  convert(q: Quote): Promise<Conversion>;
+  pay(orderId: string, shares: PayeeShare[]): Promise<Payment>;
+  receipt(conversion: Conversion, payment: Payment): Promise<Receipt>;
+};
+
+export type SettleDeps = AgentDeps & { exec: Executor; referenceRate: ReferenceRateSource; maxRateBps: number };
+
+const errMsg = (e: unknown) => (e instanceof Error ? e.message.split("\n")[0] : String(e));
+
+/** Settle a ready order. Every step is logged; a failure after conversion is recoverable (see resumeOrder). */
+export async function settleOrder(deps: SettleDeps, invoiceId: string, opts: { ownerApproved?: boolean } = {}): Promise<ProcessResult> {
+  const checked = await processInvoice(deps, invoiceId, opts);
+  if (checked.status !== "ready" || !checked.order || !checked.shares) return checked;
+  const invoice = getInvoice(deps.db, invoiceId)!;
+  const { order, shares } = checked;
+  const cngnOut = shares.reduce((s, p) => s + p.amount, 0n);
+
+  let q: Quote;
+  try {
+    q = await deps.exec.quote(cngnOut);
+  } catch (e) {
+    transition(deps.db, invoiceId, "paid", "failed");
+    logEvent(deps.db, invoiceId, "order.failed", `quote failed: ${errMsg(e)}`);
+    return { invoiceId, status: "failed", reasons: [errMsg(e)] };
+  }
+  logEvent(deps.db, invoiceId, "order.quoted", `${q.usdtIn} atomic USD₮ -> ${q.cngnOut} atomic cNGN at ${q.rate}`, { usdtIn: q.usdtIn, cngnOut: q.cngnOut, rate: q.rate });
+
+  const priced = [checkFundsCover(order, q.usdtIn, deps.decimals.usdt), await checkRate(q.rate, deps.referenceRate, deps.maxRateBps)];
+  for (const g of priced) logEvent(deps.db, invoiceId, g.ok ? "guard.passed" : "guard.failed", `${g.guard}: ${g.detail}`);
+  const failed = priced.filter((g) => !g.ok);
+  if (failed.length) {
+    await deps.exec.cancel(q).catch(() => undefined);
+    return holdOrder(deps, invoice, failed.map((g) => `${g.guard}: ${g.detail}`));
+  }
+
+  let conversion: Conversion;
+  try {
+    conversion = await deps.exec.convert(q);
+  } catch (e) {
+    transition(deps.db, invoiceId, "paid", "failed");
+    logEvent(deps.db, invoiceId, "order.failed", `convert failed: ${errMsg(e)}`, { stage: "convert", hash: (e as { hash?: string }).hash });
+    return { invoiceId, status: "failed", reasons: [errMsg(e)] };
+  }
+  logEvent(deps.db, invoiceId, "order.converted", `swap ${conversion.swapHash}`, conversion);
+
+  return finishOrder(deps, invoiceId, "paid", conversion, shares);
+}
+
+/** pay + receipt after a successful conversion. Shared by settle and resume. */
+async function finishOrder(deps: SettleDeps, invoiceId: string, from: "paid" | "failed", conversion: Conversion, shares: PayeeShare[]): Promise<ProcessResult> {
+  let payment: Payment;
+  try {
+    payment = await deps.exec.pay(invoiceId, shares);
+  } catch (e) {
+    if (from === "paid") transition(deps.db, invoiceId, "paid", "failed");
+    logEvent(deps.db, invoiceId, "order.failed", `pay failed after conversion: ${errMsg(e)}`, { stage: "pay", swapHash: conversion.swapHash });
+    return { invoiceId, status: "failed", reasons: [errMsg(e)] };
+  }
+  logEvent(deps.db, invoiceId, "order.paid", `createClaims ${payment.createHash}`, payment);
+
+  const receipt = await deps.exec.receipt(conversion, payment);
+  transition(deps.db, invoiceId, from, "settled", { orderId: invoiceId, receipt });
+  logEvent(deps.db, invoiceId, "order.settled", receipt.allTagged ? "settled; every tx carries the attribution tag" : "settled; WARNING: a tx is missing the attribution tag", {
+    allTagged: receipt.allTagged,
+    explanation: await explainDecision({ kind: "order.settled", reason: "settled" }, deps.llm),
+  });
+  return { invoiceId, status: "settled", reasons: [] };
+}
+
+/** Settle every paid invoice, oldest first. */
+export async function runAgent(deps: SettleDeps): Promise<ProcessResult[]> {
+  const paid = listInvoices(deps.db, "paid").reverse();
+  const results: ProcessResult[] = [];
+  for (const inv of paid) results.push(await settleOrder(deps, inv.id));
+  return results;
+}
+
+/** The real executor: lib/dozi's four verbs with Dozi's tagged clients. */
+export function verbExecutor(ctx: {
+  publicClient: DoziPublicClient;
+  walletClient: TaggedWalletClient;
+  textile: TextileClient;
+  chainId: ChainId;
+  claimsAddress: Address;
+  attributionTag: string;
+  decimals: Decimals;
+}): Executor {
+  return {
+    quote: (cngnOut) => quote({ textile: ctx.textile, chainId: ctx.chainId, cngnOut, decimals: ctx.decimals, account: ctx.walletClient.account }),
+    cancel: async (q) => {
+      if (q.firm) await ctx.textile.cancel(q.firm.rfqId, q.firm.claimToken);
+    },
+    convert: (q) => convert({ publicClient: ctx.publicClient, walletClient: ctx.walletClient, textile: ctx.textile, quote: q }),
+    pay: (orderId, payees) => pay({ publicClient: ctx.publicClient, walletClient: ctx.walletClient, claimsAddress: ctx.claimsAddress, orderId, payees }),
+    receipt: (conversion, payment) =>
+      receipt({
+        client: ctx.publicClient,
+        chainId: ctx.chainId,
+        agent: ctx.walletClient.account.address,
+        claimsContract: ctx.claimsAddress,
+        attributionTag: ctx.attributionTag,
+        decimals: ctx.decimals,
+        conversion,
+        payment,
+      }),
+  };
 }
