@@ -26,7 +26,9 @@ export type PublicReceipt = {
   rate: string;
   totalNaira: string;
   makers: { label: string; role: string | null; naira: string; claimId: string; claimed: boolean | null; claimPath: string }[];
-  transactions: { label: string; hash: string; url: string; tagged: boolean | null; codes: string[] }[];
+  /** tagged: true/false = verifyTx result for a Dozi-sent tx; null = not Dozi's (the customer's own payment). */
+  transactions: { label: string; hash: string; url: string; tagged: boolean | null; codes: string[]; doziSent: boolean; expectRevert?: boolean }[];
+  attributionTag: string;
   allTagged: boolean | null;
   contract: Address;
 };
@@ -35,7 +37,11 @@ export type PublicReceipt = {
  * The public receipt for a settled order. Makers appear by label only (no addresses, names or
  * phone numbers beyond the label the seller chose). Claim status is read live from the contract.
  */
-export async function publicReceipt(db: Db, orderId: string, opts: { v1Address?: string; rpcUrl?: string } = {}): Promise<PublicReceipt | undefined> {
+export async function publicReceipt(
+  db: Db,
+  orderId: string,
+  opts: { v1Address?: string; rpcUrl?: string; attributionTag?: string; verify?: (hash: `0x${string}`) => Promise<string[]> } = {},
+): Promise<PublicReceipt | undefined> {
   const inv = await getInvoice(db, orderId);
   if (!inv || inv.status !== "settled" || !inv.receipt) return undefined;
   const r = inv.receipt as StoredReceipt;
@@ -56,9 +62,16 @@ export async function publicReceipt(db: Db, orderId: string, opts: { v1Address?:
       return { label: who?.label ?? `Maker ${i + 1}`, role: who?.role ?? null, naira: p.amount, claimId: p.claimId, claimed, claimPath: `/claim/${p.claimId}${v1 ? "?v=1" : ""}` };
     }),
   );
-  const claimTxs = relays
-    .filter((x) => r.payees.some((p) => p.claimId === x.claim_id))
-    .map((x) => ({ label: `claim #${x.claim_id} (gasless, relayed)`, hash: x.tx_hash, url: `https://celoscan.io/tx/${x.tx_hash}`, tagged: null as boolean | null, codes: [] as string[] }));
+  const tag = opts.attributionTag ?? (r as { attributionTag?: string }).attributionTag ?? "";
+  // Gasless claims happen after the receipt was written: verify their tags live.
+  const claimTxs = await Promise.all(
+    relays
+      .filter((x) => r.payees.some((p) => p.claimId === x.claim_id))
+      .map(async (x) => {
+        const codes = opts.verify ? await opts.verify(x.tx_hash as `0x${string}`).catch(() => [] as string[]) : [];
+        return { label: `claim #${x.claim_id} (gasless, relayed)`, hash: x.tx_hash, url: `https://celoscan.io/tx/${x.tx_hash}`, tagged: opts.verify ? codes.includes(tag) : null, codes, doziSent: true };
+      }),
+  );
 
   return {
     orderId,
@@ -71,11 +84,12 @@ export async function publicReceipt(db: Db, orderId: string, opts: { v1Address?:
     totalNaira: r.totalCngn,
     makers,
     transactions: [
-      ...(inv.payTxHash ? [{ label: "customer payment (USD₮)", hash: inv.payTxHash, url: `https://celoscan.io/tx/${inv.payTxHash}`, tagged: null, codes: [] }] : []),
-      ...r.transactions.map((t) => ({ label: t.label, hash: t.hash, url: t.url, tagged: t.tagCheck ? t.tagCheck.ok : null, codes: t.tagCheck?.codes ?? [] })),
+      ...(inv.payTxHash ? [{ label: "customer payment (USD₮)", hash: inv.payTxHash, url: `https://celoscan.io/tx/${inv.payTxHash}`, tagged: null, codes: [], doziSent: false }] : []),
+      ...r.transactions.map((t) => ({ label: t.label, hash: t.hash, url: t.url, tagged: t.tagCheck ? t.tagCheck.ok : null, codes: t.tagCheck?.codes ?? [], doziSent: true, expectRevert: t.expectRevert })),
       ...claimTxs,
     ],
-    allTagged: r.allTagged ?? null,
+    allTagged: [...r.transactions.map((t) => t.tagCheck?.ok ?? false), ...claimTxs.map((c) => c.tagged ?? false)].every(Boolean),
+    attributionTag: tag,
     contract,
   };
 }

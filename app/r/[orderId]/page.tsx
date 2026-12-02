@@ -2,6 +2,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { createPublicClient, http } from "viem";
+import { celo } from "viem/chains";
+import { verifyTx } from "@celo/attribution-tags";
 import { V1 } from "@/lib/dozi/deployments";
 import { publicReceipt } from "@/lib/dozi/publicReceipt";
 import { serverDb } from "@/lib/dozi/server";
@@ -24,7 +27,13 @@ export default function ReceiptPage({ params }: { params: Promise<{ orderId: str
 async function Receipt({ params }: { params: Promise<{ orderId: string }> }) {
   await connection();
   const { orderId } = await params;
-  const r = await publicReceipt(await serverDb(), orderId, { v1Address: V1.address, rpcUrl: process.env.RPC_URL });
+  const client = createPublicClient({ chain: celo, transport: http(process.env.RPC_URL) });
+  const r = await publicReceipt(await serverDb(), orderId, {
+    v1Address: V1.address,
+    rpcUrl: process.env.RPC_URL,
+    attributionTag: process.env.ATTRIBUTION_TAG ?? process.env.NEXT_PUBLIC_ATTRIBUTION_TAG,
+    verify: async (hash) => (await verifyTx({ client, hash }))?.codes ?? [],
+  });
   if (!r) notFound();
 
   return (
@@ -78,14 +87,24 @@ async function Receipt({ params }: { params: Promise<{ orderId: string }> }) {
       </section>
 
       <section>
-        <h2 className="mb-2 font-bold">Every transaction</h2>
-        <ul className="space-y-1 font-mono text-xs">
+        <h2 className="mb-1 font-bold">Every transaction</h2>
+        <p className="mb-2 text-xs text-neutral-500">
+          {r.allTagged ? "✔ " : "✖ "}Every transaction Dozi sent carries its ERC-8021 attribution tag <code>{r.attributionTag}</code>, checked with <code>verifyTx</code>.
+        </p>
+        <ul className="divide-y rounded-lg border">
           {r.transactions.map((t) => (
-            <li key={t.hash} className="flex flex-wrap items-baseline gap-x-2">
-              <span className="font-sans text-sm">{t.label}</span>
-              <a className="underline" href={t.url} target="_blank" rel="noreferrer">
-                {short(t.hash)}
-              </a>
+            <li key={t.hash} className="flex flex-wrap items-center justify-between gap-2 p-2">
+              <span className="text-sm">
+                {t.label}
+                {t.expectRevert && <span className="text-neutral-500"> (reverted by design)</span>}
+                <br />
+                <a className="font-mono text-xs underline" href={t.url} target="_blank" rel="noreferrer">
+                  {short(t.hash)}
+                </a>
+              </span>
+              <span className={`text-xs ${!t.doziSent ? "text-neutral-500" : t.tagged ? "text-green-600" : "text-red-600"}`} title={t.codes.join(", ")}>
+                {!t.doziSent ? "customer's tx" : t.tagged ? `✔ ${r.attributionTag}` : "✖ tag missing"}
+              </span>
             </li>
           ))}
         </ul>
