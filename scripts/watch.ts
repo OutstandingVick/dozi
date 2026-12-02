@@ -1,8 +1,10 @@
 /**
- * Watch the agent wallet for USD₮ payments and match them to open invoices.
+ * Watch the agent wallet for USD₮ payments, match them to open invoices, and run the agent:
+ * checks -> (hold | quote -> convert -> pay -> receipt). No manual command per order.
  *
  *   npx tsx scripts/watch.ts                 poll every 5 s (Ctrl+C to stop)
  *   npx tsx scripts/watch.ts --once          one poll, then exit
+ *   npx tsx scripts/watch.ts --no-agent      only match payments (don't settle)
  *   WATCH_START_BLOCK=84300000               first-run start block (default: current head, no backfill)
  */
 import "dotenv/config";
@@ -11,6 +13,8 @@ import { loadConfig } from "../lib/dozi/config";
 import { createSigner } from "../lib/dozi/signer";
 import { openDb } from "../lib/dozi/store/db";
 import { matchTransfers, pollTransfers, type WatchClient } from "../lib/dozi/watcher";
+import { resumeFailed, runAgent } from "../lib/dozi/agent";
+import { liveAgentDeps } from "../lib/dozi/runtime";
 
 const INTERVAL_MS = Number(process.env.WATCH_INTERVAL_MS ?? 5_000);
 
@@ -20,6 +24,11 @@ async function main() {
   const agent = createSigner(config).account.address;
   const db = openDb();
   const once = process.argv.includes("--once");
+  const agentOn = !process.argv.includes("--no-agent");
+  const deps = agentOn
+    ? await liveAgentDeps(config, db, (inv, reasons, explanation) => console.log(`⏸ held ${inv.id}: ${explanation}`))
+    : undefined;
+  if (deps) console.log(`agent on · LLM: ${deps.llm?.provider ?? "none (regex checks only)"} · mode ${config.AGENT_MODE}`);
   const startBlock = process.env.WATCH_START_BLOCK ? BigInt(process.env.WATCH_START_BLOCK) : undefined;
 
   console.log(`watching USD₮ transfers to ${agent} on ${config.CHAIN_ID}${once ? " (once)" : ` every ${INTERVAL_MS / 1000}s`}`);
@@ -39,6 +48,11 @@ async function main() {
         else console.log(`? unmatched transfer: ${amt}`);
       }
       commit();
+      if (deps) {
+        for (const r of [...(await resumeFailed(deps)), ...(await runAgent(deps))]) {
+          console.log(`${r.status === "settled" ? "✔" : r.status === "held" ? "⏸" : "✖"} order ${r.invoiceId}: ${r.status}${r.reasons.length ? ` (${r.reasons.join("; ")})` : ""}`);
+        }
+      }
       if (transfers.length === 0 && once) console.log(`no new transfers up to block ${toBlock}`);
     } catch (e) {
       console.error(`poll failed (will retry): ${e instanceof Error ? e.message.split("\n")[0] : e}`);
