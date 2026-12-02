@@ -15,7 +15,8 @@
     "order": "tsx scripts/run-order.ts",
     "seed": "tsx scripts/seed.ts",
     "watch": "tsx scripts/watch.ts",
-    "test:file": "DOZI_TEST_STORE=file npm test"
+    "test:file": "DOZI_TEST_STORE=file npm test",
+    "check": "npm test && npm run test:contracts && next build"
   },
   "dependencies": {
     "@altananetwork/sdk": "^1.2.0",
