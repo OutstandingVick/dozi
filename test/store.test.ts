@@ -49,3 +49,26 @@ test("a failing transaction rolls back everything it wrote", async () => {
   );
   assert.equal(await kvGet(db, "a"), undefined);
 });
+
+test("copyStore moves every table and is safe to re-run", async () => {
+  const { copyStore } = await import("../lib/dozi/store/copy");
+  const { createProduct } = await import("../lib/dozi/store/products");
+  const { createInvoice } = await import("../lib/dozi/store/invoices");
+  const src = await openDb(":memory:");
+  await createProduct(src, { id: "p", name: "P", priceUsdt: "1", costSheet: [{ payeeLabel: "a", payeeAddress: "0x84aF458CD8F79503ececc815F157208503fc6436", ngnAmount: "1" }] });
+  const inv = await createInvoice(src, "p", "hi");
+  await logEvent(src, inv.id, "invoice.created", "x");
+  await kvSet(src, "watcher.lastBlock", "42");
+
+  const dst = await openDb(":memory:");
+  const dry = await copyStore(src, dst, { dryRun: true });
+  assert.equal(dry.invoices.inserted, 0);
+  assert.equal((await dst.all("SELECT * FROM invoices")).length, 0);
+
+  const first = await copyStore(src, dst);
+  assert.deepEqual(Object.values(first).map((r) => r.inserted), [1, 1, 1, 1]);
+  const again = await copyStore(src, dst);
+  assert.deepEqual(Object.values(again).map((r) => r.inserted), [0, 0, 0, 0]);
+  assert.equal((await dst.get<{ customer_note: string }>("SELECT customer_note FROM invoices"))!.customer_note, "hi");
+  assert.equal(await kvGet(dst, "watcher.lastBlock"), "42");
+});
