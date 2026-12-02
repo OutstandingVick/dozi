@@ -15,6 +15,7 @@ import { openDb } from "../lib/dozi/store/db";
 import { matchTransfers, pollTransfers, type WatchClient } from "../lib/dozi/watcher";
 import { resumeFailed, runAgent } from "../lib/dozi/agent";
 import { liveAgentDeps } from "../lib/dozi/runtime";
+import { createNotifier } from "../lib/dozi/notify";
 
 const INTERVAL_MS = Number(process.env.WATCH_INTERVAL_MS ?? 5_000);
 
@@ -25,10 +26,10 @@ async function main() {
   const db = openDb();
   const once = process.argv.includes("--once");
   const agentOn = !process.argv.includes("--no-agent");
-  const deps = agentOn
-    ? await liveAgentDeps(config, db, (inv, reasons, explanation) => console.log(`⏸ held ${inv.id}: ${explanation}`))
-    : undefined;
-  if (deps) console.log(`agent on · LLM: ${deps.llm?.provider ?? "none (regex checks only)"} · mode ${config.AGENT_MODE}`);
+  const notifier = createNotifier();
+  const ownerUrl = process.env.OWNER_URL ?? "http://localhost:3000/owner";
+  const deps = agentOn ? await liveAgentDeps(config, db, (invoice, reasons, explanation) => notifier.held({ invoice, reasons, explanation, ownerUrl })) : undefined;
+  if (deps) console.log(`agent on · LLM: ${deps.llm?.provider ?? "none (regex checks only)"} · notify: ${notifier.channel} · mode ${config.AGENT_MODE}`);
   const startBlock = process.env.WATCH_START_BLOCK ? BigInt(process.env.WATCH_START_BLOCK) : undefined;
 
   console.log(`watching USD₮ transfers to ${agent} on ${config.CHAIN_ID}${once ? " (once)" : ` every ${INTERVAL_MS / 1000}s`}`);
