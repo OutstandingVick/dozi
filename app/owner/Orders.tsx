@@ -57,6 +57,23 @@ export function OrdersList({ orders, unavailable }: { orders: OrderView[]; unava
               </a>
             </p>
           )}
+          {o.claims.length > 0 && (
+            <div className="mt-2">
+              <p className="text-neutral-500">Claim links (send each maker theirs):</p>
+              <ul className="mt-1 space-y-0.5">
+                {o.claims.map((c) => (
+                  <li key={c.claimId} className="flex flex-wrap items-center gap-2">
+                    <a className="underline" href={c.path} target="_blank" rel="noreferrer">
+                      #{c.claimId} · ₦{Number(c.amount).toLocaleString("en-NG")} · {short(c.payee)}
+                    </a>
+                    <button className="rounded border px-1.5 text-xs" onClick={() => navigator.clipboard.writeText(`${window.location.origin}${c.path}`)}>
+                      Copy link
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {o.transactions.length > 0 && (
             <details className="mt-2">
               <summary className="cursor-pointer">Receipt · {o.transactions.length} transactions</summary>
