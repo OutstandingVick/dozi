@@ -3,12 +3,13 @@ import "dotenv/config";
 import { openDb } from "../lib/dozi/store/db";
 import { createProduct, getProduct } from "../lib/dozi/store/products";
 
-const db = openDb();
+async function main() {
+const db = await openDb();
 const id = "ankara-two-piece";
-if (getProduct(db, id)) {
+if (await getProduct(db, id)) {
   console.log(`product ${id} already exists`);
 } else {
-  createProduct(db, {
+  await createProduct(db, {
     id,
     name: "Ankara two-piece",
     priceUsdt: "1.20",
@@ -19,3 +20,9 @@ if (getProduct(db, id)) {
   });
   console.log(`seeded ${id}: $1.20, tailor ₦1,200 + rider ₦300`);
 }
+}
+
+main().catch((e) => {
+  console.error(e instanceof Error ? e.message : e);
+  process.exit(1);
+});

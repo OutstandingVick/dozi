@@ -40,7 +40,7 @@ function sample() {
   });
 }
 
-test("receipt lists every tx in order with explorer links and human amounts", () => {
+test("receipt lists every tx in order with explorer links and human amounts", async () => {
   const r = sample();
   assert.deepEqual(
     r.transactions.map((t) => t.label),

@@ -1,7 +1,7 @@
 import { formatUnits } from "viem";
 import { eventsFor, type Db } from "./store/db";
 import { listInvoices, type Invoice } from "./store/invoices";
-import { getProduct } from "./store/products";
+import { listProducts } from "./store/products";
 
 export type OrderView = {
   id: string;
@@ -31,16 +31,18 @@ type ReceiptLike = {
 };
 
 /** Owner-facing view of every invoice, newest first. */
-export function orderViews(db: Db): OrderView[] {
-  return listInvoices(db).map((inv) => {
-    const events = eventsFor(db, inv.id);
+export async function orderViews(db: Db): Promise<OrderView[]> {
+  const products = new Map((await listProducts(db)).map((p) => [p.id, p.name]));
+  const invoices = await listInvoices(db);
+  return Promise.all(invoices.map(async (inv) => {
+    const events = await eventsFor(db, inv.id);
     const held = events.filter((e) => e.kind === "order.held").at(-1);
     const heldData = held?.data ? (JSON.parse(held.data) as { reasons?: string[]; explanation?: string }) : undefined;
     const quoted = events.filter((e) => e.kind === "order.quoted").at(-1);
     const r = (inv.receipt ?? undefined) as ReceiptLike | undefined;
     return {
       id: inv.id,
-      product: getProduct(db, inv.productId)?.name ?? inv.productId,
+      product: products.get(inv.productId) ?? inv.productId,
       status: inv.status,
       amountUsdt: formatUnits(inv.amountAtomic, 6),
       note: inv.customerNote,
@@ -56,5 +58,5 @@ export function orderViews(db: Db): OrderView[] {
       claims: (r?.payees ?? []).map((p) => ({ claimId: p.claimId, payee: p.address, amount: p.amount, path: `/claim/${p.claimId}` })),
       timeline: events.map((e) => ({ at: e.created_at, kind: e.kind, reason: e.reason })),
     };
-  });
+  }));
 }

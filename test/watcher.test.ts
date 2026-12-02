@@ -25,48 +25,48 @@ function fakeChain(head: bigint, logs: { block: bigint; value: bigint; n: number
   return { client, calls, setHead: (b: bigint) => (head = b) };
 }
 
-test("exact amount marks the matching invoice paid and logs it", () => {
-  const { db, productId } = seededDb();
-  const a = createInvoice(db, productId);
-  const b = createInvoice(db, productId);
-  const [r] = matchTransfers(db, [transfer(1, b.amountAtomic)]);
+test("exact amount marks the matching invoice paid and logs it", async () => {
+  const { db, productId } = await seededDb();
+  const a = await createInvoice(db, productId);
+  const b = await createInvoice(db, productId);
+  const [r] = await matchTransfers(db, [transfer(1, b.amountAtomic)]);
   assert.deepEqual([r.kind, r.kind !== "unmatched" && r.invoiceId], ["paid", b.id]);
-  assert.equal(getInvoice(db, b.id)?.status, "paid");
-  assert.equal(getInvoice(db, b.id)?.payer, STRANGER);
-  assert.equal(getInvoice(db, a.id)?.status, "open");
-  assert.equal(eventsFor(db, b.id).at(-1)?.kind, "invoice.paid");
+  assert.equal((await getInvoice(db, b.id))?.status, "paid");
+  assert.equal((await getInvoice(db, b.id))?.payer, STRANGER);
+  assert.equal((await getInvoice(db, a.id))?.status, "open");
+  assert.equal((await eventsFor(db, b.id)).at(-1)?.kind, "invoice.paid");
 });
 
-test("unknown amounts (including the bare price without dust) match nothing and are logged once", () => {
-  const { db, productId } = seededDb();
-  const inv = createInvoice(db, productId);
-  const res = matchTransfers(db, [transfer(2, 1_200_000n), transfer(3, inv.amountAtomic + 1000n)]);
+test("unknown amounts (including the bare price without dust) match nothing and are logged once", async () => {
+  const { db, productId } = await seededDb();
+  const inv = await createInvoice(db, productId);
+  const res = await matchTransfers(db, [transfer(2, 1_200_000n), transfer(3, inv.amountAtomic + 1000n)]);
   assert.deepEqual(res.map((r) => r.kind), ["unmatched", "unmatched"]);
-  assert.equal(getInvoice(db, inv.id)?.status, "open");
-  matchTransfers(db, [transfer(2, 1_200_000n)]);
-  const logged = db.prepare("SELECT COUNT(*) n FROM events WHERE kind = 'transfer.unmatched'").get() as { n: number };
+  assert.equal((await getInvoice(db, inv.id))?.status, "open");
+  await matchTransfers(db, [transfer(2, 1_200_000n)]);
+  const logged = (await db.get<{ n: number }>("SELECT COUNT(*) n FROM events WHERE kind = 'transfer.unmatched'"))!;
   assert.equal(logged.n, 2);
 });
 
-test("a replayed transfer is never processed twice", () => {
-  const { db, productId } = seededDb();
-  const inv = createInvoice(db, productId);
-  matchTransfers(db, [transfer(4, inv.amountAtomic)]);
+test("a replayed transfer is never processed twice", async () => {
+  const { db, productId } = await seededDb();
+  const inv = await createInvoice(db, productId);
+  await matchTransfers(db, [transfer(4, inv.amountAtomic)]);
   // A second invoice that happens to get the same amount later must not be paid by the old tx.
-  const again = matchTransfers(db, [transfer(4, inv.amountAtomic)]);
+  const again = await matchTransfers(db, [transfer(4, inv.amountAtomic)]);
   assert.equal(again[0].kind, "replay");
-  assert.equal((db.prepare("SELECT COUNT(*) n FROM events WHERE kind = 'invoice.paid'").get() as { n: number }).n, 1);
+  assert.equal((await db.get<{ n: number }>("SELECT COUNT(*) n FROM events WHERE kind = 'invoice.paid'"))!.n, 1);
 });
 
-test("an underpayment does not pay the invoice", () => {
-  const { db, productId } = seededDb();
-  const inv = createInvoice(db, productId);
-  assert.equal(matchTransfers(db, [transfer(5, inv.amountAtomic - 1n)])[0].kind, "unmatched");
-  assert.equal(getInvoice(db, inv.id)?.status, "open");
+test("an underpayment does not pay the invoice", async () => {
+  const { db, productId } = await seededDb();
+  const inv = await createInvoice(db, productId);
+  assert.equal((await matchTransfers(db, [transfer(5, inv.amountAtomic - 1n)]))[0].kind, "unmatched");
+  assert.equal((await getInvoice(db, inv.id))?.status, "open");
 });
 
 test("cursor starts at the head, honours confirmations and range limits, and only advances on commit", async () => {
-  const { db } = seededDb();
+  const { db } = await seededDb();
   const chain = fakeChain(1_000n, [
     { block: 1_001n, value: 1n, n: 10 },
     { block: 4_500n, value: 2n, n: 11 },
@@ -74,15 +74,15 @@ test("cursor starts at the head, honours confirmations and range limits, and onl
 
   const first = await pollTransfers(chain.client, db, AGENT, { confirmations: 2n });
   assert.equal(first.transfers.length, 0);
-  assert.equal(getCursor(db), 998n); // head - confirmations, no backfill
+  assert.equal(await getCursor(db), 998n); // head - confirmations, no backfill
 
   chain.setHead(5_000n);
   const a = await pollTransfers(chain.client, db, AGENT, { confirmations: 2n, maxRange: 2_000n });
   assert.deepEqual(chain.calls.at(-1), [999n, 2_998n]);
   assert.deepEqual(a.transfers.map((t) => t.value), [1n]);
-  assert.equal(getCursor(db), 998n); // not committed yet: a crash re-reads the same range
+  assert.equal(await getCursor(db), 998n); // not committed yet: a crash re-reads the same range
   a.commit();
-  assert.equal(getCursor(db), 2_998n);
+  assert.equal(await getCursor(db), 2_998n);
 
   const b = await pollTransfers(chain.client, db, AGENT, { confirmations: 2n, maxRange: 2_000n });
   assert.deepEqual(chain.calls.at(-1), [2_999n, 4_998n]);

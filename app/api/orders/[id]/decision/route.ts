@@ -17,7 +17,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const parsed = body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: "bad request" }, { status: 400 });
   try {
-    await applyDecision(serverDb(), { invoiceId: id, ...parsed.data, signature: parsed.data.signature as Hex, owner: getAddress(deployment.owner) });
+    await applyDecision(await serverDb(), { invoiceId: id, ...parsed.data, signature: parsed.data.signature as Hex, owner: getAddress(deployment.owner) });
     return NextResponse.json({ ok: true });
   } catch (e) {
     if (e instanceof DecisionError) return NextResponse.json({ error: e.message }, { status: e.status });

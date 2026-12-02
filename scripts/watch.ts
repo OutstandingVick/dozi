@@ -22,7 +22,7 @@ const INTERVAL_MS = Number(process.env.WATCH_INTERVAL_MS ?? 5_000);
 async function main() {
   const config = loadConfig();
   const client = createDoziPublicClient(config);
-  const db = openDb();
+  const db = await openDb();
   const once = process.argv.includes("--once");
   const agentOn = !process.argv.includes("--no-agent");
   const notifier = createNotifier();
@@ -44,13 +44,13 @@ async function main() {
   while (!stopping) {
     try {
       const { transfers, toBlock, commit } = await pollTransfers(client as unknown as WatchClient, db, agent, { startBlock });
-      for (const r of matchTransfers(db, transfers)) {
+      for (const r of await matchTransfers(db, transfers)) {
         const amt = `${r.transfer.value} atomic USD₮ from ${r.transfer.from} (${r.transfer.txHash})`;
         if (r.kind === "paid") console.log(`✔ invoice ${r.invoiceId} paid: ${amt}`);
         else if (r.kind === "replay") console.log(`· already handled: ${amt}`);
         else console.log(`? unmatched transfer: ${amt}`);
       }
-      commit();
+      await commit();
       if (deps) {
         for (const r of [...(await resumeFailed(deps)), ...(await runAgent(deps))]) {
           console.log(`${r.status === "settled" ? "✔" : r.status === "held" ? "⏸" : "✖"} order ${r.invoiceId}: ${r.status}${r.reasons.length ? ` (${r.reasons.join("; ")})` : ""}`);

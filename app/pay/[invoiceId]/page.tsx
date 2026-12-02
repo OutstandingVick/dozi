@@ -31,10 +31,10 @@ export default function PayPage({ params }: { params: Promise<{ invoiceId: strin
 async function Invoice({ params }: { params: Promise<{ invoiceId: string }> }) {
   await connection();
   const { invoiceId } = await params;
-  const db = serverDb();
-  const invoice = getInvoice(db, invoiceId);
+  const db = await serverDb();
+  const invoice = await getInvoice(db, invoiceId);
   if (!invoice) notFound();
-  const product = getProduct(db, invoice.productId)!;
+  const product = (await getProduct(db, invoice.productId))!;
   const to = agentAddress();
   const amount = formatUnits(invoice.amountAtomic, 6);
   // EIP-681: lets most wallets prefill a USD₮ transfer of the exact amount on Celo.

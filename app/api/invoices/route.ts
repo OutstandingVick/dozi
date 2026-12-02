@@ -15,9 +15,9 @@ export async function POST(req: Request) {
   const parsed = body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues.map((i) => i.message) }, { status: 400 });
   try {
-    const db = serverDb();
-    const inv = createInvoice(db, parsed.data.productId, parsed.data.note);
-    logEvent(db, inv.id, "invoice.created", `invoice for ${inv.productId} at ${formatUnits(inv.amountAtomic, 6)} USD₮`);
+    const db = await serverDb();
+    const inv = await createInvoice(db, parsed.data.productId, parsed.data.note);
+    await logEvent(db, inv.id, "invoice.created", `invoice for ${inv.productId} at ${formatUnits(inv.amountAtomic, 6)} USD₮`);
     const origin = new URL(req.url).origin;
     return NextResponse.json(
       {

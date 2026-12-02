@@ -29,7 +29,7 @@ function firm(expiresAt: string | number): RequestResponse {
   };
 }
 
-test("parses a preview into atomic amounts and an effective rate", () => {
+test("parses a preview into atomic amounts and an effective rate", async () => {
   const q = parsePreview(preview, D);
   assert.equal(q.usdtIn, 1_038_409n);
   assert.equal(q.cngnOut, 1_500_000_000n);
@@ -39,30 +39,30 @@ test("parses a preview into atomic amounts and an effective rate", () => {
   assert.equal(q.firm, undefined);
 });
 
-test("effective rate respects differing decimals", () => {
+test("effective rate respects differing decimals", async () => {
   // 1 USD₮ (6dp) -> 1,444.5 tokens at 18dp
   assert.equal(effectiveRate(1_000_000n, 1_444_500_000_000_000_000_000n, { usdt: 6, cngn: 18 }), "1444.5");
 });
 
-test("firm quote carries rfq id, claim token and transactions", () => {
+test("firm quote carries rfq id, claim token and transactions", async () => {
   const q = parseFirm(firm(1_900_000_000), D);
   assert.equal(q.firm?.rfqId, "rfq_1");
   assert.equal(q.firm?.swap.data, "0xdeadbeef");
   assert.equal(q.expiresAt, 1_900_000_000_000);
 });
 
-test("no_quote becomes NoQuoteError with the reason", () => {
+test("no_quote becomes NoQuoteError with the reason", async () => {
   assert.throws(() => parseFirm({ status: "no_quote", reason: "no_makers_online" }, D), (e: unknown) => e instanceof NoQuoteError && e.reason === "no_makers_online");
 });
 
-test("expiresAt accepts seconds, milliseconds and ISO strings", () => {
+test("expiresAt accepts seconds, milliseconds and ISO strings", async () => {
   assert.equal(expiresAtMs(1_900_000_000), 1_900_000_000_000);
   assert.equal(expiresAtMs("1900000000000"), 1_900_000_000_000);
   assert.equal(expiresAtMs("2030-03-17T17:46:40.000Z"), 1_900_000_000_000);
   assert.throws(() => expiresAtMs("soon"));
 });
 
-test("expiry check applies a safety margin", () => {
+test("expiry check applies a safety margin", async () => {
   const q = parseFirm(firm(1_000), D); // expires at t=1,000,000 ms
   assert.doesNotThrow(() => assertNotExpired(q, 994_000));
   assert.throws(() => assertNotExpired(q, 996_000), QuoteExpiredError);

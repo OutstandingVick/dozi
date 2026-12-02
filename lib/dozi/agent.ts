@@ -51,38 +51,38 @@ export type ProcessResult = { invoiceId: string; status: InvoiceStatus | "ready"
  * on every attempt; an owner approval only waives the note flag, never a guard.
  */
 export async function checkOrder(deps: AgentDeps, invoice: Invoice, opts: { ownerApproved?: boolean } = {}) {
-  const product = getProduct(deps.db, invoice.productId);
+  const product = await getProduct(deps.db, invoice.productId);
   if (!product) throw new Error(`invoice ${invoice.id}: unknown product ${invoice.productId}`);
   const order = buildOrder(invoice, product, deps.decimals.usdt);
   const shares = payeeShares(order, deps.decimals.cngn);
 
   const note = await analyzeNote(invoice.customerNote, deps.llm);
-  logEvent(deps.db, invoice.id, note.suspicious ? "note.flagged" : "note.clean", note.suspicious ? note.reasons.join("; ") : "note has no payment instructions", note);
+  await logEvent(deps.db, invoice.id, note.suspicious ? "note.flagged" : "note.clean", note.suspicious ? note.reasons.join("; ") : "note has no payment instructions", note);
 
   const guards: GuardResult[] = [
     checkCostSheet(order, deps.decimals.cngn),
     await checkNotDuplicate(deps.claims, order.orderId),
     await checkPayeesAllowlisted(deps.claims, shares.map((s) => s.address)),
   ];
-  for (const g of guards) logEvent(deps.db, invoice.id, g.ok ? "guard.passed" : "guard.failed", `${g.guard}: ${g.detail}`);
+  for (const g of guards) await logEvent(deps.db, invoice.id, g.ok ? "guard.passed" : "guard.failed", `${g.guard}: ${g.detail}`);
 
   const reasons = [
     ...guards.filter((g) => !g.ok).map((g) => `${g.guard}: ${g.detail}`),
     ...(note.suspicious && !opts.ownerApproved ? note.reasons.map((r) => `customer note ${r}`) : []),
   ];
-  if (note.suspicious && opts.ownerApproved) logEvent(deps.db, invoice.id, "note.waived", "owner approved despite the note flag; payees still come only from the cost sheet");
+  if (note.suspicious && opts.ownerApproved) await logEvent(deps.db, invoice.id, "note.waived", "owner approved despite the note flag; payees still come only from the cost sheet");
   return { order, shares, reasons };
 }
 
 /** Hold an order: nothing is paid until the owner approves or rejects it. */
 export async function holdOrder(deps: AgentDeps, invoice: Invoice, reasons: string[]): Promise<ProcessResult> {
   const explanation = await explainDecision({ kind: "order.held", reason: reasons.join("; ") }, deps.llm);
-  const held = transition(deps.db, invoice.id, invoice.status, "held");
-  logEvent(deps.db, invoice.id, "order.held", reasons.join("; "), { reasons, explanation });
+  const held = await transition(deps.db, invoice.id, invoice.status, "held");
+  await logEvent(deps.db, invoice.id, "order.held", reasons.join("; "), { reasons, explanation });
   try {
     await deps.onHold?.(held, reasons, explanation);
   } catch (e) {
-    logEvent(deps.db, invoice.id, "notify.failed", e instanceof Error ? e.message : String(e));
+    await logEvent(deps.db, invoice.id, "notify.failed", e instanceof Error ? e.message : String(e));
   }
   return { invoiceId: invoice.id, status: "held", reasons };
 }
@@ -92,14 +92,14 @@ export async function holdOrder(deps: AgentDeps, invoice: Invoice, reasons: stri
  * Returns "ready" when the order may be settled.
  */
 export async function processInvoice(deps: AgentDeps, invoiceId: string, opts: { ownerApproved?: boolean } = {}): Promise<ProcessResult> {
-  const invoice = getInvoice(deps.db, invoiceId);
+  const invoice = await getInvoice(deps.db, invoiceId);
   if (!invoice) throw new Error(`unknown invoice ${invoiceId}`);
   if (invoice.status !== "paid") return { invoiceId, status: invoice.status, reasons: [`invoice is ${invoice.status}, not paid`] };
 
-  const approved = opts.ownerApproved ?? ownerApproved(deps.db, invoice.id);
+  const approved = opts.ownerApproved ?? (await ownerApproved(deps.db, invoice.id));
   const { order, shares, reasons } = await checkOrder(deps, invoice, { ownerApproved: approved });
   if (reasons.length) return holdOrder(deps, invoice, reasons);
-  logEvent(deps.db, invoice.id, "order.ready", "all checks passed");
+  await logEvent(deps.db, invoice.id, "order.ready", "all checks passed");
   return { invoiceId, status: "ready", reasons: [], order, shares };
 }
 
@@ -124,7 +124,7 @@ const errMsg = (e: unknown) => (e instanceof Error ? e.message.split("\n")[0] : 
 export async function settleOrder(deps: SettleDeps, invoiceId: string, opts: { ownerApproved?: boolean } = {}): Promise<ProcessResult> {
   const checked = await processInvoice(deps, invoiceId, opts);
   if (checked.status !== "ready" || !checked.order || !checked.shares) return checked;
-  const invoice = getInvoice(deps.db, invoiceId)!;
+  const invoice = (await getInvoice(deps.db, invoiceId))!;
   const { order, shares } = checked;
   const cngnOut = shares.reduce((s, p) => s + p.amount, 0n);
 
@@ -132,14 +132,14 @@ export async function settleOrder(deps: SettleDeps, invoiceId: string, opts: { o
   try {
     q = await deps.exec.quote(cngnOut);
   } catch (e) {
-    transition(deps.db, invoiceId, "paid", "failed");
-    logEvent(deps.db, invoiceId, "order.failed", `quote failed: ${errMsg(e)}`);
+    await transition(deps.db, invoiceId, "paid", "failed");
+    await logEvent(deps.db, invoiceId, "order.failed", `quote failed: ${errMsg(e)}`);
     return { invoiceId, status: "failed", reasons: [errMsg(e)] };
   }
-  logEvent(deps.db, invoiceId, "order.quoted", `${q.usdtIn} atomic USD₮ -> ${q.cngnOut} atomic cNGN at ${q.rate}`, { usdtIn: q.usdtIn, cngnOut: q.cngnOut, rate: q.rate });
+  await logEvent(deps.db, invoiceId, "order.quoted", `${q.usdtIn} atomic USD₮ -> ${q.cngnOut} atomic cNGN at ${q.rate}`, { usdtIn: q.usdtIn, cngnOut: q.cngnOut, rate: q.rate });
 
   const priced = [checkFundsCover(order, q.usdtIn, deps.decimals.usdt), await checkRate(q.rate, deps.referenceRate, deps.maxRateBps)];
-  for (const g of priced) logEvent(deps.db, invoiceId, g.ok ? "guard.passed" : "guard.failed", `${g.guard}: ${g.detail}`);
+  for (const g of priced) await logEvent(deps.db, invoiceId, g.ok ? "guard.passed" : "guard.failed", `${g.guard}: ${g.detail}`);
   const failed = priced.filter((g) => !g.ok);
   if (failed.length) {
     await deps.exec.cancel(q).catch(() => undefined);
@@ -150,11 +150,11 @@ export async function settleOrder(deps: SettleDeps, invoiceId: string, opts: { o
   try {
     conversion = await deps.exec.convert(q);
   } catch (e) {
-    transition(deps.db, invoiceId, "paid", "failed");
-    logEvent(deps.db, invoiceId, "order.failed", `convert failed: ${errMsg(e)}`, { stage: "convert", hash: (e as { hash?: string }).hash });
+    await transition(deps.db, invoiceId, "paid", "failed");
+    await logEvent(deps.db, invoiceId, "order.failed", `convert failed: ${errMsg(e)}`, { stage: "convert", hash: (e as { hash?: string }).hash });
     return { invoiceId, status: "failed", reasons: [errMsg(e)] };
   }
-  logEvent(deps.db, invoiceId, "order.converted", `swap ${conversion.swapHash}`, conversion);
+  await logEvent(deps.db, invoiceId, "order.converted", `swap ${conversion.swapHash}`, conversion);
 
   return finishOrder(deps, invoiceId, "paid", conversion, shares);
 }
@@ -165,15 +165,15 @@ async function finishOrder(deps: SettleDeps, invoiceId: string, from: "paid" | "
   try {
     payment = await deps.exec.pay(invoiceId, shares);
   } catch (e) {
-    if (from === "paid") transition(deps.db, invoiceId, "paid", "failed");
-    logEvent(deps.db, invoiceId, "order.failed", `pay failed after conversion: ${errMsg(e)}`, { stage: "pay", swapHash: conversion.swapHash });
+    if (from === "paid") await transition(deps.db, invoiceId, "paid", "failed");
+    await logEvent(deps.db, invoiceId, "order.failed", `pay failed after conversion: ${errMsg(e)}`, { stage: "pay", swapHash: conversion.swapHash });
     return { invoiceId, status: "failed", reasons: [errMsg(e)] };
   }
-  logEvent(deps.db, invoiceId, "order.paid", `createClaims ${payment.createHash}`, payment);
+  await logEvent(deps.db, invoiceId, "order.paid", `createClaims ${payment.createHash}`, payment);
 
   const receipt = await deps.exec.receipt(conversion, payment);
-  transition(deps.db, invoiceId, from, "settled", { orderId: invoiceId, receipt });
-  logEvent(deps.db, invoiceId, "order.settled", receipt.allTagged ? "settled; every tx carries the attribution tag" : "settled; WARNING: a tx is missing the attribution tag", {
+  await transition(deps.db, invoiceId, from, "settled", { orderId: invoiceId, receipt });
+  await logEvent(deps.db, invoiceId, "order.settled", receipt.allTagged ? "settled; every tx carries the attribution tag" : "settled; WARNING: a tx is missing the attribution tag", {
     allTagged: receipt.allTagged,
     explanation: await explainDecision({ kind: "order.settled", reason: "settled" }, deps.llm),
   });
@@ -182,7 +182,7 @@ async function finishOrder(deps: SettleDeps, invoiceId: string, from: "paid" | "
 
 /** Settle every paid invoice, oldest first. */
 export async function runAgent(deps: SettleDeps): Promise<ProcessResult[]> {
-  const paid = listInvoices(deps.db, "paid").reverse();
+  const paid = (await listInvoices(deps.db, "paid")).reverse();
   const results: ProcessResult[] = [];
   for (const inv of paid) results.push(await settleOrder(deps, inv.id));
   return results;
@@ -226,8 +226,8 @@ export function verbExecutor(ctx: {
 type StoredConversion = Omit<Conversion, "usdtIn" | "cngnReceived"> & { usdtIn: string; cngnReceived: string };
 
 /** The conversion recorded for an invoice, if its swap already happened. */
-export function recordedConversion(db: Db, invoiceId: string): Conversion | undefined {
-  const ev = eventsFor(db, invoiceId).filter((e) => e.kind === "order.converted").at(-1);
+export async function recordedConversion(db: Db, invoiceId: string): Promise<Conversion | undefined> {
+  const ev = (await eventsFor(db, invoiceId)).filter((e) => e.kind === "order.converted").at(-1);
   if (!ev?.data) return undefined;
   const c = JSON.parse(ev.data) as StoredConversion;
   return { ...c, usdtIn: BigInt(c.usdtIn), cngnReceived: BigInt(c.cngnReceived) };
@@ -239,14 +239,14 @@ export function recordedConversion(db: Db, invoiceId: string): Conversion | unde
  * Guards run again either way, and DoziClaims still refuses a second payment for the same order.
  */
 export async function resumeOrder(deps: SettleDeps, invoiceId: string): Promise<ProcessResult> {
-  const invoice = getInvoice(deps.db, invoiceId);
+  const invoice = await getInvoice(deps.db, invoiceId);
   if (!invoice) throw new Error(`unknown invoice ${invoiceId}`);
   if (invoice.status !== "failed") return { invoiceId, status: invoice.status, reasons: [`invoice is ${invoice.status}, not failed`] };
 
-  const conversion = recordedConversion(deps.db, invoiceId);
+  const conversion = await recordedConversion(deps.db, invoiceId);
   if (!conversion) {
-    transition(deps.db, invoiceId, "failed", "paid");
-    logEvent(deps.db, invoiceId, "order.retry", "no conversion happened yet; retrying the whole order");
+    await transition(deps.db, invoiceId, "failed", "paid");
+    await logEvent(deps.db, invoiceId, "order.retry", "no conversion happened yet; retrying the whole order");
     return settleOrder(deps, invoiceId);
   }
 
@@ -254,21 +254,21 @@ export async function resumeOrder(deps: SettleDeps, invoiceId: string): Promise<
   // The note was already checked before the swap; here only the on-chain guards matter.
   const blocking = reasons.filter((r) => !r.startsWith("customer note"));
   if (blocking.length) {
-    logEvent(deps.db, invoiceId, "order.resume_blocked", blocking.join("; "));
+    await logEvent(deps.db, invoiceId, "order.resume_blocked", blocking.join("; "));
     return { invoiceId, status: "failed", reasons: blocking };
   }
   const needed = shares.reduce((s, p) => s + p.amount, 0n);
   if (conversion.cngnReceived < needed) {
-    logEvent(deps.db, invoiceId, "order.resume_blocked", `swap received ${conversion.cngnReceived} cNGN, order needs ${needed}`);
+    await logEvent(deps.db, invoiceId, "order.resume_blocked", `swap received ${conversion.cngnReceived} cNGN, order needs ${needed}`);
     return { invoiceId, status: "failed", reasons: ["conversion does not cover the order"] };
   }
-  logEvent(deps.db, invoiceId, "order.resumed", `resuming after swap ${conversion.swapHash}; no second conversion`);
+  await logEvent(deps.db, invoiceId, "order.resumed", `resuming after swap ${conversion.swapHash}; no second conversion`);
   return finishOrder(deps, invoiceId, "failed", conversion, shares);
 }
 
 /** Retry every failed order. */
 export async function resumeFailed(deps: SettleDeps): Promise<ProcessResult[]> {
   const out: ProcessResult[] = [];
-  for (const inv of listInvoices(deps.db, "failed").reverse()) out.push(await resumeOrder(deps, inv.id));
+  for (const inv of (await listInvoices(deps.db, "failed")).reverse()) out.push(await resumeOrder(deps, inv.id));
   return out;
 }

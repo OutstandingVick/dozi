@@ -15,7 +15,7 @@ const transfer = (token: Address) => ({ to: token, data: encodeFunctionData({ ab
 const createClaims = { to: CLAIMS, data: encodeFunctionData({ abi: doziClaimsAbi, functionName: "createClaims", args: [`0x${"11".repeat(32)}`, [TAILOR], [1n]] }) };
 const setAgent = { to: CLAIMS, data: encodeFunctionData({ abi: doziClaimsAbi, functionName: "setAgent", args: [STRANGER] }) };
 
-test("mandate: caps, expiry and exactly the four call targets", () => {
+test("mandate: caps, expiry and exactly the four call targets", async () => {
   assert.equal(mandate.expiry, 1_900_000_000 + 7 * 86_400);
   assert.deepEqual(mandate.permissions.spend.map((s) => [s.token, s.limit, s.period]), [
     [ADDRESSES.usdt, 5_000_000n, "day"],
@@ -25,7 +25,7 @@ test("mandate: caps, expiry and exactly the four call targets", () => {
   assert.throws(() => doziMandate({ claims: CLAIMS, usdtPerDay: 1n, cngnPerDay: 1n, days: 0 }));
 });
 
-test("mandate allows the verbs' calls and nothing else", () => {
+test("mandate allows the verbs' calls and nothing else", async () => {
   const calls = mandate.permissions.calls;
   assert.ok(mandateAllows(calls, approve(ADDRESSES.usdt)));
   assert.ok(mandateAllows(calls, approve(ADDRESSES.cngn)));

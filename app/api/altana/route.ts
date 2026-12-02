@@ -12,7 +12,7 @@ export async function GET() {
   let spentTodayUsdt = "0";
   try {
     const today = new Date().toISOString().slice(0, 10);
-    const rows = serverDb().prepare("SELECT data FROM events WHERE kind = 'order.converted' AND created_at >= ?").all(today) as { data: string }[];
+    const rows = await (await serverDb()).all<{ data: string }>("SELECT data FROM events WHERE kind = 'order.converted' AND created_at >= ?", [today]);
     spentTodayUsdt = formatUnits(rows.reduce((s, r) => s + BigInt(JSON.parse(r.data).usdtIn ?? 0), 0n), 6);
   } catch {
     // no local store (e.g. on Vercel)

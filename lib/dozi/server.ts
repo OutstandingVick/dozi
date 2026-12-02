@@ -4,10 +4,10 @@ import type { Address } from "viem";
 import { openDb, type Db } from "./store/db";
 import { readSessionRecord } from "./altanaStore";
 
-let db: Db | undefined;
+let db: Promise<Db> | undefined;
 
-/** Shared store handle for server components and route handlers (local only: SQLite file). */
-export function serverDb(): Db {
+/** Shared store handle for server components and route handlers. */
+export function serverDb(): Promise<Db> {
   db ??= openDb();
   return db;
 }

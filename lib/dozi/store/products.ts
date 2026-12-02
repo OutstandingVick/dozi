@@ -25,21 +25,21 @@ const fromRow = (r: Row): Product => ({
   createdAt: r.created_at,
 });
 
-export function createProduct(db: Db, input: { id?: string; name: string; priceUsdt: string; costSheet: CostLine[] }): Product {
+export async function createProduct(db: Db, input: { id?: string; name: string; priceUsdt: string; costSheet: CostLine[] }): Promise<Product> {
   const costSheet = z.array(costLineSchema).min(1).parse(input.costSheet);
   const labels = new Set(costSheet.map((l) => l.payeeLabel));
   if (labels.size !== costSheet.length) throw new Error("cost sheet has duplicate payee labels");
   const priceUsdt = decimal.parse(input.priceUsdt);
   const id = input.id ?? randomUUID();
-  db.prepare("INSERT INTO products (id, name, price_usdt, cost_sheet) VALUES (?, ?, ?, ?)").run(id, input.name, priceUsdt, JSON.stringify(costSheet));
-  return getProduct(db, id)!;
+  await db.run("INSERT INTO products (id, name, price_usdt, cost_sheet) VALUES (?, ?, ?, ?)", [id, input.name, priceUsdt, JSON.stringify(costSheet)]);
+  return (await getProduct(db, id))!;
 }
 
-export function getProduct(db: Db, id: string): Product | undefined {
-  const r = db.prepare("SELECT * FROM products WHERE id = ?").get(id) as Row | undefined;
+export async function getProduct(db: Db, id: string): Promise<Product | undefined> {
+  const r = await db.get<Row>("SELECT * FROM products WHERE id = ?", [id]);
   return r && fromRow(r);
 }
 
-export function listProducts(db: Db): Product[] {
-  return (db.prepare("SELECT * FROM products ORDER BY created_at").all() as Row[]).map(fromRow);
+export async function listProducts(db: Db): Promise<Product[]> {
+  return (await db.all<Row>("SELECT * FROM products ORDER BY created_at")).map(fromRow);
 }

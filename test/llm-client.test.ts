@@ -13,7 +13,7 @@ function fakeSdk(result: unknown) {
 
 const schema = z.object({ ok: z.boolean() });
 
-test("no LLM_API_KEY means no client (regex fallback is used)", () => {
+test("no LLM_API_KEY means no client (regex fallback is used)", async () => {
   assert.equal(createLlmClient({}), null);
   assert.equal(createLlmClient({ LLM_API_KEY: "  " }), null);
   assert.throws(() => createLlmClient({ LLM_API_KEY: "k", LLM_PROVIDER: "mystery" }), /not supported/);

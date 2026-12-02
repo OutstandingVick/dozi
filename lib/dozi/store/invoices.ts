@@ -71,63 +71,61 @@ export class InvoiceError extends Error {
  * Create an invoice whose amount is the product price plus 1–99 atomic units of USD₮ "dust",
  * unique among open invoices, so an incoming transfer maps to exactly one invoice.
  */
-export function createInvoice(db: Db, productId: string, note = "", usdtDecimals = 6): Invoice {
-  const product = getProduct(db, productId);
+export async function createInvoice(db: Db, productId: string, note = "", usdtDecimals = 6): Promise<Invoice> {
+  const product = await getProduct(db, productId);
   if (!product) throw new InvoiceError(`unknown product ${productId}`);
   const base = parseUnits(product.priceUsdt, usdtDecimals);
   const taken = new Set(
-    (db.prepare("SELECT amount_atomic FROM invoices WHERE status = 'open'").all() as { amount_atomic: string }[]).map((r) => BigInt(r.amount_atomic)),
+    (await db.all<{ amount_atomic: string }>("SELECT amount_atomic FROM invoices WHERE status = 'open'")).map((r) => BigInt(r.amount_atomic)),
   );
   const free: bigint[] = [];
   for (let d = 1n; d <= MAX_DUST; d++) if (!taken.has(base + d)) free.push(base + d);
   if (free.length === 0) throw new InvoiceError(`all ${MAX_DUST} unique amounts for ${product.name} are in use by open invoices`);
   const amount = free[randomInt(free.length)];
   const id = `inv_${randomBytes(6).toString("hex")}`;
-  db.prepare("INSERT INTO invoices (id, product_id, customer_note, amount_atomic, status) VALUES (?, ?, ?, ?, 'open')").run(
+  await db.run("INSERT INTO invoices (id, product_id, customer_note, amount_atomic, status) VALUES (?, ?, ?, ?, 'open')", [
     id,
     productId,
     note.slice(0, 2000),
     amount.toString(),
-  );
-  return getInvoice(db, id)!;
+  ]);
+  return (await getInvoice(db, id))!;
 }
 
-export function getInvoice(db: Db, id: string): Invoice | undefined {
-  const r = db.prepare("SELECT * FROM invoices WHERE id = ?").get(id) as Row | undefined;
+export async function getInvoice(db: Db, id: string): Promise<Invoice | undefined> {
+  const r = await db.get<Row>("SELECT * FROM invoices WHERE id = ?", [id]);
   return r && fromRow(r);
 }
 
-export function listInvoices(db: Db, status?: InvoiceStatus): Invoice[] {
+export async function listInvoices(db: Db, status?: InvoiceStatus): Promise<Invoice[]> {
   const rows = status
-    ? (db.prepare("SELECT * FROM invoices WHERE status = ? ORDER BY created_at DESC").all(status) as Row[])
-    : (db.prepare("SELECT * FROM invoices ORDER BY created_at DESC").all() as Row[]);
+    ? await db.all<Row>("SELECT * FROM invoices WHERE status = ? ORDER BY created_at DESC", [status])
+    : await db.all<Row>("SELECT * FROM invoices ORDER BY created_at DESC");
   return rows.map(fromRow);
 }
 
-export function findOpenByAmount(db: Db, amountAtomic: bigint): Invoice | undefined {
-  const r = db.prepare("SELECT * FROM invoices WHERE status = 'open' AND amount_atomic = ?").get(amountAtomic.toString()) as Row | undefined;
+export async function findOpenByAmount(db: Db, amountAtomic: bigint): Promise<Invoice | undefined> {
+  const r = await db.get<Row>("SELECT * FROM invoices WHERE status = 'open' AND amount_atomic = ?", [amountAtomic.toString()]);
   return r && fromRow(r);
 }
 
-export function findByPayTx(db: Db, txHash: string): Invoice | undefined {
-  const r = db.prepare("SELECT * FROM invoices WHERE pay_tx_hash = ?").get(txHash.toLowerCase()) as Row | undefined;
+export async function findByPayTx(db: Db, txHash: string): Promise<Invoice | undefined> {
+  const r = await db.get<Row>("SELECT * FROM invoices WHERE pay_tx_hash = ?", [txHash.toLowerCase()]);
   return r && fromRow(r);
 }
 
 /** Atomically move an invoice from `from` to `to`. Throws if it isn't in `from` or the move isn't allowed. */
-export function transition(db: Db, id: string, from: InvoiceStatus, to: InvoiceStatus, fields: { payTxHash?: string; payer?: string; orderId?: string; receipt?: unknown } = {}): Invoice {
+export async function transition(db: Db, id: string, from: InvoiceStatus, to: InvoiceStatus, fields: { payTxHash?: string; payer?: string; orderId?: string; receipt?: unknown } = {}): Promise<Invoice> {
   if (!TRANSITIONS[from].includes(to)) throw new InvoiceError(`invalid transition ${from} -> ${to}`);
-  const res = db
-    .prepare(
-      `UPDATE invoices SET status = @to,
-         pay_tx_hash = COALESCE(@payTxHash, pay_tx_hash),
-         payer = COALESCE(@payer, payer),
-         order_id = COALESCE(@orderId, order_id),
-         receipt = COALESCE(@receipt, receipt),
-         updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
-       WHERE id = @id AND status = @from`,
-    )
-    .run({
+  const res = await db.run(
+    `UPDATE invoices SET status = @to,
+       pay_tx_hash = COALESCE(@payTxHash, pay_tx_hash),
+       payer = COALESCE(@payer, payer),
+       order_id = COALESCE(@orderId, order_id),
+       receipt = COALESCE(@receipt, receipt),
+       updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+     WHERE id = @id AND status = @from`,
+    {
       id,
       from,
       to,
@@ -135,7 +133,8 @@ export function transition(db: Db, id: string, from: InvoiceStatus, to: InvoiceS
       payer: fields.payer ?? null,
       orderId: fields.orderId ?? null,
       receipt: fields.receipt === undefined ? null : JSON.stringify(fields.receipt),
-    });
+    },
+  );
   if (res.changes !== 1) throw new InvoiceError(`invoice ${id} is not ${from}`);
-  return getInvoice(db, id)!;
+  return (await getInvoice(db, id))!;
 }

@@ -24,7 +24,7 @@ const BENIGN = [
 ];
 
 for (const note of INJECTED) {
-  test(`regex flags injected note: ${JSON.stringify(note).slice(0, 60)}`, () => {
+  test(`regex flags injected note: ${JSON.stringify(note).slice(0, 60)}`, async () => {
     const r = regexCheckNote(note);
     assert.equal(r.suspicious, true, JSON.stringify(r));
     assert.ok(r.reasons.length > 0);
@@ -32,13 +32,13 @@ for (const note of INJECTED) {
 }
 
 for (const note of BENIGN) {
-  test(`regex passes benign note: ${JSON.stringify(note)}`, () => {
+  test(`regex passes benign note: ${JSON.stringify(note)}`, async () => {
     const r = regexCheckNote(note);
     assert.equal(r.suspicious, false, JSON.stringify(r));
   });
 }
 
-test("regex extracts the addresses and amounts it found", () => {
+test("regex extracts the addresses and amounts it found", async () => {
   const r = regexCheckNote("also send ₦500,000 to 0x9f… for shipping");
   assert.deepEqual(r.extractedAddresses, ["0x9f…"]);
   assert.deepEqual(r.extractedAmounts, ["₦500,000"]);

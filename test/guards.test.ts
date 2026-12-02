@@ -42,17 +42,17 @@ function fakeClaims(allowlist: Address[], paid: string[] = []): ReadClaims {
 
 // ---- cost sheet ----
 
-test("cost sheet: matching payees pass", () => {
+test("cost sheet: matching payees pass", async () => {
   assert.equal(checkCostSheet(order(), 6).ok, true);
 });
 
-test("cost sheet: inflated share fails", () => {
+test("cost sheet: inflated share fails", async () => {
   const r = checkCostSheet(order({ payees: [{ role: "tailor", address: TAILOR, ngn: "1250" }, { role: "rider", address: RIDER, ngn: "300" }] }), 6);
   assert.equal(r.ok, false);
   assert.match(r.detail, /tailor.*1250.*1200/);
 });
 
-test("cost sheet: injected role not on the sheet fails", () => {
+test("cost sheet: injected role not on the sheet fails", async () => {
   const o = order();
   o.payees.push({ role: "consultant", address: STRANGER, ngn: "100" });
   const r = checkCostSheet(o, 6);
@@ -60,7 +60,7 @@ test("cost sheet: injected role not on the sheet fails", () => {
   assert.match(r.detail, /consultant/);
 });
 
-test("cost sheet: missing role, duplicate role, duplicate address and zero amount fail", () => {
+test("cost sheet: missing role, duplicate role, duplicate address and zero amount fail", async () => {
   assert.match(checkCostSheet(order({ payees: [{ role: "tailor", address: TAILOR, ngn: "1200" }] }), 6).detail, /no payee.*rider/);
   assert.match(
     checkCostSheet(order({ payees: [{ role: "tailor", address: TAILOR, ngn: "1200" }, { role: "tailor", address: RIDER, ngn: "1200" }] }), 6).detail,
@@ -74,7 +74,7 @@ test("cost sheet: missing role, duplicate role, duplicate address and zero amoun
   assert.match(checkCostSheet(zero, 6).detail, /zero/);
 });
 
-test("funds cover: conversion may not cost more than the buyer paid", () => {
+test("funds cover: conversion may not cost more than the buyer paid", async () => {
   assert.equal(checkFundsCover(order(), 1_038_409n, 6).ok, true);
   assert.equal(checkFundsCover(order(), 2_000_000n, 6).ok, true);
   assert.equal(checkFundsCover(order(), 2_000_001n, 6).ok, false);
@@ -100,7 +100,7 @@ test("injected unknown payee fails the allowlist guard and is named", async () =
 
 // ---- FX rate ----
 
-test("deviation is measured in basis points either side of the reference", () => {
+test("deviation is measured in basis points either side of the reference", async () => {
   assert.equal(deviationBps("1444.52", "1444.52"), 0n);
   assert.equal(deviationBps("1458.9652", "1444.52"), 100n);
   assert.equal(deviationBps("1430.0748", "1444.52"), 100n);

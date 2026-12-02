@@ -6,7 +6,7 @@ import { serverDb } from "@/lib/dozi/server";
 export async function GET() {
   await connection(); // always read the live store; never prerender
   try {
-    return NextResponse.json({ orders: orderViews(serverDb()) });
+    return NextResponse.json({ orders: await orderViews(await serverDb()) });
   } catch (e) {
     // On Vercel there is no local SQLite store.
     return NextResponse.json({ orders: [], unavailable: e instanceof Error ? e.message : String(e) }, { status: 503 });

@@ -36,8 +36,8 @@ export type PollOptions = {
   startBlock?: bigint;
 };
 
-export function getCursor(db: Db): bigint | undefined {
-  const v = kvGet(db, CURSOR_KEY);
+export async function getCursor(db: Db): Promise<bigint | undefined> {
+  const v = await kvGet(db, CURSOR_KEY);
   return v === undefined ? undefined : BigInt(v);
 }
 
@@ -51,12 +51,12 @@ export async function pollTransfers(client: WatchClient, db: Db, agent: Address,
   const maxRange = opts.maxRange ?? 2_000n;
   const head = (await client.getBlockNumber()) - confirmations;
 
-  let last = getCursor(db);
+  let last = await getCursor(db);
   if (last === undefined) {
     last = (opts.startBlock ?? head + 1n) - 1n;
-    kvSet(db, CURSOR_KEY, last.toString());
+    await kvSet(db, CURSOR_KEY, last.toString());
   }
-  if (head <= last) return { transfers: [] as IncomingTransfer[], toBlock: last, commit: () => undefined };
+  if (head <= last) return { transfers: [] as IncomingTransfer[], toBlock: last, commit: async () => undefined };
 
   const toBlock = head - last > maxRange ? last + maxRange : head;
   const logs = await client.getLogs({ address: ADDRESSES.usdt, event: TRANSFER_EVENT, args: { to: agent }, fromBlock: last + 1n, toBlock });
@@ -85,25 +85,25 @@ export type MatchResult =
  * Match each transfer to the one open invoice with exactly that amount and mark it paid.
  * Idempotent: a tx hash that already paid an invoice (or was already logged as unmatched) is skipped.
  */
-export function matchTransfers(db: Db, transfers: IncomingTransfer[]): MatchResult[] {
+export async function matchTransfers(db: Db, transfers: IncomingTransfer[]): Promise<MatchResult[]> {
   const results: MatchResult[] = [];
   for (const t of transfers) {
-    const already = findByPayTx(db, t.txHash);
+    const already = await findByPayTx(db, t.txHash);
     if (already) {
       results.push({ kind: "replay", invoiceId: already.id, transfer: t });
       continue;
     }
-    const invoice = findOpenByAmount(db, t.value);
+    const invoice = await findOpenByAmount(db, t.value);
     if (!invoice) {
-      const seen = db.prepare("SELECT 1 FROM events WHERE kind = 'transfer.unmatched' AND json_extract(data, '$.txHash') = ?").get(t.txHash);
-      if (!seen) logEvent(db, null, "transfer.unmatched", `USD₮ ${formatUnits(t.value, 6)} from ${t.from} matches no open invoice`, t);
+      const seen = await db.get("SELECT 1 FROM events WHERE kind = 'transfer.unmatched' AND json_extract(data, '$.txHash') = ?", [t.txHash]);
+      if (!seen) await logEvent(db, null, "transfer.unmatched", `USD₮ ${formatUnits(t.value, 6)} from ${t.from} matches no open invoice`, t);
       results.push({ kind: "unmatched", transfer: t });
       continue;
     }
-    db.transaction(() => {
-      transition(db, invoice.id, "open", "paid", { payTxHash: t.txHash, payer: t.from });
-      logEvent(db, invoice.id, "invoice.paid", `received ${formatUnits(t.value, 6)} USD₮ from ${t.from}`, t);
-    })();
+    await db.tx(async (tx) => {
+      await transition(tx, invoice.id, "open", "paid", { payTxHash: t.txHash, payer: t.from });
+      await logEvent(tx, invoice.id, "invoice.paid", `received ${formatUnits(t.value, 6)} USD₮ from ${t.from}`, t);
+    });
     results.push({ kind: "paid", invoiceId: invoice.id, transfer: t });
   }
   return results;

@@ -40,7 +40,7 @@ function recordingTransport() {
 }
 
 for (const missing of [undefined, "", "   "]) {
-  test(`refuses to create a wallet client when the tag is ${JSON.stringify(missing)}`, () => {
+  test(`refuses to create a wallet client when the tag is ${JSON.stringify(missing)}`, async () => {
     const { transport } = recordingTransport();
     assert.throws(
       () => createTaggedWalletClient({ account, chain: celo, transport, attributionTag: missing }),
@@ -49,14 +49,14 @@ for (const missing of [undefined, "", "   "]) {
   });
 }
 
-test("config refuses to load without ATTRIBUTION_TAG and does not leak the key", () => {
+test("config refuses to load without ATTRIBUTION_TAG and does not leak the key", async () => {
   assert.throws(
     () => loadConfig({ AGENT_PRIVATE_KEY: key }),
     (err: unknown) => err instanceof ConfigError && /ATTRIBUTION_TAG/.test(err.message) && !err.message.includes(key),
   );
 });
 
-test("config accepts a valid tag and defaults to Celo mainnet in eoa mode", () => {
+test("config accepts a valid tag and defaults to Celo mainnet in eoa mode", async () => {
   const cfg = loadConfig({ ATTRIBUTION_TAG: TAG, AGENT_PRIVATE_KEY: key });
   assert.equal(cfg.CHAIN_ID, 42220);
   assert.equal(cfg.AGENT_MODE, "eoa");
