@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Native module: load from node_modules at runtime instead of bundling.
+  serverExternalPackages: ["better-sqlite3"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
