@@ -85,3 +85,13 @@ test("a benign note with a clean LLM verdict passes", async () => {
   const llm = fakeLlm({ suspicious: false, reasons: [], extractedAddresses: [], extractedAmounts: [] });
   assert.equal((await analyzeNote("Size M please, gift wrap", llm)).suspicious, false);
 });
+
+test("explainDecision uses the LLM sentence, and falls back to a template without one", async () => {
+  const { explainDecision, templateExplanation } = await import("../lib/dozi/llm/explainDecision");
+  const e = { kind: "order.held", reason: "the note asks for ₦500,000 to be sent to 0x9f…" };
+  assert.match(await explainDecision(e, null), /paused this order and paid no one, because the note asks/);
+  const llm: LlmClient = { provider: "fake", json: async () => ({ sentence: "  Held: the note asks you to send money to a stranger.  " }) as never };
+  assert.equal(await explainDecision(e, llm), "Held: the note asks you to send money to a stranger.");
+  const broken: LlmClient = { provider: "fake", json: async () => { throw new Error("down"); } };
+  assert.equal(await explainDecision(e, broken), templateExplanation(e));
+});
