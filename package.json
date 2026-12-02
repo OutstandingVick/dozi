@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test:contracts": "cd contracts && forge test",
     "gen:abi": "cd contracts && forge build && cd .. && tsx scripts/gen-abi.mts",
-    "order": "tsx scripts/run-order.ts"
+    "order": "tsx scripts/run-order.ts",
+    "seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
     "@altananetwork/sdk": "^1.2.0",
