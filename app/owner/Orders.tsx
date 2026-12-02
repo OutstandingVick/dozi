@@ -77,3 +77,63 @@ export function OrdersList({ orders, unavailable }: { orders: OrderView[]; unava
     </ul>
   );
 }
+
+export function HeldQueue({
+  orders,
+  canDecide,
+  decide,
+}: {
+  orders: OrderView[];
+  canDecide: boolean;
+  decide: (id: string, decision: "approve" | "reject") => Promise<void>;
+}) {
+  const held = orders.filter((o) => o.status === "held");
+  const [busy, setBusy] = useState<string>();
+  const [error, setError] = useState<string>();
+  if (held.length === 0) return <p className="text-neutral-500">Nothing waiting for you.</p>;
+  return (
+    <ul className="space-y-3">
+      {held.map((o) => (
+        <li key={o.id} className="rounded border border-amber-500 p-3">
+          <p className="font-bold">
+            {o.product} · {o.amountUsdt} USD₮
+          </p>
+          {o.explanation && <p className="mt-1">{o.explanation}</p>}
+          {o.note && <p className="mt-1 text-neutral-500">Customer note: “{o.note}”</p>}
+          {o.reasons.length > 0 && (
+            <ul className="mt-1 list-disc pl-5 text-neutral-500">
+              {o.reasons.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-2 text-xs text-neutral-500">Approving pays only the makers on this product&apos;s cost sheet, after every check runs again. It never pays an address from the note.</p>
+          <div className="mt-2 flex gap-2">
+            {(["approve", "reject"] as const).map((d) => (
+              <button
+                key={d}
+                className="rounded border px-3 py-1 capitalize disabled:opacity-40"
+                disabled={!canDecide || !!busy}
+                onClick={async () => {
+                  setBusy(o.id);
+                  setError(undefined);
+                  try {
+                    await decide(o.id, d);
+                  } catch (e) {
+                    setError(e instanceof Error ? e.message.split("\n")[0] : String(e));
+                  } finally {
+                    setBusy(undefined);
+                  }
+                }}
+              >
+                {busy === o.id ? "Signing…" : d}
+              </button>
+            ))}
+          </div>
+          {!canDecide && <p className="mt-1 text-xs text-amber-600">Connect the owner wallet to decide.</p>}
+          {error && <p className="mt-1 text-red-600">{error}</p>}
+        </li>
+      ))}
+    </ul>
+  );
+}

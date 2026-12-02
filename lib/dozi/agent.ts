@@ -10,6 +10,7 @@ import type { LlmClient } from "./llm/client";
 import { explainDecision } from "./llm/explainDecision";
 import { parseOrder, payeeShares, type Order } from "./order";
 import { eventsFor, logEvent, type Db } from "./store/db";
+import { ownerApproved } from "./decisions";
 import { getInvoice, listInvoices, transition, type Invoice, type InvoiceStatus } from "./store/invoices";
 import { getProduct, type Product } from "./store/products";
 import type { Decimals } from "./verbs/quote";
@@ -95,7 +96,8 @@ export async function processInvoice(deps: AgentDeps, invoiceId: string, opts: {
   if (!invoice) throw new Error(`unknown invoice ${invoiceId}`);
   if (invoice.status !== "paid") return { invoiceId, status: invoice.status, reasons: [`invoice is ${invoice.status}, not paid`] };
 
-  const { order, shares, reasons } = await checkOrder(deps, invoice, opts);
+  const approved = opts.ownerApproved ?? ownerApproved(deps.db, invoice.id);
+  const { order, shares, reasons } = await checkOrder(deps, invoice, { ownerApproved: approved });
   if (reasons.length) return holdOrder(deps, invoice, reasons);
   logEvent(deps.db, invoice.id, "order.ready", "all checks passed");
   return { invoiceId, status: "ready", reasons: [], order, shares };

@@ -7,7 +7,8 @@ import { verifyTx } from "@celo/attribution-tags";
 import { createTaggedWalletClient } from "@/lib/dozi/clients";
 import { doziClaimsAbi } from "@/lib/dozi/abi/doziClaims";
 import deployment from "@/deployments/42220.json";
-import { OrdersList, useOrders } from "./Orders";
+import { HeldQueue, OrdersList, useOrders } from "./Orders";
+import { decisionMessage, type Decision } from "@/lib/dozi/decisionMessage";
 
 const CLAIMS = getAddress(deployment.address);
 const OWNER = getAddress(deployment.owner);
@@ -36,7 +37,7 @@ export default function OwnerPage() {
   const [txs, setTxs] = useState<TxRow[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  const { orders, unavailable } = useOrders();
+  const { orders, unavailable, reload } = useOrders();
 
   const wallet = useMemo(() => {
     if (!account || !TAG || typeof window === "undefined" || !window.ethereum) return undefined;
@@ -104,6 +105,19 @@ export default function OwnerPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function decide(id: string, decision: Decision) {
+    if (!wallet || !account) throw new Error("connect the owner wallet");
+    const issuedAt = Date.now();
+    const signature = await wallet.signMessage({ account, message: decisionMessage(id, decision, issuedAt) });
+    const res = await fetch(`/api/orders/${id}/decision`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ decision, issuedAt, signature }),
+    });
+    if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? `HTTP ${res.status}`);
+    await reload();
   }
 
   const typed = isAddress(input) ? getAddress(input) : undefined;
@@ -179,6 +193,13 @@ export default function OwnerPage() {
         </div>
         {typed && <p className="mt-1 text-neutral-500">{status[typed] ? "allowlisted" : "not listed"}</p>}
       </section>
+
+      {!unavailable && (
+        <section className="mt-10">
+          <h2 className="mb-2 font-bold">Held for your review</h2>
+          <HeldQueue orders={orders} canDecide={!!wallet && account === OWNER} decide={decide} />
+        </section>
+      )}
 
       <section className="mt-10">
         <h2 className="mb-2 font-bold">Orders</h2>
