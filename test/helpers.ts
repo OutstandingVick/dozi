@@ -1,3 +1,6 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { openDb, type Db } from "../lib/dozi/store/db";
 import { createProduct } from "../lib/dozi/store/products";
 
@@ -5,8 +8,17 @@ export const TAILOR = "0x84aF458CD8F79503ececc815F157208503fc6436" as const;
 export const RIDER = "0x5e632721C8fC55036CA1668f8E12135AF425Ab3b" as const;
 export const STRANGER = "0x9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f" as const;
 
+/**
+ * A fresh store per test. DOZI_TEST_STORE=file runs the suite against a real libSQL file on disk
+ * (closest to the hosted path); the default is in-memory.
+ */
+export async function testDb(): Promise<Db> {
+  if (process.env.DOZI_TEST_STORE === "file") return openDb(`file:${join(mkdtempSync(join(tmpdir(), "dozi-test-")), "dozi.db")}`);
+  return openDb(":memory:");
+}
+
 export async function seededDb(): Promise<{ db: Db; productId: string }> {
-  const db = await openDb(":memory:");
+  const db = await testDb();
   const p = await createProduct(db, {
     id: "ankara-two-piece",
     name: "Ankara two-piece",
