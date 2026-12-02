@@ -59,3 +59,41 @@ OWNER_ADDRESS=0x... AGENT_ADDRESS=0x... \
 ```
 
 On Celo Sepolia, also set `CNGN_ADDRESS`. `RECLAIM_DELAY_DAYS` defaults to 30.
+
+## DoziClaimsV2: gasless claims
+
+`DoziClaimsV2 is DoziClaims, EIP712`. Every v1 rule applies unchanged (allowlist, one payment per order, owner reclaim and pause). v2 adds one way to claim:
+
+```solidity
+function claimWithSig(uint256 claimId, uint256 deadline, bytes signature) external;   // anyone may submit
+function claimDigest(uint256 claimId, address payee, uint256 deadline) external view returns (bytes32);
+```
+
+The payee signs EIP-712 typed data:
+
+```
+domain  { name: "DoziClaims", version: "2", chainId: 42220, verifyingContract: <v2 address> }
+Claim   { claimId: uint256, payee: address, deadline: uint256 }
+```
+
+Dozi's relayer submits it, so the maker needs no CELO. Errors: `SignatureExpired(deadline)`, `BadSignature()`. Event: `ClaimRelayed(claimId, relayer)`, alongside v1's `Claimed`.
+
+### Gasless-claim invariants
+
+1. **Funds only ever go to the payee.** `claimWithSig` transfers to `claims[claimId].payee`, never to `msg.sender`. A relayer can submit, but it can't redirect the money.
+2. **Only the payee can authorize.** The signature must verify for the claim's payee address (EOA via ECDSA, or a smart wallet via ERC-1271, using OZ `SignatureChecker`).
+3. **No replay.** A claim settles exactly once (`settled`), so a used signature reverts with `AlreadySettled`. The signature is bound to `claimId`, `payee`, `deadline`, chain and contract, so it can't be reused on another claim, chain or deployment.
+4. **Signatures expire.** Past `deadline`, the call reverts with `SignatureExpired`.
+5. **The owner keeps control.** `pause()` stops `claimWithSig` too. `reclaim` still works after the delay and settles the claim, so it can no longer be signed for.
+
+Tests: `test/ClaimWithSig.t.sol`, covering a valid signature, the wrong signer, binding to claim and deadline, replay, expiry, paused, already claimed, reclaimed, unknown claim, ERC-1271, and the v1 allowlist on v2.
+
+### Deploy and switch
+
+```bash
+OWNER_ADDRESS=0x8caa60c01b7c57b95b1ba44f0b370b5e80d6faed npx tsx scripts/deploy-claims-v2.ts          # dry run
+OWNER_ADDRESS=0x8caa60c01b7c57b95b1ba44f0b370b5e80d6faed npx tsx scripts/deploy-claims-v2.ts --send   # tagged deploy → deployments/42220-v2.json
+npx tsx scripts/migrate-payees.ts                                                                    # which v1 payees v2 still needs
+```
+
+Then set `DOZI_CLAIMS_ADDRESS=<v2>` and `DOZI_CLAIMS_VERSION=2` (plus the `NEXT_PUBLIC_` equivalents for the web app), and add the payees on `/owner`. v1 (`0xd60f…b969`) stays deployed. It holds the Phase 1–2 proofs and its open claims can still be claimed.
