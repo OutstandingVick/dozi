@@ -41,7 +41,15 @@ function wrap(exec: Exec, client: Client | undefined): Db {
   };
 }
 
-const SCHEMA = [
+/**
+ * Versioned migrations. Append new entries; never edit an applied one. Each runs once, in a
+ * transaction, and is recorded in schema_migrations, so a hosted DB can be upgraded safely.
+ */
+export const MIGRATIONS: { version: number; name: string; statements: string[] }[] = [
+  { version: 1, name: "phase 2 store: products, invoices, events, kv", statements: [] },
+];
+
+const SCHEMA_V1 = [
   `CREATE TABLE IF NOT EXISTS products (
     id          TEXT PRIMARY KEY,
     name        TEXT NOT NULL,
@@ -74,14 +82,42 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS events_invoice ON events(invoice_id)`,
   `CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
 ];
+MIGRATIONS[0].statements = SCHEMA_V1;
+
+async function migrate(client: Client): Promise<number[]> {
+  await client.execute(
+    "CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))",
+  );
+  const done = new Set((await client.execute("SELECT version FROM schema_migrations")).rows.map((r) => Number(r.version)));
+  const applied: number[] = [];
+  for (const m of MIGRATIONS) {
+    if (done.has(m.version)) continue;
+    await client.batch(
+      [...m.statements.map((sql) => ({ sql, args: [] })), { sql: "INSERT INTO schema_migrations (version, name) VALUES (?, ?)", args: [m.version, m.name] }],
+      "write",
+    );
+    applied.push(m.version);
+  }
+  return applied;
+}
+
+/**
+ * Where the store lives. Hosted when TURSO_DATABASE_URL is set (the deployed app and the local
+ * watcher share it); otherwise a local file (DOZI_DB, default data/dozi.db). Tests pass ":memory:".
+ */
+export function storeTarget(env: Record<string, string | undefined> = process.env): { url: string; authToken?: string; hosted: boolean } {
+  if (env.TURSO_DATABASE_URL) return { url: env.TURSO_DATABASE_URL, authToken: env.TURSO_AUTH_TOKEN, hosted: true };
+  return { url: env.DOZI_DB ?? "data/dozi.db", hosted: false };
+}
 
 /** Open (and migrate) a store. `path` is a file path, ":memory:", or a libsql:// / https:// URL. */
-export async function openDb(path = process.env.DOZI_DB ?? "data/dozi.db", authToken?: string): Promise<Db> {
+export async function openDb(path?: string, authToken?: string): Promise<Db> {
+  if (path === undefined) ({ url: path, authToken } = storeTarget());
   const remote = /^(libsql|https?|wss?):\/\//.test(path);
   if (!remote && path !== ":memory:") mkdirSync(dirname(path.replace(/^file:/, "")), { recursive: true });
   const client = createClient({ url: remote || path === ":memory:" || path.startsWith("file:") ? path : `file:${path}`, authToken });
   if (!remote) await client.execute("PRAGMA foreign_keys = ON");
-  for (const stmt of SCHEMA) await client.execute(stmt);
+  await migrate(client);
   return wrap(client, client);
 }
 
