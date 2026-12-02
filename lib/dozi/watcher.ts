@@ -1,6 +1,7 @@
-import { parseAbiItem, type Address, type Hash } from "viem";
+import { formatUnits, parseAbiItem, type Address, type Hash } from "viem";
 import { ADDRESSES } from "./config";
-import { kvGet, kvSet, type Db } from "./store/db";
+import { kvGet, kvSet, logEvent, type Db } from "./store/db";
+import { findByPayTx, findOpenByAmount, transition } from "./store/invoices";
 
 export const TRANSFER_EVENT = parseAbiItem("event Transfer(address indexed from, address indexed to, uint256 value)");
 const CURSOR_KEY = "watcher.lastBlock";
@@ -73,4 +74,37 @@ export async function pollTransfers(client: WatchClient, db: Db, agent: Address,
     .sort((a, b) => (a.blockNumber === b.blockNumber ? a.logIndex - b.logIndex : a.blockNumber < b.blockNumber ? -1 : 1));
 
   return { transfers, toBlock, commit: () => kvSet(db, CURSOR_KEY, toBlock.toString()) };
+}
+
+export type MatchResult =
+  | { kind: "paid"; invoiceId: string; transfer: IncomingTransfer }
+  | { kind: "replay"; invoiceId: string; transfer: IncomingTransfer }
+  | { kind: "unmatched"; transfer: IncomingTransfer };
+
+/**
+ * Match each transfer to the one open invoice with exactly that amount and mark it paid.
+ * Idempotent: a tx hash that already paid an invoice (or was already logged as unmatched) is skipped.
+ */
+export function matchTransfers(db: Db, transfers: IncomingTransfer[]): MatchResult[] {
+  const results: MatchResult[] = [];
+  for (const t of transfers) {
+    const already = findByPayTx(db, t.txHash);
+    if (already) {
+      results.push({ kind: "replay", invoiceId: already.id, transfer: t });
+      continue;
+    }
+    const invoice = findOpenByAmount(db, t.value);
+    if (!invoice) {
+      const seen = db.prepare("SELECT 1 FROM events WHERE kind = 'transfer.unmatched' AND json_extract(data, '$.txHash') = ?").get(t.txHash);
+      if (!seen) logEvent(db, null, "transfer.unmatched", `USD₮ ${formatUnits(t.value, 6)} from ${t.from} matches no open invoice`, t);
+      results.push({ kind: "unmatched", transfer: t });
+      continue;
+    }
+    db.transaction(() => {
+      transition(db, invoice.id, "open", "paid", { payTxHash: t.txHash, payer: t.from });
+      logEvent(db, invoice.id, "invoice.paid", `received ${formatUnits(t.value, 6)} USD₮ from ${t.from}`, t);
+    })();
+    results.push({ kind: "paid", invoiceId: invoice.id, transfer: t });
+  }
+  return results;
 }
