@@ -41,6 +41,73 @@ The first mainnet order, `DOZI-P1-0001` ([receipt](receipts/DOZI-P1-0001.json)):
 
 Contract details and invariants: [contracts/README.md](contracts/README.md).
 
+## Phase 2: agent, intake, guards, mandate
+
+### Flow
+
+```
+customer ──pays exact USD₮──▶ agent wallet
+                                  │  scripts/watch.ts polls Transfer logs (persisted cursor, idempotent)
+                                  ▼
+                       invoice matched by unique amount (price + 1–99 µUSD₮ dust)
+                                  │
+              ┌── note check: regex always + LLM (optional, can only ADD a hold)
+              ├── guards: cost sheet · not already paid · payees allowlisted
+              ▼
+   flagged? ──yes──▶ HELD ─▶ owner sees reason on /owner (+ WhatsApp) ─▶ Approve (signed) │ Reject
+      │no                                    approve re-runs every guard ◀──┘
+      ▼
+  quote (Textile, exact cNGN) ─▶ funds-cover + FX-deviation guards ─▶ convert ─▶ createClaims ─▶ receipt ─▶ SETTLED
+                       (a failure after convert is resumed without a second swap)
+```
+
+- **Invoices:** `POST /api/invoices {productId, note}` returns a `/pay/<id>` link with the exact amount, the agent address and an EIP-681 QR. The customer's payment is theirs, so Dozi doesn't tag it.
+- **Agent:** `lib/dozi/agent.ts` uses only the four verbs. Every decision is written to the `events` audit log in `data/dozi.db` (SQLite, local).
+- **LLM:** extraction, flagging and explanations only. It has no tools and never moves money. Invalid output or a refusal counts as suspicious. Without `LLM_API_KEY`, the regex checks run alone.
+- **Owner (`/owner`):** payee allowlist (MetaMask) · held queue with plain-English reasons and **Approve / Reject**, signed by the owner wallet and verified server-side · orders with receipts · Altana mandate.
+
+### Guarantees
+
+| Guarantee | Enforced by |
+|---|---|
+| Payees come only from the product's cost sheet, never from the customer's note | `buildOrder` (agent) |
+| A note with payment instructions or an injection attempt is held, unpaid | regex check (always) ∪ LLM flag (can add, never remove) |
+| Approval can never pay an unlisted address | guards re-run after approval **and** `DoziClaims` reverts `NotPayee` on-chain |
+| An order is paid at most once | `DoziClaims.orderPaid` (on-chain) + invoice state machine |
+| Every Dozi tx carries `celo_0fa20309f0d2` | tagged wallet clients; Altana `appCode`; `verifyTx` on every receipt |
+| With Altana, Dozi can only call: USD₮/cNGN `approve`, the Textile reactor, `DoziClaims.createClaims`, within daily caps, until expiry | Altana session policy (on-chain), checked locally before relaying too |
+| The owner can stop Dozi in one action | passkey **Revoke** (Altana) · MetaMask `pause` / `setAgent` (DoziClaims) |
+
+### Altana mandate
+
+Altana's admin key can't be a MetaMask wallet (MetaMask won't sign the EIP-7702 flow), so the **owner's passkey** is the admin.
+
+1. `npx tsx scripts/altana-grant.ts` creates Dozi's session key in `.env` (`ALTANA_SESSION_KEY`, never printed) and prints the policy.
+2. On `/owner`: **Create passkey wallet** → **Get exact fee quote** → **Confirm grant**. The browser authorizes Dozi's session key by its public key only.
+3. Point `DoziClaims.setAgent` at the passkey wallet (button on `/owner`), set `AGENT_MODE=altana`, and Dozi pays out from that wallet.
+4. **Revoke (passkey)** on `/owner` ends the session in one transaction. Dozi refuses to sign from then on.
+
+Two limits: Altana policies can't restrict an `approve` spender or a transfer recipient, so the daily caps bound approvals and the `DoziClaims` allowlist bounds recipients. A first grant costs about 18.6 CELO in KeyStore fees.
+
+### Proof transactions
+
+| Proof | Tx | Status |
+|---|---|---|
+| Clean order settled from a customer payment, no manual command | _pending: pay an invoice while `scripts/watch.ts` runs_ | |
+| Injected-note order held, then rejected by the owner | _pending_ | |
+| `createClaims` to an unlisted address reverts on-chain (`NotPayee`) | _pending: `npx tsx scripts/prove-unlisted.ts --bypass-guards`_ | |
+| Altana grant / revoke | _optional, pending_ | |
+
+### Run Phase 2 locally
+
+```bash
+npm run seed                                   # sample product: Ankara two-piece, $1.20, tailor ₦1,200 + rider ₦300
+npm run dev                                    # /owner, /pay/<invoiceId>, /api/invoices
+npx tsx scripts/watch.ts                       # keep running: detect payments, then hold or settle
+curl -X POST localhost:3000/api/invoices -H 'content-type: application/json' \
+  -d '{"productId":"ankara-two-piece","note":"Size M please, gift wrap"}'
+```
+
 ## Run it
 
 ```bash
