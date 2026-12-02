@@ -43,3 +43,14 @@ export async function getProduct(db: Db, id: string): Promise<Product | undefine
 export async function listProducts(db: Db): Promise<Product[]> {
   return (await db.all<Row>("SELECT * FROM products ORDER BY created_at")).map(fromRow);
 }
+
+/** Update a product's name, price or cost sheet. Existing invoices keep their amounts. */
+export async function updateProduct(db: Db, id: string, input: { name: string; priceUsdt: string; costSheet: CostLine[] }): Promise<Product> {
+  const costSheet = z.array(costLineSchema).min(1).parse(input.costSheet);
+  if (new Set(costSheet.map((l) => l.payeeLabel)).size !== costSheet.length) throw new Error("cost sheet has duplicate payee labels");
+  const priceUsdt = decimal.parse(input.priceUsdt);
+  if (!input.name.trim()) throw new Error("name is required");
+  const res = await db.run("UPDATE products SET name = ?, price_usdt = ?, cost_sheet = ? WHERE id = ?", [input.name.trim(), priceUsdt, JSON.stringify(costSheet), id]);
+  if (res.changes !== 1) throw new Error(`unknown product ${id}`);
+  return (await getProduct(db, id))!;
+}

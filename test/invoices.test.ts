@@ -64,3 +64,14 @@ test("products validate their cost sheet", async () => {
   );
   await assert.rejects(async () => await createInvoice(db, "missing"), /unknown product/);
 });
+
+test("updateProduct changes price and cost sheet but keeps open invoice amounts", async () => {
+  const { updateProduct } = await import("../lib/dozi/store/products");
+  const { db, productId } = await seededDb();
+  const inv = await createInvoice(db, productId);
+  const p = await updateProduct(db, productId, { name: "Ankara set", priceUsdt: "2.50", costSheet: [{ payeeLabel: "tailor", payeeAddress: TAILOR, ngnAmount: "2400" }] });
+  assert.equal(p.priceUsdt, "2.50");
+  assert.equal(p.costSheet.length, 1);
+  assert.equal((await getInvoice(db, inv.id))!.amountAtomic, inv.amountAtomic);
+  await assert.rejects(updateProduct(db, "missing", { name: "x", priceUsdt: "1", costSheet: p.costSheet }), /unknown product/);
+});
