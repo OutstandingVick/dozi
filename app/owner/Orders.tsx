@@ -45,9 +45,30 @@ export function OrdersList({ orders, unavailable }: { orders: OrderView[]; unava
             <span className="font-bold">{o.product}</span>
             <span className={STATUS_STYLE[o.status]}>{o.status}</span>
           </div>
-          <p className="text-neutral-500">
-            {o.id} · {o.amountUsdt} USD₮{o.cngnTotal ? ` → ₦${o.cngnTotal}` : ""}
-            {o.rate ? ` · rate ${o.rate}` : ""}
+          <div className="mt-2 grid grid-cols-3 gap-2 text-center text-sm">
+            <div className="rounded bg-neutral-100 p-2 dark:bg-neutral-900">
+              <p className="text-xs text-neutral-500">in</p>
+              <p className="font-bold">${Number(o.amountUsdt).toFixed(2)}</p>
+            </div>
+            <div className="rounded bg-neutral-100 p-2 dark:bg-neutral-900">
+              <p className="text-xs text-neutral-500">to makers</p>
+              <p className="font-bold">{o.cngnTotal ? `₦${Number(o.cngnTotal).toLocaleString("en-NG")}` : "—"}</p>
+            </div>
+            <div className="rounded bg-neutral-100 p-2 dark:bg-neutral-900">
+              <p className="text-xs text-neutral-500">rate</p>
+              <p className="font-bold">{o.rate ? `₦${Number(o.rate).toLocaleString("en-NG", { maximumFractionDigits: 2 })}` : "—"}</p>
+            </div>
+          </div>
+          <p className="mt-1 text-xs text-neutral-500">
+            {o.id} · {new Date(o.updatedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
+            {o.status === "settled" && (
+              <>
+                {" · "}
+                <a className="underline" href={`/r/${o.id}`} target="_blank" rel="noreferrer">
+                  receipt
+                </a>
+              </>
+            )}
           </p>
           {o.note && <p className="mt-1">Note: “{o.note}”</p>}
           {o.payTxHash && (
