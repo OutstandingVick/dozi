@@ -41,3 +41,13 @@ test("reads the live v1 allowlist (tailor and rider)", { timeout: 60_000 }, asyn
   const payees = await currentPayees(client, "0xd60fd5028fa77f6bbc78f0b644f898417655b969", 84299921n);
   assert.deepEqual(new Set(payees.map((p) => p.toLowerCase())), new Set([TAILOR, RIDER].map((a) => a.toLowerCase())));
 });
+
+test("active contract: v1 by default, v2 when configured", async () => {
+  const { activeClaims, V1 } = await import("../lib/dozi/deployments");
+  assert.deepEqual(activeClaims({}).address, V1.address);
+  assert.equal(activeClaims({}).version, 1);
+  const v2 = activeClaims({ DOZI_CLAIMS_ADDRESS: "0x2222222222222222222222222222222222222222" });
+  assert.equal(v2.version, 2);
+  assert.equal(activeClaims({ NEXT_PUBLIC_DOZI_CLAIMS_ADDRESS: V1.address, NEXT_PUBLIC_DOZI_CLAIMS_VERSION: "1" }).version, 1);
+  assert.throws(() => activeClaims({ DOZI_CLAIMS_VERSION: "3" }));
+});

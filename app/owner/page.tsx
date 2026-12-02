@@ -6,13 +6,15 @@ import { celo } from "viem/chains";
 import { verifyTx } from "@celo/attribution-tags";
 import { createTaggedWalletClient } from "@/lib/dozi/clients";
 import { doziClaimsAbi } from "@/lib/dozi/abi/doziClaims";
-import deployment from "@/deployments/42220.json";
+import { activeClaims } from "@/lib/dozi/deployments";
 import { HeldQueue, OrdersList, useOrders } from "./Orders";
 import { AltanaPanel } from "./AltanaPanel";
+import { MigratePayees } from "./MigratePayees";
 import { decisionMessage, type Decision } from "@/lib/dozi/decisionMessage";
 
-const CLAIMS = getAddress(deployment.address);
-const OWNER = getAddress(deployment.owner);
+const ACTIVE = activeClaims();
+const CLAIMS = ACTIVE.address;
+const OWNER = ACTIVE.owner;
 const TAG = process.env.NEXT_PUBLIC_ATTRIBUTION_TAG;
 const SUGGESTED: { role: string; address: Address }[] = [
   { role: "tailor", address: "0x84aF458CD8F79503ececc815F157208503fc6436" },
@@ -139,8 +141,10 @@ export default function OwnerPage() {
         <a className="underline" href={`https://celoscan.io/address/${CLAIMS}`} target="_blank" rel="noreferrer">
           {short(CLAIMS)}
         </a>
-        . Dozi can only pay addresses on this list.
+        {" "}(v{ACTIVE.version}). Dozi can only pay addresses on this list.
       </p>
+
+      {ACTIVE.version === 2 && <MigratePayees canSend={ready} add={(a) => send("addPayee", a)} refreshKey={txs.length} />}
 
       {!TAG && <p className="mt-6 rounded border border-red-500 p-3 text-red-600">NEXT_PUBLIC_ATTRIBUTION_TAG is not set. Untagged transactions are refused.</p>}
 
