@@ -47,6 +47,22 @@ function wrap(exec: Exec, client: Client | undefined): Db {
  */
 export const MIGRATIONS: { version: number; name: string; statements: string[] }[] = [
   { version: 1, name: "phase 2 store: products, invoices, events, kv", statements: [] },
+  {
+    version: 2,
+    name: "gasless claim relays",
+    statements: [
+      `CREATE TABLE IF NOT EXISTS relays (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        contract    TEXT NOT NULL,
+        claim_id    TEXT NOT NULL,
+        status      TEXT NOT NULL CHECK (status IN ('rejected','sent','confirmed','reverted')),
+        tx_hash     TEXT,
+        error       TEXT,
+        created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+      )`,
+      `CREATE INDEX IF NOT EXISTS relays_claim ON relays(contract, claim_id, created_at)`,
+    ],
+  },
 ];
 
 const SCHEMA_V1 = [
