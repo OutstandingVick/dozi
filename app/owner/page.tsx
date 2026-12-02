@@ -7,6 +7,7 @@ import { verifyTx } from "@celo/attribution-tags";
 import { createTaggedWalletClient } from "@/lib/dozi/clients";
 import { doziClaimsAbi } from "@/lib/dozi/abi/doziClaims";
 import deployment from "@/deployments/42220.json";
+import { OrdersList, useOrders } from "./Orders";
 
 const CLAIMS = getAddress(deployment.address);
 const OWNER = getAddress(deployment.owner);
@@ -35,6 +36,7 @@ export default function OwnerPage() {
   const [txs, setTxs] = useState<TxRow[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const { orders, unavailable } = useOrders();
 
   const wallet = useMemo(() => {
     if (!account || !TAG || typeof window === "undefined" || !window.ethereum) return undefined;
@@ -176,6 +178,11 @@ export default function OwnerPage() {
           </button>
         </div>
         {typed && <p className="mt-1 text-neutral-500">{status[typed] ? "allowlisted" : "not listed"}</p>}
+      </section>
+
+      <section className="mt-10">
+        <h2 className="mb-2 font-bold">Orders</h2>
+        <OrdersList orders={orders} unavailable={unavailable} />
       </section>
 
       {busy && <p className="mt-4">Waiting for wallet / confirmation…</p>}
