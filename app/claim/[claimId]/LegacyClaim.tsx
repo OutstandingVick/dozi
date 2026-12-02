@@ -6,10 +6,10 @@ import { celo } from "viem/chains";
 import { verifyTx } from "@celo/attribution-tags";
 import { createTaggedWalletClient } from "@/lib/dozi/clients";
 import { doziClaimsAbi } from "@/lib/dozi/abi/doziClaims";
-import deployment from "@/deployments/42220.json";
+import { V1 } from "@/lib/dozi/deployments";
 
-const CLAIMS = getAddress(deployment.address);
-const CNGN = getAddress(deployment.token);
+const CLAIMS = V1.address;
+const CNGN = V1.token;
 const TAG = process.env.NEXT_PUBLIC_ATTRIBUTION_TAG;
 const publicClient = createPublicClient({ chain: celo, transport: http() });
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -22,7 +22,7 @@ declare global {
 
 type ClaimInfo = { payee: Address; createdAt: bigint; settled: boolean; amount: bigint; decimals: number; paused: boolean };
 
-export function ClaimClient({ claimId }: { claimId: string }) {
+export function LegacyClaim({ claimId }: { claimId: string }) {
   const id = /^\d+$/.test(claimId) ? BigInt(claimId) : undefined;
   const [info, setInfo] = useState<ClaimInfo | null>();
   const [account, setAccount] = useState<Address>();
