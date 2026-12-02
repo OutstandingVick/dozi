@@ -35,25 +35,34 @@ export class RelayError extends Error {
 export const RATE_LIMIT = { attempts: 3, windowMs: 10 * 60_000 };
 export const MAX_DEADLINE_SECONDS = 24 * 3600;
 
-async function record(db: Db, contract: Address, claimId: bigint, status: string, txHash?: Hash, error?: string) {
-  await db.run("INSERT INTO relays (contract, claim_id, status, tx_hash, error) VALUES (?, ?, ?, ?, ?)", [contract.toLowerCase(), claimId.toString(), status, txHash ?? null, error ?? null]);
+async function record(db: Db, at: number, contract: Address, claimId: bigint, status: string, txHash?: Hash, error?: string) {
+  // Stamped with the same clock the rate limit reads, so the window is consistent.
+  await db.run("INSERT INTO relays (contract, claim_id, status, tx_hash, error, created_at) VALUES (?, ?, ?, ?, ?, ?)", [
+    contract.toLowerCase(),
+    claimId.toString(),
+    status,
+    txHash ?? null,
+    error ?? null,
+    new Date(at).toISOString(),
+  ]);
 }
 
 export async function relayClaim(deps: RelayDeps, input: { claimId: bigint; deadline: bigint; signature: Hex }) {
   const { db, contract } = deps;
-  const now = Math.floor((deps.now?.() ?? Date.now()) / 1000);
+  const nowMs = deps.now?.() ?? Date.now();
+  const now = Math.floor(nowMs / 1000);
   const id = input.claimId.toString();
   const key = contract.toLowerCase();
 
   // Rate limit per claim, and never relay a claim twice.
   const done = await db.get<{ tx_hash: string }>("SELECT tx_hash FROM relays WHERE contract = ? AND claim_id = ? AND status IN ('sent','confirmed') LIMIT 1", [key, id]);
   if (done) throw new RelayError(`claim already relayed in ${done.tx_hash}`, 409);
-  const since = new Date((deps.now?.() ?? Date.now()) - RATE_LIMIT.windowMs).toISOString();
+  const since = new Date(nowMs - RATE_LIMIT.windowMs).toISOString();
   const recent = await db.get<{ n: number }>("SELECT COUNT(*) n FROM relays WHERE contract = ? AND claim_id = ? AND created_at >= ?", [key, id, since]);
   if (Number(recent?.n ?? 0) >= RATE_LIMIT.attempts) throw new RelayError("too many attempts for this claim; try again in a few minutes", 429);
 
   const reject = async (message: string, status: number): Promise<never> => {
-    await record(db, contract, input.claimId, "rejected", undefined, message);
+    await record(db, nowMs, contract, input.claimId, "rejected", undefined, message);
     throw new RelayError(message, status);
   };
 
@@ -72,7 +81,7 @@ export async function relayClaim(deps: RelayDeps, input: { claimId: bigint; dead
   }
 
   const hash = await deps.send(input);
-  await record(db, contract, input.claimId, "sent", hash);
+  await record(db, nowMs, contract, input.claimId, "sent", hash);
   const status = await deps.waitFor(hash);
   await db.run("UPDATE relays SET status = ? WHERE tx_hash = ?", [status === "success" ? "confirmed" : "reverted", hash]);
   const codes = await deps.tagCodes(hash).catch(() => [] as string[]);
