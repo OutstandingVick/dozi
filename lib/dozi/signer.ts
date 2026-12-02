@@ -15,8 +15,8 @@ export interface DoziSigner {
 export class AltanaNotReadyError extends Error {
   constructor() {
     super(
-      "AGENT_MODE=altana is not implemented yet. Phase 0 found that a first grant costs about 18.6 CELO in KeyStore fees, " +
-        "and session policies cannot restrict recipients (DoziClaims' allowlist enforces that instead). Use AGENT_MODE=eoa for Phase 1.",
+      "AGENT_MODE=altana needs a granted session: run `npx tsx scripts/altana-grant.ts` (and `--confirm`), " +
+        "which writes data/altana-session.json, and set ALTANA_SESSION_KEY. Until then use AGENT_MODE=eoa.",
     );
     this.name = "AltanaNotReadyError";
   }
@@ -27,8 +27,7 @@ export function createSigner(config: DoziConfig): DoziSigner {
     case "eoa":
       return { mode: "eoa", account: privateKeyToAccount(config.AGENT_PRIVATE_KEY) };
     case "altana":
-      // TODO(phase-2): grant a session (cap + allowlist: USD₮, cNGN, Textile reactor, DoziClaims; expiry)
-      // and route sends through client.execute({ session, calls }) from @altananetwork/sdk.
+      // Altana sessions are async to load (ESM SDK + session file): use loadAltanaWallet() in lib/dozi/altana.ts.
       throw new AltanaNotReadyError();
   }
 }

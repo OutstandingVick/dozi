@@ -22,17 +22,19 @@ const INTERVAL_MS = Number(process.env.WATCH_INTERVAL_MS ?? 5_000);
 async function main() {
   const config = loadConfig();
   const client = createDoziPublicClient(config);
-  const agent = createSigner(config).account.address;
   const db = openDb();
   const once = process.argv.includes("--once");
   const agentOn = !process.argv.includes("--no-agent");
   const notifier = createNotifier();
   const ownerUrl = process.env.OWNER_URL ?? "http://localhost:3000/owner";
   const deps = agentOn ? await liveAgentDeps(config, db, (invoice, reasons, explanation) => notifier.held({ invoice, reasons, explanation, ownerUrl })) : undefined;
+  // The wallet customers pay: the session's wallet in altana mode, the agent EOA otherwise.
+  const agent = deps?.agent ?? (process.env.AGENT_ADDRESS as `0x${string}` | undefined) ?? createSigner(config).account.address;
+  console.log(`paying wallet: ${agent}`);
   if (deps) console.log(`agent on · LLM: ${deps.llm?.provider ?? "none (regex checks only)"} · notify: ${notifier.channel} · mode ${config.AGENT_MODE}`);
   const startBlock = process.env.WATCH_START_BLOCK ? BigInt(process.env.WATCH_START_BLOCK) : undefined;
 
-  console.log(`watching USD₮ transfers to ${agent} on ${config.CHAIN_ID}${once ? " (once)" : ` every ${INTERVAL_MS / 1000}s`}`);
+  console.log(`watching USD₮ transfers on ${config.CHAIN_ID}${once ? " (once)" : ` every ${INTERVAL_MS / 1000}s`}`);
   let stopping = false;
   process.on("SIGINT", () => {
     stopping = true;
