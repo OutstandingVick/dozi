@@ -1,0 +1,19 @@
+{
+  "contract": "DoziClaims",
+  "chainId": 42220,
+  "address": "0xd60fd5028fa77f6bbc78f0b644f898417655b969",
+  "deployTx": "0x0ecbdc826d665d6566dc6621f8a7db9c41eda44507cb04d61b4912ce5005535e",
+  "deployTxUrl": "https://celoscan.io/tx/0x0ecbdc826d665d6566dc6621f8a7db9c41eda44507cb04d61b4912ce5005535e",
+  "block": "84299921",
+  "owner": "0x8CaA60C01B7c57B95b1BA44f0b370b5e80D6FAeD",
+  "agent": "0x920F18447a0F97Ac55dA8C8BbcB6e1607B2c40C3",
+  "token": "0xF6829D7393dAe24509eb1E52eE8e572e2E271a4f",
+  "reclaimDelay": "2592000",
+  "attribution": {
+    "tag": "celo_0fa20309f0d2",
+    "codes": [
+      "celo_0fa20309f0d2"
+    ],
+    "ok": true
+  }
+}
