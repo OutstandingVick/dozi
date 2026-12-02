@@ -69,3 +69,27 @@ test("without a granted session, altana mode refuses to start", async () => {
   const { AltanaNotReadyError } = await import("../lib/dozi/signer");
   await assert.rejects(loadAltanaWallet({ ATTRIBUTION_TAG: "celo_0fa20309f0d2" } as never, { ALTANA_SESSION_FILE: "/nonexistent.json" }), AltanaNotReadyError);
 });
+
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { markRevoked, readSessionRecord, saveGrantedSession, sessionKeyInfo } from "../lib/dozi/altanaStore";
+
+test("session store accepts only sessions for Dozi's own key, and records revocation", async () => {
+  const key = generatePrivateKey();
+  const env = { ALTANA_SESSION_KEY: key, ALTANA_SESSION_FILE: join(mkdtempSync(join(tmpdir(), "dozi-")), "s.json") };
+  const mine = sessionKeyInfo(env)!;
+  assert.equal(mine.address, privateKeyToAccount(key).address);
+  const base = { walletAddress: WALLET, keyId: "0x" + "aa".repeat(32), expiry: Math.floor(Date.now() / 1000) + 3600, permissions: {} };
+
+  assert.throws(() => saveGrantedSession({ ...base, publicKey: privateKeyToAccount(generatePrivateKey()).publicKey }, env), /not for Dozi's session key/);
+  assert.throws(() => saveGrantedSession({ ...base, publicKey: mine.publicKey, expiry: 1 }, env), /expiry/);
+  saveGrantedSession({ ...base, publicKey: mine.publicKey }, env);
+  assert.equal(readSessionRecord(env)?.walletAddress, WALLET);
+
+  markRevoked("0x01", env);
+  assert.ok(readSessionRecord(env)?.revokedAt);
+  const { loadAltanaWallet } = await import("../lib/dozi/altana");
+  await assert.rejects(loadAltanaWallet({ ATTRIBUTION_TAG: "celo_0fa20309f0d2" } as never, env), /revoked by the owner/);
+});

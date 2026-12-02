@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
-import { encodeFunctionData, toFunctionSelector, type Abi, type Address, type Hash, type Hex } from "viem";
+import { encodeFunctionData, type Abi, type Address, type Hash, type Hex } from "viem";
 import type { DoziPublicClient, TaggedWalletClient } from "./clients";
-import { ADDRESSES, type DoziConfig } from "./config";
+import type { DoziConfig } from "./config";
 import { AltanaNotReadyError } from "./signer";
 
 /**
@@ -9,54 +9,8 @@ import { AltanaNotReadyError } from "./signer";
  * it holds only a session key whose on-chain policy allows exactly the calls Dozi's verbs make.
  */
 
-export const CREATE_CLAIMS_SIG = "createClaims(bytes32,address[],uint256[])";
-export const APPROVE_SIG = "approve(address,uint256)";
-
-export type MandateInput = {
-  claims: Address;
-  /** Daily caps, in atomic units. */
-  usdtPerDay: bigint;
-  cngnPerDay: bigint;
-  /** Session lifetime. */
-  days: number;
-  now?: number;
-};
-
-/** The policy Dozi asks Altana for: four call targets, two spend caps, an expiry. */
-export function doziMandate(m: MandateInput) {
-  if (m.days <= 0 || m.days > 90) throw new Error("mandate must last 1–90 days");
-  return {
-    permissions: {
-      calls: [
-        // Approvals are limited to the two tokens. Altana can't restrict the spender argument,
-        // so the daily spend caps below are what bound an approval's value.
-        { to: ADDRESSES.usdt, signature: APPROVE_SIG },
-        { to: ADDRESSES.cngn, signature: APPROVE_SIG },
-        // Textile swaps: the reactor's executeBatch calldata comes from Textile's quote.
-        { to: ADDRESSES.textileReactor },
-        // Paying makers: only createClaims on DoziClaims, whose allowlist the owner controls.
-        { to: m.claims, signature: CREATE_CLAIMS_SIG },
-      ],
-      spend: [
-        { limit: m.usdtPerDay, period: "day" as const, token: ADDRESSES.usdt },
-        { limit: m.cngnPerDay, period: "day" as const, token: ADDRESSES.cngn },
-      ],
-    },
-    expiry: Math.floor((m.now ?? Date.now()) / 1000) + m.days * 86_400,
-  };
-}
-
-export type MandateCalls = ReturnType<typeof doziMandate>["permissions"]["calls"];
-
-/** True if `call` is allowed by the mandate (mirrors Altana's on-chain check; used to fail early). */
-export function mandateAllows(calls: MandateCalls, call: { to: Address; data?: Hex }): boolean {
-  const selector = call.data && call.data.length >= 10 ? call.data.slice(0, 10).toLowerCase() : undefined;
-  return calls.some((p) => {
-    if ("to" in p && p.to.toLowerCase() !== call.to.toLowerCase()) return false;
-    if ("signature" in p && p.signature) return selector === toFunctionSelector(p.signature).toLowerCase();
-    return true;
-  });
-}
+export { APPROVE_SIG, CREATE_CLAIMS_SIG, doziMandate, mandateAllows, type MandateCalls, type MandateInput } from "./altanaMandate";
+import { mandateAllows, type MandateCalls } from "./altanaMandate";
 
 export type AltanaExecute = (calls: { to: Address; data?: Hex; value?: bigint }[]) => Promise<{ transactionHash?: Hash; status: string }>;
 
@@ -103,6 +57,7 @@ export async function loadAltanaWallet(config: DoziConfig, env: Record<string, s
   // ESM-only package: load it dynamically so CommonJS callers (tsx scripts) can use this module.
   const sdk = await import("@altananetwork/sdk");
   const stored = JSON.parse(readFileSync(file, "utf8"));
+  if (stored.revokedAt) throw new Error(`the Altana session was revoked by the owner at ${stored.revokedAt}; Dozi will not sign`);
   const session = sdk.deserializeSession(stored, sdk.signerFromPrivateKey(key));
   if (session.expiry * 1000 <= Date.now()) throw new Error(`Altana session expired at ${new Date(session.expiry * 1000).toISOString()}; grant a new one`);
   const client = sdk.createClient({ chains: [sdk.CELO], appCode: config.ATTRIBUTION_TAG });
