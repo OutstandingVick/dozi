@@ -9,6 +9,8 @@ import { doziClaimsAbi } from "@/lib/dozi/abi/doziClaims";
 import { activeClaims } from "@/lib/dozi/deployments";
 import { HeldQueue, OrdersList, useOrders } from "./Orders";
 import { AltanaPanel } from "./AltanaPanel";
+import { InvitesPanel } from "./Invites";
+import { ownerActionMessage } from "@/lib/dozi/ownerAction";
 import { MigratePayees } from "./MigratePayees";
 import { decisionMessage, type Decision } from "@/lib/dozi/decisionMessage";
 
@@ -96,7 +98,7 @@ export default function OwnerPage() {
     }
   }
 
-  async function send(action: "addPayee" | "removePayee" | "setAgent", target: Address) {
+  async function send(action: "addPayee" | "removePayee" | "setAgent", target: Address): Promise<Hash | undefined> {
     if (!wallet || !account) return;
     setError(undefined);
     setBusy(true);
@@ -108,11 +110,21 @@ export default function OwnerPage() {
       const tag = decoded?.codes.includes(TAG!) ? "ok" : "missing";
       setTxs((t) => t.map((r) => (r.hash === hash ? { ...r, status: receipt.status, tag } : r)));
       await refresh([target]);
+      return hash;
     } catch (e) {
       setError(e instanceof Error ? e.message.split("\n")[0] : String(e));
+      throw e;
     } finally {
       setBusy(false);
     }
+  }
+
+  /** Owner-signed authorization for server actions (works from any device). */
+  async function signAction(action: string, payload: unknown) {
+    if (!wallet || !account) throw new Error("connect the owner wallet");
+    const issuedAt = Date.now();
+    const signature = await wallet.signMessage({ account, message: ownerActionMessage(action, payload, issuedAt) });
+    return { issuedAt, signature };
   }
 
   async function decide(id: string, decision: Decision) {
@@ -144,7 +156,7 @@ export default function OwnerPage() {
         {" "}(v{ACTIVE.version}). Dozi can only pay addresses on this list.
       </p>
 
-      {ACTIVE.version === 2 && <MigratePayees canSend={ready} add={(a) => send("addPayee", a)} refreshKey={txs.length} />}
+      {ACTIVE.version === 2 && <MigratePayees canSend={ready} add={async (a) => void (await send("addPayee", a))} refreshKey={txs.length} />}
 
       {!TAG && <p className="mt-6 rounded border border-red-500 p-3 text-red-600">NEXT_PUBLIC_ATTRIBUTION_TAG is not set. Untagged transactions are refused.</p>}
 
@@ -174,10 +186,10 @@ export default function OwnerPage() {
               <span className="w-14">{role}</span>
               <span className="flex-1 break-all">{address}</span>
               <span className={status[address] ? "text-green-600" : "text-neutral-400"}>{status[address] ? "allowlisted" : "not listed"}</span>
-              <button className="rounded border px-2 py-1 disabled:opacity-40" disabled={!ready || status[address]} onClick={() => send("addPayee", address)}>
+              <button className="rounded border px-2 py-1 disabled:opacity-40" disabled={!ready || status[address]} onClick={() => send("addPayee", address).catch(() => undefined)}>
                 Add
               </button>
-              <button className="rounded border px-2 py-1 disabled:opacity-40" disabled={!ready || !status[address]} onClick={() => send("removePayee", address)}>
+              <button className="rounded border px-2 py-1 disabled:opacity-40" disabled={!ready || !status[address]} onClick={() => send("removePayee", address).catch(() => undefined)}>
                 Remove
               </button>
             </li>
@@ -194,14 +206,19 @@ export default function OwnerPage() {
               if (isAddress(e.target.value.trim())) refresh([getAddress(e.target.value.trim())]).catch(() => undefined);
             }}
           />
-          <button className="rounded border px-3 py-1 disabled:opacity-40" disabled={!ready || !typed} onClick={() => typed && send("addPayee", typed)}>
+          <button className="rounded border px-3 py-1 disabled:opacity-40" disabled={!ready || !typed} onClick={() => typed && send("addPayee", typed).catch(() => undefined)}>
             Add payee
           </button>
-          <button className="rounded border px-3 py-1 disabled:opacity-40" disabled={!ready || !typed} onClick={() => typed && send("removePayee", typed)}>
+          <button className="rounded border px-3 py-1 disabled:opacity-40" disabled={!ready || !typed} onClick={() => typed && send("removePayee", typed).catch(() => undefined)}>
             Remove payee
           </button>
         </div>
         {typed && <p className="mt-1 text-neutral-500">{status[typed] ? "allowlisted" : "not listed"}</p>}
+      </section>
+
+      <section className="mt-10">
+        <h2 className="mb-2 font-bold">Makers</h2>
+        <InvitesPanel canOwner={ready} signAction={signAction} addPayee={(a) => send("addPayee", a)} />
       </section>
 
       {!unavailable && (
@@ -213,7 +230,7 @@ export default function OwnerPage() {
 
       <section className="mt-10">
         <h2 className="mb-2 font-bold">Altana mandate</h2>
-        <AltanaPanel claimsAgent={claimsAgent} canOwner={ready} setAgent={(a) => send("setAgent", a)} />
+        <AltanaPanel claimsAgent={claimsAgent} canOwner={ready} setAgent={async (a) => void (await send("setAgent", a))} />
       </section>
 
       <section className="mt-10">
