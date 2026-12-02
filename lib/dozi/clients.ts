@@ -1,4 +1,4 @@
-import { createPublicClient, createWalletClient, http, type Account, type Chain, type Transport } from "viem";
+import { createPublicClient, createWalletClient, http, type Account, type Address, type Chain, type Transport } from "viem";
 import { withAttribution } from "@celo/attribution-tags";
 import { chainOf, type DoziConfig } from "./config";
 import { createSigner, type DoziSigner } from "./signer";
@@ -14,8 +14,9 @@ export class MissingAttributionTagError extends Error {
  * The only place in Dozi that creates a wallet client. Every client it returns is
  * extended with the ERC-8021 attribution tag, so every transaction carries it.
  */
-export function createTaggedWalletClient(opts: {
-  account: Account;
+export function createTaggedWalletClient<A extends Account | Address>(opts: {
+  /** A local account, or an address whose keys live in the transport (e.g. MetaMask). */
+  account: A;
   chain: Chain;
   transport: Transport;
   attributionTag: string | undefined;
@@ -27,7 +28,7 @@ export function createTaggedWalletClient(opts: {
   );
 }
 
-export type TaggedWalletClient = ReturnType<typeof createTaggedWalletClient>;
+export type TaggedWalletClient = ReturnType<typeof createTaggedWalletClient<Account>>;
 
 export function createDoziPublicClient(config: DoziConfig) {
   return createPublicClient({ chain: chainOf(config), transport: http(config.RPC_URL) });
