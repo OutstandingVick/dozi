@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "orderId": "DOZI-P1-0001",
+  "orderIdHash": "0xdbd7a0ea64d614ba18587b21110f0927e4b33a57806855cd958765ae19e5b526",
+  "chainId": 42220,
+  "agent": "0x920F18447a0F97Ac55dA8C8BbcB6e1607B2c40C3",
+  "claimsContract": "0xD60fd5028fa77f6Bbc78f0B644f898417655b969",
+  "attributionTag": "celo_0fa20309f0d2",
+  "createdAt": "2026-12-02T10:10:01.949Z",
+  "conversion": {
+    "rfqId": "resumed-from-chain",
+    "usdtIn": "1.0417",
+    "cngnReceived": "1500",
+    "rate": "1439.953921"
+  },
+  "payees": [
+    {
+      "address": "0x84aF458CD8F79503ececc815F157208503fc6436",
+      "amount": "1200",
+      "claimId": "1"
+    },
+    {
+      "address": "0x5e632721C8fC55036CA1668f8E12135AF425Ab3b",
+      "amount": "300",
+      "claimId": "2"
+    }
+  ],
+  "totalCngn": "1500",
+  "transactions": [
+    {
+      "label": "approve USD₮ → Textile reactor",
+      "hash": "0x0e576c5caf20f2d870421aff96088c6b235bda3fa711ce65303671fb4cc32da8",
+      "url": "https://celoscan.io/tx/0x0e576c5caf20f2d870421aff96088c6b235bda3fa711ce65303671fb4cc32da8",
+      "tagCheck": {
+        "ok": true,
+        "codes": [
+          "celo_0fa20309f0d2"
+        ]
+      }
+    },
+    {
+      "label": "convert USD₮ → cNGN (Textile FX)",
+      "hash": "0x276f062ca83188bd6e97051324046222087ca0f8ae2a300cb4b8077829de0c80",
+      "url": "https://celoscan.io/tx/0x276f062ca83188bd6e97051324046222087ca0f8ae2a300cb4b8077829de0c80",
+      "tagCheck": {
+        "ok": true,
+        "codes": [
+          "celo_0fa20309f0d2"
+        ]
+      }
+    },
+    {
+      "label": "approve cNGN → DoziClaims",
+      "hash": "0xb3a382c0a797bbe955152cfa68d8b387cecc3f385a3ad350a2a921ec535dfd7e",
+      "url": "https://celoscan.io/tx/0xb3a382c0a797bbe955152cfa68d8b387cecc3f385a3ad350a2a921ec535dfd7e",
+      "tagCheck": {
+        "ok": true,
+        "codes": [
+          "celo_0fa20309f0d2"
+        ]
+      }
+    },
+    {
+      "label": "createClaims",
+      "hash": "0x03f0df12d8c2ccbec5dfd7729dbf9736f29a260612838ff2c889642680731780",
+      "url": "https://celoscan.io/tx/0x03f0df12d8c2ccbec5dfd7729dbf9736f29a260612838ff2c889642680731780",
+      "tagCheck": {
+        "ok": true,
+        "codes": [
+          "celo_0fa20309f0d2"
+        ]
+      }
+    },
+    {
+      "label": "claim #1 by tailor",
+      "hash": "0xd62bd9436a6ce59d7af9d5c552fed279ef5277129613cc624aab73121e9ad502",
+      "url": "https://celoscan.io/tx/0xd62bd9436a6ce59d7af9d5c552fed279ef5277129613cc624aab73121e9ad502",
+      "tagCheck": {
+        "ok": true,
+        "codes": [
+          "celo_0fa20309f0d2"
+        ]
+      }
+    },
+    {
+      "label": "duplicate createClaims (reverted)",
+      "hash": "0x66151f84b3a82f986791a1bbe8394b441b13c610840f3653c525c6683bbdfd7b",
+      "url": "https://celoscan.io/tx/0x66151f84b3a82f986791a1bbe8394b441b13c610840f3653c525c6683bbdfd7b",
+      "expectRevert": true,
+      "tagCheck": {
+        "ok": true,
+        "codes": [
+          "celo_0fa20309f0d2"
+        ]
+      }
+    }
+  ],
+  "allTagged": true
+}
