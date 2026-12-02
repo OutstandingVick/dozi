@@ -16,7 +16,7 @@ const short = (h: string) => `${h.slice(0, 10)}…${h.slice(-6)}`;
 
 export default function ReceiptPage({ params }: { params: Promise<{ orderId: string }> }) {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10 text-[15px]">
+    <main className="mx-auto w-full max-w-2xl px-4 py-10 text-[15px]">
       <Suspense fallback={<p>Loading receipt…</p>}>
         <Receipt params={params} />
       </Suspense>

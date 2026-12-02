@@ -110,7 +110,7 @@ export function LegacyClaim({ claimId }: { claimId: string }) {
   const isPayee = !!account && !!info && account.toLowerCase() === info.payee.toLowerCase();
 
   return (
-    <main className="mx-auto max-w-md px-4 py-10 font-mono text-sm">
+    <main className="mx-auto w-full max-w-md px-4 py-10 font-mono text-sm">
       <p className="text-neutral-500">Dozi · claim #{claimId}</p>
 
       {info === undefined && !error && <p className="mt-6">Loading…</p>}

@@ -7,7 +7,7 @@ export const metadata = { title: "Dozi · Claim your payment" };
 
 export default function ClaimPage({ params, searchParams }: { params: Promise<{ claimId: string }>; searchParams: Promise<{ v?: string }> }) {
   return (
-    <main className="mx-auto max-w-md px-4 py-10 text-[15px]">
+    <main className="mx-auto w-full max-w-md px-4 py-10 text-[15px]">
       <Suspense fallback={<p>Loading your payment…</p>}>
         <Claim params={params} searchParams={searchParams} />
       </Suspense>

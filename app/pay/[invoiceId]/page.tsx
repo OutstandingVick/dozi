@@ -22,7 +22,7 @@ const STATUS_TEXT: Record<string, string> = {
 
 export default function PayPage({ params }: { params: Promise<{ invoiceId: string }> }) {
   return (
-    <Suspense fallback={<main className="mx-auto max-w-md px-4 py-10 font-mono text-sm">Loading invoice…</main>}>
+    <Suspense fallback={<main className="mx-auto w-full max-w-md px-4 py-10 font-mono text-sm">Loading invoice…</main>}>
       <Invoice params={params} />
     </Suspense>
   );
@@ -42,7 +42,7 @@ async function Invoice({ params }: { params: Promise<{ invoiceId: string }> }) {
   const qr = await QRCode.toDataURL(uri, { margin: 1, width: 240 });
 
   return (
-    <main className="mx-auto max-w-md px-4 py-10 font-mono text-sm">
+    <main className="mx-auto w-full max-w-md px-4 py-10 font-mono text-sm">
       {invoice.status === "open" && <meta httpEquiv="refresh" content="10" />}
       <p className="text-neutral-500">Dozi invoice {invoice.id}</p>
       <h1 className="mt-1 text-2xl font-bold">{product.name}</h1>

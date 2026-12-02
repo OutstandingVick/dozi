@@ -146,124 +146,157 @@ export default function OwnerPage() {
   const onCelo = chainId === celo.id;
   const ready = !!wallet && isOwner && onCelo && !busy;
 
+  const held = orders.filter((o) => o.status === "held").length;
+  const NAV = [
+    ["held", `Review${held ? ` (${held})` : ""}`],
+    ["orders", "Orders"],
+    ["products", "Products"],
+    ["makers", "Makers"],
+    ["mandate", "Mandate"],
+    ["payees", "Payees"],
+  ] as const;
+
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10 font-mono text-sm">
-      <h1 className="text-2xl font-bold">Dozi · owner</h1>
-      <p className="mt-1 text-neutral-500">
-        Payee allowlist for DoziClaims{" "}
-        <a className="underline" href={`https://celoscan.io/address/${CLAIMS}`} target="_blank" rel="noreferrer">
-          {short(CLAIMS)}
-        </a>
-        {" "}(v{ACTIVE.version}). Dozi can only pay addresses on this list.
-      </p>
+    <main className="mx-auto w-full max-w-2xl pb-24 text-[15px]">
+      <header className="sticky top-0 z-10 border-b bg-[var(--background)]/95 px-4 pt-4 pb-2 backdrop-blur">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-bold">Dozi</h1>
+            <p className="text-xs text-neutral-500">
+              Owner · DoziClaims v{ACTIVE.version}{" "}
+              <a className="underline" href={`https://celoscan.io/address/${CLAIMS}`} target="_blank" rel="noreferrer">
+                {short(CLAIMS)}
+              </a>
+            </p>
+          </div>
+          {!account ? (
+            <button className="rounded-full bg-black px-4 py-2 text-sm text-white dark:bg-white dark:text-black" onClick={connect}>
+              Connect
+            </button>
+          ) : !onCelo ? (
+            <button className="rounded-full border px-3 py-1.5 text-sm" onClick={switchToCelo}>
+              Switch to Celo
+            </button>
+          ) : (
+            <span className={`rounded-full px-3 py-1.5 text-xs ${isOwner ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100" : "bg-amber-100 text-amber-800"}`}>
+              {isOwner ? "Owner" : "Not owner"} · {short(account)}
+            </span>
+          )}
+        </div>
+        <nav className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 text-sm">
+          {NAV.map(([id, label]) => (
+            <a key={id} href={`#${id}`} className={`shrink-0 rounded-full border px-3 py-1 ${id === "held" && held ? "border-amber-500 text-amber-700" : ""}`}>
+              {label}
+            </a>
+          ))}
+        </nav>
+      </header>
 
-      {ACTIVE.version === 2 && <MigratePayees canSend={ready} add={async (a) => void (await send("addPayee", a))} refreshKey={txs.length} />}
+      <div className="space-y-4 px-4 pt-4">
+        {!TAG && <p className="rounded-lg border border-red-500 p-3 text-red-600">NEXT_PUBLIC_ATTRIBUTION_TAG is not set. Untagged transactions are refused.</p>}
+        {account && !isOwner && <p className="rounded-lg border border-amber-500 p-3 text-amber-700">This wallet isn&apos;t the owner ({short(OWNER)}). You can look around, but changes will be refused.</p>}
+        {ACTIVE.version === 2 && <MigratePayees canSend={ready} add={async (a) => void (await send("addPayee", a))} refreshKey={txs.length} />}
 
-      {!TAG && <p className="mt-6 rounded border border-red-500 p-3 text-red-600">NEXT_PUBLIC_ATTRIBUTION_TAG is not set. Untagged transactions are refused.</p>}
-
-      <section className="mt-8 space-y-2">
-        {!account ? (
-          <button className="rounded bg-black px-4 py-2 text-white dark:bg-white dark:text-black" onClick={connect}>
-            Connect MetaMask
-          </button>
-        ) : (
-          <>
-            <p>Connected: {account}</p>
-            {!onCelo && (
-              <button className="rounded border px-3 py-1" onClick={switchToCelo}>
-                Switch to Celo mainnet
-              </button>
-            )}
-            {!isOwner && <p className="text-amber-600">This wallet is not the owner ({short(OWNER)}). Its calls will revert.</p>}
-          </>
+        {!unavailable && (
+          <Card id="held" title="Held for your review" hint="Dozi paused these and paid no one. Approve to pay the cost sheet, or reject.">
+            <HeldQueue orders={orders} canDecide={!!wallet && account === OWNER} decide={decide} />
+          </Card>
         )}
-      </section>
 
-      <section className="mt-8">
-        <h2 className="mb-2 font-bold">Payees</h2>
-        <ul className="divide-y rounded border">
-          {SUGGESTED.map(({ role, address }) => (
-            <li key={address} className="flex flex-wrap items-center gap-3 p-3">
-              <span className="w-14">{role}</span>
-              <span className="flex-1 break-all">{address}</span>
-              <span className={status[address] ? "text-green-600" : "text-neutral-400"}>{status[address] ? "allowlisted" : "not listed"}</span>
-              <button className="rounded border px-2 py-1 disabled:opacity-40" disabled={!ready || status[address]} onClick={() => send("addPayee", address).catch(() => undefined)}>
+        <Card id="orders" title="Orders">
+          <OrdersList orders={orders} unavailable={unavailable} />
+        </Card>
+
+        <Card id="products" title="Products & cost sheets" hint="What each sale pays each maker, in naira.">
+          <ProductsPanel canOwner={ready} signAction={signAction} />
+        </Card>
+
+        <Card id="makers" title="Makers" hint="Invite a maker, they join with Google, then add them as a payee.">
+          <InvitesPanel canOwner={ready} signAction={signAction} addPayee={(a) => send("addPayee", a)} />
+        </Card>
+
+        <Card id="mandate" title="Altana mandate" hint="What Dozi may do on its own: caps, allowed contracts, expiry. Revoke any time.">
+          <AltanaPanel claimsAgent={claimsAgent} canOwner={ready} setAgent={async (a) => void (await send("setAgent", a))} />
+        </Card>
+
+        <Card id="payees" title="Payee allowlist" hint="On-chain list of who Dozi may ever pay. Invites add makers here; use this for anything else.">
+          <details>
+            <summary className="cursor-pointer text-sm">Manage addresses directly</summary>
+            <ul className="mt-2 divide-y rounded-lg border text-sm">
+              {SUGGESTED.map(({ role, address }) => (
+                <li key={address} className="flex flex-wrap items-center gap-2 p-2">
+                  <span className="w-14">{role}</span>
+                  <span className="min-w-0 flex-1 truncate font-mono text-xs">{address}</span>
+                  <span className={status[address] ? "text-green-600" : "text-neutral-400"}>{status[address] ? "listed" : "not listed"}</span>
+                  <button className="rounded border px-2 py-1 disabled:opacity-40" disabled={!ready || status[address]} onClick={() => send("addPayee", address).catch(() => undefined)}>
+                    Add
+                  </button>
+                  <button className="rounded border px-2 py-1 disabled:opacity-40" disabled={!ready || !status[address]} onClick={() => send("removePayee", address).catch(() => undefined)}>
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <input
+                className="min-w-0 flex-1 rounded-lg border bg-transparent px-3 py-2 font-mono text-xs"
+                placeholder="0x… any address"
+                value={input}
+                onChange={(e) => {
+                  setInput(e.target.value.trim());
+                  if (isAddress(e.target.value.trim())) refresh([getAddress(e.target.value.trim())]).catch(() => undefined);
+                }}
+              />
+              <button className="rounded-lg border px-3 py-2 disabled:opacity-40" disabled={!ready || !typed} onClick={() => typed && send("addPayee", typed).catch(() => undefined)}>
                 Add
               </button>
-              <button className="rounded border px-2 py-1 disabled:opacity-40" disabled={!ready || !status[address]} onClick={() => send("removePayee", address).catch(() => undefined)}>
+              <button className="rounded-lg border px-3 py-2 disabled:opacity-40" disabled={!ready || !typed} onClick={() => typed && send("removePayee", typed).catch(() => undefined)}>
                 Remove
               </button>
-            </li>
-          ))}
-        </ul>
+            </div>
+            {typed && <p className="mt-1 text-sm text-neutral-500">{status[typed] ? "listed" : "not listed"}</p>}
+          </details>
+        </Card>
 
-        <div className="mt-4 flex flex-wrap gap-2">
-          <input
-            className="min-w-0 flex-1 rounded border bg-transparent px-2 py-1"
-            placeholder="0x… any address"
-            value={input}
-            onChange={(e) => {
-              setInput(e.target.value.trim());
-              if (isAddress(e.target.value.trim())) refresh([getAddress(e.target.value.trim())]).catch(() => undefined);
-            }}
-          />
-          <button className="rounded border px-3 py-1 disabled:opacity-40" disabled={!ready || !typed} onClick={() => typed && send("addPayee", typed).catch(() => undefined)}>
-            Add payee
-          </button>
-          <button className="rounded border px-3 py-1 disabled:opacity-40" disabled={!ready || !typed} onClick={() => typed && send("removePayee", typed).catch(() => undefined)}>
-            Remove payee
-          </button>
+        {txs.length > 0 && (
+          <Card id="activity" title="Your transactions">
+            <ul className="space-y-1 text-sm">
+              {txs.map((t) => (
+                <li key={t.hash}>
+                  {t.action}({short(t.target)}) ·{" "}
+                  <a className="underline" href={`https://celoscan.io/tx/${t.hash}`} target="_blank" rel="noreferrer">
+                    {short(t.hash)}
+                  </a>{" "}
+                  · {t.status}
+                  {t.tag && <> · tag {t.tag === "ok" ? `✔ ${TAG}` : "✖ missing"}</>}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
+      </div>
+
+      {(busy || error) && (
+        <div className={`fixed inset-x-4 bottom-4 z-20 mx-auto max-w-2xl rounded-lg p-3 text-sm shadow-lg ${error ? "bg-red-600 text-white" : "bg-black text-white dark:bg-white dark:text-black"}`}>
+          {error ?? "Waiting for MetaMask / confirmation…"}
+          {error && (
+            <button className="ml-3 underline" onClick={() => setError(undefined)}>
+              dismiss
+            </button>
+          )}
         </div>
-        {typed && <p className="mt-1 text-neutral-500">{status[typed] ? "allowlisted" : "not listed"}</p>}
-      </section>
-
-      <section className="mt-10">
-        <h2 className="mb-2 font-bold">Products &amp; cost sheets</h2>
-        <ProductsPanel canOwner={ready} signAction={signAction} />
-      </section>
-
-      <section className="mt-10">
-        <h2 className="mb-2 font-bold">Makers</h2>
-        <InvitesPanel canOwner={ready} signAction={signAction} addPayee={(a) => send("addPayee", a)} />
-      </section>
-
-      {!unavailable && (
-        <section className="mt-10">
-          <h2 className="mb-2 font-bold">Held for your review</h2>
-          <HeldQueue orders={orders} canDecide={!!wallet && account === OWNER} decide={decide} />
-        </section>
-      )}
-
-      <section className="mt-10">
-        <h2 className="mb-2 font-bold">Altana mandate</h2>
-        <AltanaPanel claimsAgent={claimsAgent} canOwner={ready} setAgent={async (a) => void (await send("setAgent", a))} />
-      </section>
-
-      <section className="mt-10">
-        <h2 className="mb-2 font-bold">Orders</h2>
-        <OrdersList orders={orders} unavailable={unavailable} />
-      </section>
-
-      {busy && <p className="mt-4">Waiting for wallet / confirmation…</p>}
-      {error && <p className="mt-4 text-red-600">{error}</p>}
-
-      {txs.length > 0 && (
-        <section className="mt-8">
-          <h2 className="mb-2 font-bold">Transactions</h2>
-          <ul className="space-y-1">
-            {txs.map((t) => (
-              <li key={t.hash}>
-                {t.action}({short(t.target)}) ·{" "}
-                <a className="underline" href={`https://celoscan.io/tx/${t.hash}`} target="_blank" rel="noreferrer">
-                  {short(t.hash)}
-                </a>{" "}
-                · {t.status}
-                {t.tag && <> · tag {t.tag === "ok" ? `✔ ${TAG}` : "✖ missing"}</>}
-              </li>
-            ))}
-          </ul>
-        </section>
       )}
     </main>
+  );
+}
+
+function Card({ id, title, hint, children }: { id: string; title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-28 rounded-xl border p-4">
+      <h2 className="font-bold">{title}</h2>
+      {hint && <p className="mt-0.5 mb-3 text-sm text-neutral-500">{hint}</p>}
+      {!hint && <div className="mb-3" />}
+      {children}
+    </section>
   );
 }

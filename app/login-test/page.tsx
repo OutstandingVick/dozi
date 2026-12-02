@@ -48,7 +48,7 @@ function Inner() {
 
 export default function LoginTest() {
   return (
-    <main className="mx-auto max-w-md px-4 py-10 font-mono text-sm">
+    <main className="mx-auto w-full max-w-md px-4 py-10 font-mono text-sm">
       <h1 className="mb-6 text-xl font-bold">Google sign-in check</h1>
       <MakerShell>
         <Inner />

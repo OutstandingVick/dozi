@@ -5,7 +5,7 @@ export const metadata = { title: "Dozi · Join", description: "Get paid in naira
 
 export default function JoinPage({ params }: { params: Promise<{ inviteId: string }> }) {
   return (
-    <main className="mx-auto max-w-md px-4 py-10 text-[15px]">
+    <main className="mx-auto w-full max-w-md px-4 py-10 text-[15px]">
       <Suspense fallback={<p>Loading…</p>}>
         <Join params={params} />
       </Suspense>
