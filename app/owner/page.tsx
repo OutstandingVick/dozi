@@ -8,6 +8,7 @@ import { createTaggedWalletClient } from "@/lib/dozi/clients";
 import { doziClaimsAbi } from "@/lib/dozi/abi/doziClaims";
 import deployment from "@/deployments/42220.json";
 import { HeldQueue, OrdersList, useOrders } from "./Orders";
+import { AltanaPanel } from "./AltanaPanel";
 import { decisionMessage, type Decision } from "@/lib/dozi/decisionMessage";
 
 const CLAIMS = getAddress(deployment.address);
@@ -37,6 +38,7 @@ export default function OwnerPage() {
   const [txs, setTxs] = useState<TxRow[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [claimsAgent, setClaimsAgent] = useState<Address>();
   const { orders, unavailable, reload } = useOrders();
 
   const wallet = useMemo(() => {
@@ -50,6 +52,10 @@ export default function OwnerPage() {
     );
     setStatus((s) => ({ ...s, ...Object.fromEntries(entries) }));
   }, []);
+
+  useEffect(() => {
+    publicClient.readContract({ address: CLAIMS, abi: doziClaimsAbi, functionName: "agent" }).then(setClaimsAgent).catch(() => undefined);
+  }, [txs]);
 
   useEffect(() => {
     // Async on-chain read: state is set when the RPC answers, not synchronously in the effect.
@@ -88,7 +94,7 @@ export default function OwnerPage() {
     }
   }
 
-  async function send(action: "addPayee" | "removePayee", target: Address) {
+  async function send(action: "addPayee" | "removePayee" | "setAgent", target: Address) {
     if (!wallet || !account) return;
     setError(undefined);
     setBusy(true);
@@ -200,6 +206,11 @@ export default function OwnerPage() {
           <HeldQueue orders={orders} canDecide={!!wallet && account === OWNER} decide={decide} />
         </section>
       )}
+
+      <section className="mt-10">
+        <h2 className="mb-2 font-bold">Altana mandate</h2>
+        <AltanaPanel claimsAgent={claimsAgent} canOwner={ready} setAgent={(a) => send("setAgent", a)} />
+      </section>
 
       <section className="mt-10">
         <h2 className="mb-2 font-bold">Orders</h2>
