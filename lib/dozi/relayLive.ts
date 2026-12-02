@@ -1,4 +1,3 @@
-import "server-only";
 import { createPublicClient, http, type Address } from "viem";
 import { celo } from "viem/chains";
 import { verifyTx } from "@celo/attribution-tags";

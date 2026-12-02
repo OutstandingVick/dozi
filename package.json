@@ -16,7 +16,8 @@
     "seed": "tsx scripts/seed.ts",
     "watch": "tsx scripts/watch.ts",
     "test:file": "DOZI_TEST_STORE=file npm test",
-    "check": "npm test && npm run test:contracts && next build"
+    "check": "npm test && npm run test:contracts && next build",
+    "test:e2e": "node --import tsx --test \"test/e2e/*.e2e.ts\""
   },
   "dependencies": {
     "@altananetwork/sdk": "^1.2.0",
