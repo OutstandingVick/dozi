@@ -45,3 +45,27 @@ test("a WhatsApp failure never blocks or throws", async () => {
   await new Promise((r) => setTimeout(r, 0));
   assert.ok(lines.some((l) => /WhatsApp failed: WhatsApp API 401/.test(l)));
 });
+
+test("payout: WhatsApp claim links go only to makers with a phone; everyone is logged", async () => {
+  const { claimMessage } = await import("../lib/dozi/claimMessage");
+  const sent: { to: string; body: string }[] = [];
+  const lines: string[] = [];
+  const fakeFetch = (async (_url: string, init: RequestInit) => {
+    const b = JSON.parse(String(init.body));
+    sent.push({ to: b.to, body: b.text.body });
+    return new Response("{}", { status: 200 });
+  }) as typeof fetch;
+  const n = createNotifier({ WHATSAPP_TOKEN: "t", WHATSAPP_PHONE_NUMBER_ID: "1", WHATSAPP_TO: "234", NEXT_PUBLIC_SELLER_NAME: "Ada Couture" }, { fetch: fakeFetch, log: (l) => lines.push(l) });
+  await n.payout({
+    invoiceId: "inv_1",
+    product: "Ankara two-piece",
+    claims: [
+      { claimId: "7", amount: "1200", label: "Mama Tola", phone: "2348012345678", url: "https://dozi.app/claim/7" },
+      { claimId: "8", amount: "300", label: "Rider", phone: null, url: "https://dozi.app/claim/8" },
+    ],
+  });
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(sent, [{ to: "2348012345678", body: "Hi Mama Tola, your ₦1,200 for Ankara two-piece from Ada Couture is ready. Claim it here (Google sign-in, no fees): https://dozi.app/claim/7" }]);
+  assert.equal(lines.filter((l) => l.includes("claim link")).length, 2);
+  assert.match(claimMessage({ amount: "300", url: "u" }), /^Hi, your ₦300 from us is ready/);
+});

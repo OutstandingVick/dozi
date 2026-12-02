@@ -16,6 +16,9 @@ import { matchTransfers, pollTransfers, type WatchClient } from "../lib/dozi/wat
 import { resumeFailed, runAgent } from "../lib/dozi/agent";
 import { liveAgentDeps } from "../lib/dozi/runtime";
 import { createNotifier } from "../lib/dozi/notify";
+import { payeeLabels } from "../lib/dozi/store/invites";
+import { getProduct } from "../lib/dozi/store/products";
+import { V1 } from "../lib/dozi/deployments";
 
 const INTERVAL_MS = Number(process.env.WATCH_INTERVAL_MS ?? 5_000);
 
@@ -27,7 +30,25 @@ async function main() {
   const agentOn = !process.argv.includes("--no-agent");
   const notifier = createNotifier();
   const ownerUrl = process.env.OWNER_URL ?? "http://localhost:3000/owner";
+  const publicUrl = (process.env.PUBLIC_URL ?? "http://localhost:3000").replace(/\/$/, "");
   const deps = agentOn ? await liveAgentDeps(config, db, (invoice, reasons, explanation) => notifier.held({ invoice, reasons, explanation, ownerUrl })) : undefined;
+  if (deps) {
+    deps.onSettled = async (invoice, receipt) => {
+      const labels = await payeeLabels(db);
+      const v1 = receipt.claimsContract.toLowerCase() === V1.address.toLowerCase();
+      await notifier.payout({
+        invoiceId: invoice.id,
+        product: (await getProduct(db, invoice.productId))?.name ?? null,
+        claims: receipt.payees.map((p) => ({
+          claimId: p.claimId,
+          amount: p.amount,
+          label: labels.get(p.address.toLowerCase())?.label ?? null,
+          phone: labels.get(p.address.toLowerCase())?.phone ?? null,
+          url: `${publicUrl}/claim/${p.claimId}${v1 ? "?v=1" : ""}`,
+        })),
+      });
+    };
+  }
   // The wallet customers pay: the session's wallet in altana mode, the agent EOA otherwise.
   const agent = deps?.agent ?? (process.env.AGENT_ADDRESS as `0x${string}` | undefined) ?? createSigner(config).account.address;
   console.log(`paying wallet: ${agent}`);

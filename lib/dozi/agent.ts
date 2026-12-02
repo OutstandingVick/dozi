@@ -42,6 +42,8 @@ export type AgentDeps = {
   decimals: Decimals;
   /** Called when an order is held. Must not throw; must not block for long. */
   onHold?: (invoice: Invoice, reasons: string[], explanation: string) => Promise<void> | void;
+  /** Called after an order settles (e.g. to send claim links). Must not throw. */
+  onSettled?: (invoice: Invoice, receipt: Receipt) => Promise<void> | void;
 };
 
 export type ProcessResult = { invoiceId: string; status: InvoiceStatus | "ready"; reasons: string[]; order?: Order; shares?: ReturnType<typeof payeeShares> };
@@ -172,11 +174,16 @@ async function finishOrder(deps: SettleDeps, invoiceId: string, from: "paid" | "
   await logEvent(deps.db, invoiceId, "order.paid", `createClaims ${payment.createHash}`, payment);
 
   const receipt = await deps.exec.receipt(conversion, payment);
-  await transition(deps.db, invoiceId, from, "settled", { orderId: invoiceId, receipt });
+  const settled = await transition(deps.db, invoiceId, from, "settled", { orderId: invoiceId, receipt });
   await logEvent(deps.db, invoiceId, "order.settled", receipt.allTagged ? "settled; every tx carries the attribution tag" : "settled; WARNING: a tx is missing the attribution tag", {
     allTagged: receipt.allTagged,
     explanation: await explainDecision({ kind: "order.settled", reason: "settled" }, deps.llm),
   });
+  try {
+    await deps.onSettled?.(settled, receipt);
+  } catch (e) {
+    await logEvent(deps.db, invoiceId, "notify.failed", e instanceof Error ? e.message : String(e));
+  }
   return { invoiceId, status: "settled", reasons: [] };
 }
 

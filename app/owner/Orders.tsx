@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { OrderView } from "@/lib/dozi/orders";
+import { claimMessage, waLink } from "@/lib/dozi/claimMessage";
 
 const STATUS_STYLE: Record<string, string> = {
   settled: "text-green-600",
@@ -64,7 +65,15 @@ export function OrdersList({ orders, unavailable }: { orders: OrderView[]; unava
                 {o.claims.map((c) => (
                   <li key={c.claimId} className="flex flex-wrap items-center gap-2">
                     <a className="underline" href={c.path} target="_blank" rel="noreferrer">
-                      #{c.claimId} · ₦{Number(c.amount).toLocaleString("en-NG")} · {short(c.payee)}
+                      #{c.claimId} · ₦{Number(c.amount).toLocaleString("en-NG")} · {c.label ?? short(c.payee)}
+                    </a>
+                    <a
+                      className="rounded border px-1.5 text-xs"
+                      href={waLink(claimMessage({ label: c.label, amount: c.amount, product: o.product, url: `${window.location.origin}${c.path}` }), c.phone)}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      WhatsApp
                     </a>
                     <button className="rounded border px-1.5 text-xs" onClick={() => navigator.clipboard.writeText(`${window.location.origin}${c.path}`)}>
                       Copy link

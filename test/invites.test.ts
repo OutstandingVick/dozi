@@ -25,7 +25,7 @@ test("invite: pending → ready (signed by the maker) → added", async () => {
 
   const added = await markInviteAdded(db, inv.id, "0xabc");
   assert.equal(added.status, "added");
-  assert.deepEqual((await payeeLabels(db)).get(maker.address.toLowerCase()), { label: "Mama Tola", role: "tailor" });
+  assert.deepEqual((await payeeLabels(db)).get(maker.address.toLowerCase()), { label: "Mama Tola", role: "tailor", phone: null });
 });
 
 test("invite can't be claimed with someone else's address or a reused link", async () => {
@@ -50,4 +50,11 @@ test("cancelled and unknown invites, and adding before ready", async () => {
   await assert.rejects(acceptInvite(db, "join_nope", maker.address, "0x" as never), (e: unknown) => e instanceof InviteError && e.status === 404);
   await assert.rejects(createInvite(db, " ", "x"), /required/);
   assert.equal((await listInvites(db)).length, 1);
+});
+
+test("invite phone is optional and normalised to digits", async () => {
+  const db = await testDb();
+  assert.equal((await createInvite(db, "A", "tailor", "+234 801 234 5678")).phone, "2348012345678");
+  assert.equal((await createInvite(db, "B", "rider")).phone, null);
+  await assert.rejects(createInvite(db, "C", "rider", "123"), /international/);
 });

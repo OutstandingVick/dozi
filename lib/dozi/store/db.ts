@@ -80,6 +80,7 @@ export const MIGRATIONS: { version: number; name: string; statements: string[] }
       )`,
     ],
   },
+  { version: 4, name: "maker phone for WhatsApp claim links", statements: [`ALTER TABLE invites ADD COLUMN phone TEXT`] },
 ];
 
 const SCHEMA_V1 = [

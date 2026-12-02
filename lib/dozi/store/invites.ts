@@ -15,9 +15,11 @@ export type Invite = {
   createdAt: string;
   joinedAt: string | null;
   addedAt: string | null;
+  /** Optional WhatsApp number (international format, digits only) for automatic claim links. */
+  phone: string | null;
 };
 
-type Row = { id: string; label: string; role: string; status: InviteStatus; address: string | null; added_tx: string | null; created_at: string; joined_at: string | null; added_at: string | null };
+type Row = { id: string; label: string; role: string; status: InviteStatus; address: string | null; added_tx: string | null; created_at: string; joined_at: string | null; added_at: string | null; phone: string | null };
 const fromRow = (r: Row): Invite => ({
   id: r.id,
   label: r.label,
@@ -28,6 +30,7 @@ const fromRow = (r: Row): Invite => ({
   createdAt: r.created_at,
   joinedAt: r.joined_at,
   addedAt: r.added_at,
+  phone: r.phone,
 });
 
 export class InviteError extends Error {
@@ -38,12 +41,14 @@ export class InviteError extends Error {
 }
 
 /** Owner creates an invite for a named maker, e.g. ("Mama Tola", "tailor"). */
-export async function createInvite(db: Db, label: string, role: string): Promise<Invite> {
+export async function createInvite(db: Db, label: string, role: string, phone?: string): Promise<Invite> {
   const l = label.trim().slice(0, 60);
   const r = role.trim().toLowerCase().slice(0, 30);
   if (!l || !r) throw new InviteError("label and role are required");
+  const p = phone?.replace(/[^\d]/g, "") || null;
+  if (p && (p.length < 8 || p.length > 15)) throw new InviteError("phone must be an international number, e.g. 2348012345678");
   const id = `join_${randomBytes(9).toString("base64url")}`;
-  await db.run("INSERT INTO invites (id, label, role, status) VALUES (?, ?, ?, 'pending')", [id, l, r]);
+  await db.run("INSERT INTO invites (id, label, role, status, phone) VALUES (?, ?, ?, 'pending', ?)", [id, l, r, p]);
   return (await getInvite(db, id))!;
 }
 
@@ -89,7 +94,7 @@ export async function cancelInvite(db: Db, id: string): Promise<void> {
 }
 
 /** Labels for payee addresses (receipts show labels, never other personal data). */
-export async function payeeLabels(db: Db): Promise<Map<string, { label: string; role: string }>> {
-  const rows = await db.all<Row>("SELECT * FROM invites WHERE address IS NOT NULL AND status IN ('ready','added')");
-  return new Map(rows.map((r) => [r.address!.toLowerCase(), { label: r.label, role: r.role }]));
+export async function payeeLabels(db: Db): Promise<Map<string, { label: string; role: string; phone: string | null }>> {
+  const rows = await db.all<Row>("SELECT * FROM invites WHERE address IS NOT NULL AND status IN ('ready','added') ORDER BY created_at");
+  return new Map(rows.map((r) => [r.address!.toLowerCase(), { label: r.label, role: r.role, phone: r.phone }]));
 }

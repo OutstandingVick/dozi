@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Address, Hash } from "viem";
 
-type Invite = { id: string; label: string; role: string; status: "pending" | "ready" | "added" | "cancelled"; address: Address | null; addedTx: string | null };
+type Invite = { id: string; label: string; role: string; status: "pending" | "ready" | "added" | "cancelled"; address: Address | null; addedTx: string | null; phone: string | null };
 
 const STATUS: Record<Invite["status"], string> = { pending: "waiting for maker", ready: "joined, add as payee", added: "payee ✔", cancelled: "cancelled" };
 
@@ -19,6 +19,7 @@ export function InvitesPanel({
   const [invites, setInvites] = useState<Invite[]>();
   const [label, setLabel] = useState("");
   const [role, setRole] = useState("tailor");
+  const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState<string>();
   const [copied, setCopied] = useState<string>();
@@ -51,7 +52,7 @@ export function InvitesPanel({
 
   const link = (id: string) => `${window.location.origin}/join/${id}`;
   const share = (i: Invite) =>
-    `https://wa.me/?text=${encodeURIComponent(`Hi ${i.label}, tap this link to get paid as our ${i.role} for each order (Google sign-in, no app needed): ${link(i.id)}`)}`;
+    `https://wa.me/${i.phone ?? ""}?text=${encodeURIComponent(`Hi ${i.label}, tap this link to get paid as our ${i.role} for each order (Google sign-in, no app needed): ${link(i.id)}`)}`;
 
   return (
     <div className="space-y-3">
@@ -60,15 +61,17 @@ export function InvitesPanel({
         onSubmit={(e) => {
           e.preventDefault();
           run("create", async () => {
-            const { issuedAt, signature } = await signAction("createInvite", { label, role });
-            const res = await fetch("/api/invites", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ label, role, issuedAt, signature }) });
+            const { issuedAt, signature } = await signAction("createInvite", { label, role, phone });
+            const res = await fetch("/api/invites", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ label, role, phone, issuedAt, signature }) });
             if (!res.ok) throw new Error(((await res.json()) as { error?: string }).error);
             setLabel("");
+            setPhone("");
           });
         }}
       >
         <input className="min-w-0 flex-1 rounded-lg border bg-transparent px-3 py-2" placeholder="Maker name, e.g. Mama Tola" value={label} onChange={(e) => setLabel(e.target.value)} />
         <input className="w-28 rounded-lg border bg-transparent px-3 py-2" placeholder="role" value={role} onChange={(e) => setRole(e.target.value)} />
+        <input className="w-44 rounded-lg border bg-transparent px-3 py-2" placeholder="WhatsApp (optional)" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
         <button className="rounded-lg border px-3 py-2 disabled:opacity-40" disabled={!canOwner || !label.trim() || !!busy}>
           {busy === "create" ? "Signing…" : "Create invite"}
         </button>
