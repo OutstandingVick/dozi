@@ -122,3 +122,41 @@ test("settleOrder ignores invoices that are not paid", async () => {
   const r = await settleOrder(agentDeps(db), inv.id);
   assert.equal(r.status, "open");
 });
+
+import { resumeOrder } from "../lib/dozi/agent";
+
+test("an order that failed after conversion resumes with pay + receipt only", async () => {
+  const { db, id } = paidInvoice();
+  const claims = fakeClaims();
+  await runAgent(agentDeps(db, { exec: fakeExec({ fail: "pay", claims }).exec, claims }));
+  assert.equal(getInvoice(db, id)!.status, "failed");
+
+  const { exec, calls } = fakeExec({ claims });
+  const r = await resumeOrder(agentDeps(db, { exec, claims }), id);
+  assert.equal(r.status, "settled");
+  assert.deepEqual(calls, ["pay", "receipt"]); // no second quote or swap
+  assert.ok(kinds(db, id).includes("order.resumed"));
+});
+
+test("an order that failed before conversion is retried from the start", async () => {
+  const { db, id } = paidInvoice();
+  const claims = fakeClaims();
+  await runAgent(agentDeps(db, { exec: fakeExec({ fail: "quote" }).exec, claims }));
+  assert.equal(getInvoice(db, id)!.status, "failed");
+  const { exec, calls } = fakeExec({ claims });
+  const r = await resumeOrder(agentDeps(db, { exec, claims }), id);
+  assert.equal(r.status, "settled");
+  assert.deepEqual(calls, ["quote", "convert", "pay", "receipt"]);
+});
+
+test("resume refuses to pay an order that DoziClaims already shows as paid", async () => {
+  const { db, id } = paidInvoice();
+  const claims = fakeClaims();
+  await runAgent(agentDeps(db, { exec: fakeExec({ fail: "pay" }).exec, claims }));
+  claims.markPaid(id); // e.g. createClaims actually landed but the receipt read failed
+  const { exec, calls } = fakeExec({ claims });
+  const r = await resumeOrder(agentDeps(db, { exec, claims }), id);
+  assert.equal(r.status, "failed");
+  assert.match(r.reasons[0], /duplicate-order/);
+  assert.deepEqual(calls, []);
+});

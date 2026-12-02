@@ -9,7 +9,7 @@ import { analyzeNote } from "./llm/analyzeNote";
 import type { LlmClient } from "./llm/client";
 import { explainDecision } from "./llm/explainDecision";
 import { parseOrder, payeeShares, type Order } from "./order";
-import { logEvent, type Db } from "./store/db";
+import { eventsFor, logEvent, type Db } from "./store/db";
 import { getInvoice, listInvoices, transition, type Invoice, type InvoiceStatus } from "./store/invoices";
 import { getProduct, type Product } from "./store/products";
 import type { Decimals } from "./verbs/quote";
@@ -215,4 +215,58 @@ export function verbExecutor(ctx: {
         payment,
       }),
   };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Recovery: an order that failed after its conversion is finished without a second swap.
+// ---------------------------------------------------------------------------------------------
+
+type StoredConversion = Omit<Conversion, "usdtIn" | "cngnReceived"> & { usdtIn: string; cngnReceived: string };
+
+/** The conversion recorded for an invoice, if its swap already happened. */
+export function recordedConversion(db: Db, invoiceId: string): Conversion | undefined {
+  const ev = eventsFor(db, invoiceId).filter((e) => e.kind === "order.converted").at(-1);
+  if (!ev?.data) return undefined;
+  const c = JSON.parse(ev.data) as StoredConversion;
+  return { ...c, usdtIn: BigInt(c.usdtIn), cngnReceived: BigInt(c.cngnReceived) };
+}
+
+/**
+ * Retry a failed order. If its swap already landed, skip quote/convert and go straight to
+ * pay + receipt with the cNGN already received; otherwise run the whole flow again.
+ * Guards run again either way, and DoziClaims still refuses a second payment for the same order.
+ */
+export async function resumeOrder(deps: SettleDeps, invoiceId: string): Promise<ProcessResult> {
+  const invoice = getInvoice(deps.db, invoiceId);
+  if (!invoice) throw new Error(`unknown invoice ${invoiceId}`);
+  if (invoice.status !== "failed") return { invoiceId, status: invoice.status, reasons: [`invoice is ${invoice.status}, not failed`] };
+
+  const conversion = recordedConversion(deps.db, invoiceId);
+  if (!conversion) {
+    transition(deps.db, invoiceId, "failed", "paid");
+    logEvent(deps.db, invoiceId, "order.retry", "no conversion happened yet; retrying the whole order");
+    return settleOrder(deps, invoiceId);
+  }
+
+  const { shares, reasons } = await checkOrder(deps, invoice, { ownerApproved: true });
+  // The note was already checked before the swap; here only the on-chain guards matter.
+  const blocking = reasons.filter((r) => !r.startsWith("customer note"));
+  if (blocking.length) {
+    logEvent(deps.db, invoiceId, "order.resume_blocked", blocking.join("; "));
+    return { invoiceId, status: "failed", reasons: blocking };
+  }
+  const needed = shares.reduce((s, p) => s + p.amount, 0n);
+  if (conversion.cngnReceived < needed) {
+    logEvent(deps.db, invoiceId, "order.resume_blocked", `swap received ${conversion.cngnReceived} cNGN, order needs ${needed}`);
+    return { invoiceId, status: "failed", reasons: ["conversion does not cover the order"] };
+  }
+  logEvent(deps.db, invoiceId, "order.resumed", `resuming after swap ${conversion.swapHash}; no second conversion`);
+  return finishOrder(deps, invoiceId, "failed", conversion, shares);
+}
+
+/** Retry every failed order. */
+export async function resumeFailed(deps: SettleDeps): Promise<ProcessResult[]> {
+  const out: ProcessResult[] = [];
+  for (const inv of listInvoices(deps.db, "failed").reverse()) out.push(await resumeOrder(deps, inv.id));
+  return out;
 }
