@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { LlmOutputError, type LlmClient } from "./client";
+import { regexCheckNote } from "./regexCheck";
 
 export const noteAnalysisSchema = z.object({
   suspicious: z.boolean(),
@@ -41,4 +42,22 @@ export async function analyzeNoteWithLlm(note: string, llm: LlmClient): Promise<
     const why = e instanceof LlmOutputError ? e.message : `LLM call failed: ${e instanceof Error ? e.message.split("\n")[0] : String(e)}`;
     return { suspicious: true, reasons: [`could not verify note (${why})`], extractedAddresses: [], extractedAmounts: [], source: llm.provider };
   }
+}
+
+/**
+ * Analyze a customer note. The regex check always runs; the LLM (when configured) can only add
+ * reasons. Nothing the LLM says can clear a regex flag.
+ */
+export async function analyzeNote(note: string, llm: LlmClient | null): Promise<NoteAnalysis> {
+  const rules = regexCheckNote(note);
+  if (!note.trim() || !llm) return rules;
+  const model = await analyzeNoteWithLlm(note, llm);
+  const merge = (a: string[], b: string[]) => [...new Set([...a, ...b])];
+  return {
+    suspicious: rules.suspicious || model.suspicious,
+    reasons: merge(rules.reasons, model.reasons),
+    extractedAddresses: merge(rules.extractedAddresses, model.extractedAddresses),
+    extractedAmounts: merge(rules.extractedAmounts, model.extractedAmounts),
+    source: `${rules.source}+${model.source}`,
+  };
 }
