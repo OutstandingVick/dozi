@@ -63,6 +63,23 @@ export const MIGRATIONS: { version: number; name: string; statements: string[] }
       `CREATE INDEX IF NOT EXISTS relays_claim ON relays(contract, claim_id, created_at)`,
     ],
   },
+  {
+    version: 3,
+    name: "maker invites",
+    statements: [
+      `CREATE TABLE IF NOT EXISTS invites (
+        id          TEXT PRIMARY KEY,
+        label       TEXT NOT NULL,
+        role        TEXT NOT NULL,
+        status      TEXT NOT NULL CHECK (status IN ('pending','ready','added','cancelled')),
+        address     TEXT,
+        added_tx    TEXT,
+        created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+        joined_at   TEXT,
+        added_at    TEXT
+      )`,
+    ],
+  },
 ];
 
 const SCHEMA_V1 = [
