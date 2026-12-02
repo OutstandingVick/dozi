@@ -6,13 +6,14 @@ import { MakerShell } from "@/components/maker/MakerShell";
 import { useMaker } from "@/components/maker/useMaker";
 import { claimTypedData } from "@/lib/dozi/claimTypedData";
 import type { ClaimInfo } from "@/lib/dozi/claimInfo";
+import { explainClaimFailure } from "@/lib/dozi/claimErrors";
 
 const naira = (v: string) => `₦${Number(v).toLocaleString("en-NG", { maximumFractionDigits: 2 })}`;
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 /** Signatures are valid for 30 minutes: long enough to relay, short enough to be useless if leaked. */
 const SIGNATURE_TTL_SECONDS = 30 * 60;
 
-function ClaimAction({ info, onClaimed }: { info: ClaimInfo; onClaimed: (tx: string, tagged: boolean) => void }) {
+function ClaimAction({ info, onClaimed, onStale }: { info: ClaimInfo; onClaimed: (tx: string, tagged: boolean) => void; onStale: () => void }) {
   const m = useMaker();
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState<string>();
@@ -59,12 +60,22 @@ function ClaimAction({ info, onClaimed }: { info: ClaimInfo; onClaimed: (tx: str
               headers: { "content-type": "application/json" },
               body: JSON.stringify({ deadline: deadline.toString(), signature }),
             });
-            const j = (await res.json()) as { error?: string; hash?: string; status?: string; tagged?: boolean };
-            if (!res.ok || !j.hash) throw new Error(j.error ?? `HTTP ${res.status}`);
-            if (j.status !== "success") throw new Error(`the claim transaction ${j.status}`);
+            const j = (await res.json().catch(() => ({}))) as { error?: string; hash?: string; status?: string; tagged?: boolean };
+            if (!res.ok || !j.hash) {
+              const f = explainClaimFailure(res.status, j.error);
+              setError(f.message);
+              if (f.refresh) onStale();
+              return;
+            }
+            if (j.status !== "success") {
+              setError(explainClaimFailure(500).message);
+              return;
+            }
             onClaimed(j.hash, !!j.tagged);
           } catch (e) {
-            setError(e instanceof Error ? e.message.split("\n")[0] : String(e));
+            // Usually the maker closed the signing popup.
+            const msg = e instanceof Error ? e.message : String(e);
+            setError(/reject|denied|cancel|closed/i.test(msg) ? "You closed the approval. Tap Claim when you're ready." : explainClaimFailure(0).message);
           } finally {
             setBusy(undefined);
           }
@@ -81,13 +92,14 @@ function ClaimAction({ info, onClaimed }: { info: ClaimInfo; onClaimed: (tx: str
 export function GaslessClaim({ claimId }: { claimId: string }) {
   const [info, setInfo] = useState<ClaimInfo | null>();
   const [done, setDone] = useState<{ tx: string; tagged: boolean }>();
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     fetch(`/api/claims/${encodeURIComponent(claimId)}`, { cache: "no-store" })
       .then(async (r) => (r.ok ? ((await r.json()) as ClaimInfo) : null))
       .then(setInfo)
       .catch(() => setInfo(null));
-  }, [claimId]);
+  }, [claimId, version]);
 
   if (info === undefined) return <p>Loading your payment…</p>;
   if (info === null) return <p>There&apos;s no payment #{claimId}. Check the link you were sent.</p>;
@@ -107,7 +119,8 @@ export function GaslessClaim({ claimId }: { claimId: string }) {
 
       {done || info.settled ? (
         <div className="rounded-lg border border-green-600 p-4">
-          <p className="text-lg font-bold text-green-700">{done ? "Paid! The naira is in your account." : "This payment has been claimed."}</p>
+          <p className="text-lg font-bold text-green-700">{done ? "Paid! The naira is in your account." : "This payment has already been claimed."}</p>
+          {!done && !info.claimTx && <p className="mt-1 text-sm text-neutral-500">If you didn&apos;t claim it, the seller may have taken it back after 30 days unclaimed. Ask them.</p>}
           {(done?.tx ?? info.claimTx) && (
             <p className="mt-2 text-sm">
               <a className="underline" href={`https://celoscan.io/tx/${done?.tx ?? info.claimTx}`} target="_blank" rel="noreferrer">
@@ -128,7 +141,7 @@ export function GaslessClaim({ claimId }: { claimId: string }) {
         <p className="rounded-lg border border-amber-500 p-3">Claims are paused by the seller for now. Your payment is safe; try again later.</p>
       ) : (
         <MakerShell>
-          <ClaimAction info={info} onClaimed={(tx, tagged) => setDone({ tx, tagged })} />
+          <ClaimAction info={info} onClaimed={(tx, tagged) => setDone({ tx, tagged })} onStale={() => setVersion((v) => v + 1)} />
         </MakerShell>
       )}
     </div>
