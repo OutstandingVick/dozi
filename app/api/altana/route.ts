@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { formatUnits, getAddress } from "viem";
 import deployment from "@/deployments/42220.json";
 import { mandateFromEnv, mandateJson } from "@/lib/dozi/altanaMandate";
@@ -7,6 +7,7 @@ import { serverDb } from "@/lib/dozi/server";
 
 /** GET /api/altana: Dozi's session key (public half), the mandate to grant, and the current session. */
 export async function GET() {
+  await connection();
   const claims = getAddress(deployment.address);
   let spentTodayUsdt = "0";
   try {
