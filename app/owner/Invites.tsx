@@ -69,34 +69,34 @@ export function InvitesPanel({
           });
         }}
       >
-        <input className="min-w-0 flex-1 rounded-lg border bg-transparent px-3 py-2" placeholder="Maker name, e.g. Mama Tola" value={label} onChange={(e) => setLabel(e.target.value)} />
-        <input className="w-28 rounded-lg border bg-transparent px-3 py-2" placeholder="role" value={role} onChange={(e) => setRole(e.target.value)} />
-        <input className="w-44 rounded-lg border bg-transparent px-3 py-2" placeholder="WhatsApp (optional)" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
-        <button className="rounded-lg border px-3 py-2 disabled:opacity-40" disabled={!canOwner || !label.trim() || !!busy}>
+        <input className="min-w-0 flex-1 dz-input" placeholder="Maker name, e.g. Mama Tola" value={label} onChange={(e) => setLabel(e.target.value)} />
+        <input className="w-28 dz-input" placeholder="role" value={role} onChange={(e) => setRole(e.target.value)} />
+        <input className="w-44 dz-input" placeholder="WhatsApp (optional)" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        <button className="dz-btn-ghost px-3 py-2" disabled={!canOwner || !label.trim() || !!busy}>
           {busy === "create" ? "Signing…" : "Create invite"}
         </button>
       </form>
-      {!canOwner && <p className="text-xs text-amber-600">Connect the owner wallet to create invites and add payees.</p>}
-      {error && <p className="text-red-600">{error}</p>}
-      {invites?.length === 0 && <p className="text-neutral-500">No invites yet.</p>}
+      {!canOwner && <p className="text-xs text-lemon">Connect the owner wallet to create invites and add payees.</p>}
+      {error && <p className="dz-err">{error}</p>}
+      {invites?.length === 0 && <p className="dz-muted">No invites yet.</p>}
       <ul className="space-y-2">
         {invites?.map((i) => (
-          <li key={i.id} className="rounded-lg border p-3">
+          <li key={i.id} className="dz-card p-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <span className="font-bold">
-                {i.label} <span className="font-normal text-neutral-500">· {i.role}</span>
+                {i.label} <span className="font-normal dz-muted">· {i.role}</span>
               </span>
-              <span className={i.status === "ready" ? "text-amber-600" : i.status === "added" ? "text-green-600" : "text-neutral-500"}>{STATUS[i.status]}</span>
+              <span className={i.status === "ready" ? "text-lemon" : i.status === "added" ? "dz-ok" : "dz-muted"}>{STATUS[i.status]}</span>
             </div>
-            {i.address && <p className="mt-1 break-all font-mono text-xs text-neutral-500">{i.address}</p>}
+            {i.address && <p className="mt-1 break-all font-mono text-xs dz-muted">{i.address}</p>}
             <div className="mt-2 flex flex-wrap gap-2 text-sm">
               {i.status === "pending" && (
                 <>
-                  <a className="rounded border px-2 py-1" href={share(i)} target="_blank" rel="noreferrer">
+                  <a className="dz-chip" href={share(i)} target="_blank" rel="noreferrer">
                     Send on WhatsApp
                   </a>
                   <button
-                    className="rounded border px-2 py-1"
+                    className="dz-chip"
                     onClick={() => {
                       navigator.clipboard.writeText(link(i.id));
                       setCopied(i.id);
@@ -108,7 +108,7 @@ export function InvitesPanel({
               )}
               {i.status === "ready" && i.address && (
                 <button
-                  className="rounded bg-black px-3 py-1 text-white disabled:opacity-40 dark:bg-white dark:text-black"
+                  className="dz-btn px-3 py-1.5 text-sm"
                   disabled={!canOwner || !!busy}
                   onClick={() =>
                     run(i.id, async () => {
@@ -123,7 +123,7 @@ export function InvitesPanel({
                 </button>
               )}
               {i.addedTx && (
-                <a className="underline" href={`https://celoscan.io/tx/${i.addedTx}`} target="_blank" rel="noreferrer">
+                <a className="dz-link" href={`https://celoscan.io/tx/${i.addedTx}`} target="_blank" rel="noreferrer">
                   addPayee tx
                 </a>
               )}
