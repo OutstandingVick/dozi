@@ -110,62 +110,62 @@ export function LegacyClaim({ claimId }: { claimId: string }) {
   const isPayee = !!account && !!info && account.toLowerCase() === info.payee.toLowerCase();
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-10 font-mono text-sm">
-      <p className="text-neutral-500">Dozi · claim #{claimId}</p>
+    <div className="font-mono text-sm">
+      <p className="dz-label">Claim #{claimId} · v1</p>
 
       {info === undefined && !error && <p className="mt-6">Loading…</p>}
-      {info === undefined && error && <p className="mt-6 text-red-600">{error}</p>}
+      {info === undefined && error && <p className="mt-6 dz-err">{error}</p>}
       {info === null && <p className="mt-6">There is no claim #{claimId}. Check the link you were sent.</p>}
 
       {info && (
         <>
-          <h1 className="mt-2 text-3xl font-bold">₦{naira}</h1>
-          <p className="text-neutral-500">
+          <h1 className="mt-2 dz-title text-5xl">₦{naira}</h1>
+          <p className="dz-muted">
             in cNGN, for {short(info.payee)} · locked {new Date(Number(info.createdAt) * 1000).toLocaleDateString()}
           </p>
 
           {info.settled ? (
-            <p className="mt-6 rounded border border-green-600 p-3 text-green-700">
+            <p className="mt-6 dz-card border-lemon p-3 dz-ok">
               {tx ? "Claimed. The cNGN is in your wallet." : "This payment has already been claimed."}
             </p>
           ) : info.paused ? (
-            <p className="mt-6 rounded border border-amber-500 p-3">Claims are paused by the seller for now. Your payment is safe; try again later.</p>
+            <p className="mt-6 dz-warn">Claims are paused by the seller for now. Your payment is safe; try again later.</p>
           ) : (
             <section className="mt-6 space-y-3">
               <p>Only the wallet {short(info.payee)} can claim this. It needs a little CELO for the network fee.</p>
               {!account ? (
-                <button className="rounded bg-black px-4 py-2 text-white dark:bg-white dark:text-black" onClick={connect}>
+                <button className="dz-btn" onClick={connect}>
                   Connect wallet
                 </button>
               ) : chainId !== celo.id ? (
-                <button className="rounded border px-3 py-1" onClick={switchToCelo}>
+                <button className="dz-chip px-3 py-1.5" onClick={switchToCelo}>
                   Switch to Celo
                 </button>
               ) : !isPayee ? (
-                <p className="text-amber-600">
+                <p className="text-lemon">
                   Connected as {short(account)}, which isn&apos;t the payee. Switch to {short(info.payee)} in your wallet.
                 </p>
               ) : (
-                <button className="rounded bg-black px-4 py-2 text-white disabled:opacity-50 dark:bg-white dark:text-black" disabled={busy || !TAG} onClick={claim}>
+                <button className="dz-btn" disabled={busy || !TAG} onClick={claim}>
                   {busy ? "Claiming…" : `Claim ₦${naira}`}
                 </button>
               )}
-              {!TAG && <p className="text-red-600">This site is missing its attribution tag, so claiming is disabled.</p>}
+              {!TAG && <p className="dz-err">This site is missing its attribution tag, so claiming is disabled.</p>}
             </section>
           )}
 
           {tx && (
             <p className="mt-4">
               Transaction:{" "}
-              <a className="underline" href={`https://celoscan.io/tx/${tx.hash}`} target="_blank" rel="noreferrer">
+              <a className="dz-link" href={`https://celoscan.io/tx/${tx.hash}`} target="_blank" rel="noreferrer">
                 {short(tx.hash)}
               </a>
               {tx.tagged !== undefined && <> · tag {tx.tagged ? "✔" : "✖"}</>}
             </p>
           )}
-          {error && <p className="mt-4 text-red-600">{error}</p>}
+          {error && <p className="mt-4 dz-err">{error}</p>}
         </>
       )}
-    </main>
+    </div>
   );
 }
