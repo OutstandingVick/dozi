@@ -52,15 +52,15 @@ export function ProductsPanel({ canOwner, signAction }: { canOwner: boolean; sig
 
   return (
     <div className="space-y-3">
-      {products?.length === 0 && !draft && <p className="text-neutral-500">No products yet.</p>}
+      {products?.length === 0 && !draft && <p className="dz-muted">No products yet.</p>}
       <ul className="space-y-2">
         {products?.map((p) => (
-          <li key={p.id} className="rounded-lg border p-3">
+          <li key={p.id} className="dz-card p-3">
             <div className="flex items-baseline justify-between gap-2">
               <span className="font-bold">{p.name}</span>
               <span>${p.priceUsdt}</span>
             </div>
-            <p className="text-sm text-neutral-500">{p.costSheet.map((l) => `${l.payeeLabel} ₦${Number(l.ngnAmount).toLocaleString("en-NG")}`).join(" · ")}</p>
+            <p className="text-sm dz-muted">{p.costSheet.map((l) => `${l.payeeLabel} ₦${Number(l.ngnAmount).toLocaleString("en-NG")}`).join(" · ")}</p>
             <button className="mt-1 text-sm underline" onClick={() => setDraft({ id: p.id, name: p.name, priceUsdt: p.priceUsdt, costSheet: p.costSheet.map((l) => ({ ...l })) })}>
               Edit
             </button>
@@ -69,21 +69,21 @@ export function ProductsPanel({ canOwner, signAction }: { canOwner: boolean; sig
       </ul>
 
       {!draft ? (
-        <button className="rounded-lg border px-3 py-2" onClick={() => setDraft(blank())}>
+        <button className="dz-btn-ghost px-3 py-2" onClick={() => setDraft(blank())}>
           + Add product
         </button>
       ) : (
-        <div className="space-y-2 rounded-lg border p-3">
+        <div className="space-y-2 dz-card p-3">
           <p className="font-bold">{draft.id ? "Edit product" : "New product"}</p>
           <div className="flex flex-wrap gap-2">
-            <input className="min-w-0 flex-1 rounded-lg border bg-transparent px-3 py-2" placeholder="Name, e.g. Ankara two-piece" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
-            <input className="w-28 rounded-lg border bg-transparent px-3 py-2" placeholder="Price $" inputMode="decimal" value={draft.priceUsdt} onChange={(e) => setDraft({ ...draft, priceUsdt: e.target.value })} />
+            <input className="min-w-0 flex-1 dz-input" placeholder="Name, e.g. Ankara two-piece" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+            <input className="w-28 dz-input" placeholder="Price $" inputMode="decimal" value={draft.priceUsdt} onChange={(e) => setDraft({ ...draft, priceUsdt: e.target.value })} />
           </div>
-          <p className="text-sm text-neutral-500">Cost sheet: who gets paid, in naira, for each sale.</p>
+          <p className="text-sm dz-muted">Cost sheet: who gets paid, in naira, for each sale.</p>
           {draft.costSheet.map((l, i) => (
             <div key={i} className="flex flex-wrap gap-2">
               <select
-                className="min-w-0 flex-1 rounded-lg border bg-transparent px-2 py-2"
+                className="min-w-0 flex-1 dz-input px-2"
                 value={l.payeeAddress}
                 onChange={(e) => {
                   const m = makers.find((x) => x.address === e.target.value);
@@ -99,8 +99,8 @@ export function ProductsPanel({ canOwner, signAction }: { canOwner: boolean; sig
                 ))}
                 {l.payeeAddress && !makers.some((m) => m.address === l.payeeAddress) && <option value={l.payeeAddress}>{l.payeeLabel || l.payeeAddress}</option>}
               </select>
-              <input className="w-28 rounded-lg border bg-transparent px-3 py-2" placeholder="₦" inputMode="decimal" value={l.ngnAmount} onChange={(e) => setLine(i, { ngnAmount: e.target.value })} />
-              <button className="px-2 text-neutral-500" aria-label="Remove line" onClick={() => setDraft({ ...draft, costSheet: draft.costSheet.filter((_, j) => j !== i) })}>
+              <input className="w-28 dz-input" placeholder="₦" inputMode="decimal" value={l.ngnAmount} onChange={(e) => setLine(i, { ngnAmount: e.target.value })} />
+              <button className="px-2 dz-muted" aria-label="Remove line" onClick={() => setDraft({ ...draft, costSheet: draft.costSheet.filter((_, j) => j !== i) })}>
                 ✕
               </button>
             </div>
@@ -109,13 +109,13 @@ export function ProductsPanel({ canOwner, signAction }: { canOwner: boolean; sig
             + Add maker share
           </button>
           <p className="text-sm">Makers get ₦{total(draft).toLocaleString("en-NG")} per sale.</p>
-          {makers.length === 0 && <p className="text-xs text-amber-600">Invite makers first (Makers section); they appear here once they&apos;ve joined.</p>}
-          {error && <p className="text-red-600">{error}</p>}
+          {makers.length === 0 && <p className="text-xs text-lemon">Invite makers first (Makers section); they appear here once they&apos;ve joined.</p>}
+          {error && <p className="dz-err">{error}</p>}
           <div className="flex gap-2">
-            <button className="rounded-lg bg-black px-3 py-2 text-white disabled:opacity-40 dark:bg-white dark:text-black" disabled={!canOwner || busy} onClick={save}>
+            <button className="dz-btn px-3 py-2" disabled={!canOwner || busy} onClick={save}>
               {busy ? "Signing…" : "Save (sign with MetaMask)"}
             </button>
-            <button className="rounded-lg border px-3 py-2" onClick={() => setDraft(undefined)}>
+            <button className="dz-btn-ghost px-3 py-2" onClick={() => setDraft(undefined)}>
               Cancel
             </button>
           </div>
