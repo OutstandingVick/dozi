@@ -25,6 +25,8 @@ const config: Web3AuthContextConfig = {
     web3AuthNetwork: process.env.NEXT_PUBLIC_WEB3AUTH_NETWORK === "devnet" ? WEB3AUTH_NETWORK.SAPPHIRE_DEVNET : WEB3AUTH_NETWORK.SAPPHIRE_MAINNET,
     chains: [CELO],
     defaultChainId: CELO.chainId,
+    // Full-page redirect: mobile browsers often drop the popup's result and leave sign-in stuck.
+    uiConfig: { uxMode: "redirect" },
   },
 };
 
