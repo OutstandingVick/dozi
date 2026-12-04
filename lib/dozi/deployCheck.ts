@@ -10,6 +10,7 @@ export const ENV_SPEC = [
   { key: "NEXT_PUBLIC_DOZI_CLAIMS_VERSION", secret: false, where: "browser", feature: "1 or 2", required: true },
   { key: "RELAYER_PRIVATE_KEY", secret: true, where: "server", feature: "gasless claims (relayer pays gas)", required: true },
   { key: "NEXT_PUBLIC_WEB3AUTH_CLIENT_ID", secret: false, where: "browser", feature: "maker Google sign-in", required: true },
+  { key: "NEXT_PUBLIC_WEB3AUTH_NETWORK", secret: false, where: "browser", feature: "Web3Auth network (devnet = Sapphire Devnet)", required: true },
   { key: "NEXT_PUBLIC_SELLER_NAME", secret: false, where: "browser", feature: "seller name on claim pages and receipts", required: false },
   { key: "NEXT_PUBLIC_DEMO_RECEIPT", secret: false, where: "browser", feature: "landing page live receipt (order id)", required: false },
   { key: "AGENT_ADDRESS", secret: false, where: "server", feature: "address shown on /pay (agent key stays on your machine)", required: true },
