@@ -15,20 +15,20 @@ function Accept({ invite, onDone }: { invite: Invite; onDone: (address: string) 
   if (!m.isConnected)
     return (
       <div className="space-y-3">
-        <button className="w-full rounded-lg bg-black px-4 py-3 text-white disabled:opacity-50 dark:bg-white dark:text-black" disabled={m.loading} onClick={m.login}>
+        <button className="dz-btn w-full py-3" disabled={m.loading} onClick={m.login}>
           {m.loading ? "Opening Google…" : "Continue with Google"}
         </button>
-        <p className="text-sm text-neutral-500">No app to install, no crypto needed. Google creates your payment account.</p>
-        {m.error && <p className="text-red-600">{m.error}</p>}
+        <p className="text-sm dz-muted">No app to install, no crypto needed. Google creates your payment account.</p>
+        {m.error && <p className="dz-err">{m.error}</p>}
       </div>
     );
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-neutral-500">Signed in. Your payment account:</p>
-      <p className="break-all rounded bg-neutral-100 p-2 font-mono text-sm dark:bg-neutral-900">{m.address}</p>
+      <p className="text-sm dz-muted">Signed in. Your payment account:</p>
+      <p className="dz-mono">{m.address}</p>
       <button
-        className="w-full rounded-lg bg-black px-4 py-3 text-white disabled:opacity-50 dark:bg-white dark:text-black"
+        className="dz-btn w-full py-3"
         disabled={busy}
         onClick={async () => {
           setBusy(true);
@@ -52,7 +52,7 @@ function Accept({ invite, onDone }: { invite: Invite; onDone: (address: string) 
       >
         {busy ? "Confirming…" : "Use this account for payments"}
       </button>
-      {error && <p className="text-red-600">{error}</p>}
+      {error && <p className="dz-err">{error}</p>}
       <button className="text-sm underline" onClick={m.logout}>
         Use a different Google account
       </button>
@@ -76,20 +76,20 @@ export function JoinClient({ inviteId }: { inviteId: string }) {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm text-neutral-500">Dozi · payout invite</p>
-        <h1 className="mt-1 text-2xl font-bold">Hi {invite.label} 👋</h1>
+        <p className="dz-label">Payout invite</p>
+        <h1 className="mt-3 dz-title text-4xl">Hi {invite.label} 👋</h1>
         <p className="mt-2">
           You&apos;re invited to get paid as the <b>{invite.role}</b>. When an order is paid, your share arrives in naira (cNGN) and you claim it with one tap.
         </p>
       </div>
-      {invite.status === "cancelled" && <p className="rounded border border-red-500 p-3">This invite was cancelled.</p>}
+      {invite.status === "cancelled" && <p className="dz-err-box">This invite was cancelled.</p>}
       {(invite.status === "ready" || invite.status === "added") && (
-        <div className="rounded-lg border border-green-600 p-3">
-          <p className="font-bold text-green-700">{invite.status === "added" ? "You're all set." : "You're in."}</p>
+        <div className="dz-card border-lemon p-3">
+          <p className="font-bold dz-ok">{invite.status === "added" ? "You're all set." : "You're in."}</p>
           <p className="mt-1 text-sm">
             {invite.status === "added" ? "The seller has added you. You'll get a claim link when an order is paid." : "The seller will add you to their payee list, then you'll get a claim link for each order."}
           </p>
-          <p className="mt-2 break-all font-mono text-xs text-neutral-500">{invite.address}</p>
+          <p className="mt-2 break-all font-mono text-xs dz-muted">{invite.address}</p>
         </div>
       )}
       {invite.status === "pending" && (
