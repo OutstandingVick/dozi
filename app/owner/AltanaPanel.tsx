@@ -79,32 +79,32 @@ export function AltanaPanel({ claimsAgent, setAgent, canOwner }: { claimsAgent?:
     };
   }
 
-  if (!state) return <p className="text-neutral-500">Mandate status is available when running locally.</p>;
+  if (!state) return <p className="dz-muted">Mandate status is available when running locally.</p>;
   const s = state.session;
   const active = s && !s.revokedAt && s.expiry * 1000 > now;
   const payingWallet = wallet?.address ?? s?.walletAddress;
 
   return (
     <div className="space-y-3">
-      {!state.sessionKey && <p className="text-amber-600">Run <code>npx tsx scripts/altana-grant.ts</code> first to create Dozi&apos;s session key.</p>}
+      {!state.sessionKey && <p className="text-lemon">Run <code>npx tsx scripts/altana-grant.ts</code> first to create Dozi&apos;s session key.</p>}
 
       {s && (
-        <div className="rounded border p-3">
+        <div className="dz-card p-3">
           <p>
-            Session {active ? <span className="text-green-600">active</span> : s.revokedAt ? <span className="text-red-600">revoked</span> : <span className="text-neutral-500">expired</span>} · wallet{" "}
-            <a className="underline" href={`https://celoscan.io/address/${s.walletAddress}`} target="_blank" rel="noreferrer">
+            Session {active ? <span className="dz-ok">active</span> : s.revokedAt ? <span className="dz-err">revoked</span> : <span className="dz-muted">expired</span>} · wallet{" "}
+            <a className="dz-link" href={`https://celoscan.io/address/${s.walletAddress}`} target="_blank" rel="noreferrer">
               {short(s.walletAddress)}
             </a>
           </p>
-          <p className="text-neutral-500">
+          <p className="dz-muted">
             Caps: {s.permissions.spend?.map((c) => `${Number(c.limit) / 1e6} ${tokenName(c.token!)}/${c.period}`).join(", ")} · Dozi converted today: {state.spentTodayUsdt} USD₮
           </p>
-          <p className="text-neutral-500">Allowed: {s.permissions.calls?.map(callName).join(", ")}</p>
-          <p className="text-neutral-500">Expires {new Date(s.expiry * 1000).toLocaleString()}</p>
+          <p className="dz-muted">Allowed: {s.permissions.calls?.map(callName).join(", ")}</p>
+          <p className="dz-muted">Expires {new Date(s.expiry * 1000).toLocaleString()}</p>
           {s.grantTx && (
             <p>
               Grant tx:{" "}
-              <a className="underline" href={`https://celoscan.io/tx/${s.grantTx}`} target="_blank" rel="noreferrer">
+              <a className="dz-link" href={`https://celoscan.io/tx/${s.grantTx}`} target="_blank" rel="noreferrer">
                 {short(s.grantTx)}
               </a>
             </p>
@@ -112,14 +112,14 @@ export function AltanaPanel({ claimsAgent, setAgent, canOwner }: { claimsAgent?:
           {s.revokeTx && (
             <p>
               Revoke tx:{" "}
-              <a className="underline" href={`https://celoscan.io/tx/${s.revokeTx}`} target="_blank" rel="noreferrer">
+              <a className="dz-link" href={`https://celoscan.io/tx/${s.revokeTx}`} target="_blank" rel="noreferrer">
                 {short(s.revokeTx)}
               </a>
             </p>
           )}
           {active && (
             <button
-              className="mt-2 rounded border border-red-500 px-3 py-1 text-red-600 disabled:opacity-40"
+              className="mt-2 dz-danger"
               disabled={!!busy}
               onClick={() =>
                 run("revoke", async () => {
@@ -141,17 +141,17 @@ export function AltanaPanel({ claimsAgent, setAgent, canOwner }: { claimsAgent?:
       )}
 
       {!active && state.sessionKey && (
-        <div className="rounded border p-3">
+        <div className="dz-card p-3">
           <p className="font-bold">Grant Dozi a mandate</p>
-          <p className="text-neutral-500">
+          <p className="dz-muted">
             Allow: {state.mandate.permissions.calls.map(callName).join(", ")}. Caps:{" "}
             {state.mandate.permissions.spend.map((c) => `${Number(c.limit) / 1e6} ${tokenName(c.token)}/${c.period}`).join(", ")}. Expires {new Date(state.mandate.expiry * 1000).toLocaleDateString()}.
           </p>
-          <p className="text-neutral-500">Dozi&apos;s session key: {short(state.sessionKey.address)} (its private key never leaves Dozi&apos;s server).</p>
+          <p className="dz-muted">Dozi&apos;s session key: {short(state.sessionKey.address)} (its private key never leaves Dozi&apos;s server).</p>
           {!wallet ? (
             <div className="mt-2 flex flex-wrap gap-2">
               <button
-                className="rounded border px-3 py-1 disabled:opacity-40"
+                className="dz-chip px-3 py-1.5"
                 disabled={!!busy}
                 onClick={() =>
                   run("create", async () => {
@@ -163,7 +163,7 @@ export function AltanaPanel({ claimsAgent, setAgent, canOwner }: { claimsAgent?:
                 {busy === "create" ? "Waiting for passkey…" : "Create passkey wallet"}
               </button>
               <button
-                className="rounded border px-3 py-1 disabled:opacity-40"
+                className="dz-chip px-3 py-1.5"
                 disabled={!!busy}
                 onClick={() =>
                   run("recover", async () => {
@@ -181,7 +181,7 @@ export function AltanaPanel({ claimsAgent, setAgent, canOwner }: { claimsAgent?:
                 Passkey wallet {wallet.address} · {celoBal === undefined ? "…" : `${formatEther(celoBal)} CELO`}
               </p>
               <button
-                className="rounded border px-3 py-1 disabled:opacity-40"
+                className="dz-chip px-3 py-1.5"
                 disabled={!!busy}
                 onClick={() =>
                   run("quote", async () => {
@@ -195,14 +195,14 @@ export function AltanaPanel({ claimsAgent, setAgent, canOwner }: { claimsAgent?:
                 {busy === "quote" ? "Quoting…" : "Get exact fee quote"}
               </button>
               {quote && (
-                <div className="rounded bg-neutral-100 p-2 dark:bg-neutral-900">
+                <div className="dz-tile">
                   {quote.lines.map((l) => (
                     <p key={l}>{l}</p>
                   ))}
                   <p className="font-bold">Total: {formatEther(quote.neededWei)} CELO{quote.complete ? "" : " (some legs are priced only after the first write)"}</p>
-                  {celoBal !== undefined && celoBal < quote.neededWei && <p className="text-amber-600">Send at least {formatEther(quote.neededWei - celoBal)} more CELO to {wallet.address} first.</p>}
+                  {celoBal !== undefined && celoBal < quote.neededWei && <p className="text-lemon">Send at least {formatEther(quote.neededWei - celoBal)} more CELO to {wallet.address} first.</p>}
                   <button
-                    className="mt-2 rounded bg-black px-3 py-1 text-white disabled:opacity-40 dark:bg-white dark:text-black"
+                    className="mt-2 dz-btn px-3 py-1.5 text-sm"
                     disabled={!!busy || (celoBal !== undefined && celoBal < quote.neededWei)}
                     onClick={() =>
                       run("grant", async () => {
@@ -231,11 +231,11 @@ export function AltanaPanel({ claimsAgent, setAgent, canOwner }: { claimsAgent?:
       )}
 
       {payingWallet && claimsAgent && claimsAgent.toLowerCase() !== payingWallet.toLowerCase() && (
-        <div className="rounded border border-amber-500 p-3">
+        <div className="dz-warn">
           <p>
             DoziClaims&apos; agent is {short(claimsAgent)}. In Altana mode Dozi pays from the passkey wallet {short(payingWallet)}, so point the agent there.
           </p>
-          <button className="mt-2 rounded border px-3 py-1 disabled:opacity-40" disabled={!canOwner || !!busy} onClick={() => run("setAgent", () => setAgent(payingWallet))}>
+          <button className="mt-2 dz-chip px-3 py-1.5" disabled={!canOwner || !!busy} onClick={() => run("setAgent", () => setAgent(payingWallet))}>
             {busy === "setAgent" ? "Confirm in MetaMask…" : "Set DoziClaims agent (MetaMask)"}
           </button>
         </div>
