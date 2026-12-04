@@ -1,15 +1,16 @@
 import { Suspense } from "react";
+import { Frame } from "@/components/ui/Frame";
 import { JoinClient } from "./JoinClient";
 
 export const metadata = { title: "Dozi · Join", description: "Get paid in naira for your work." };
 
 export default function JoinPage({ params }: { params: Promise<{ inviteId: string }> }) {
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-10 text-[15px]">
+    <Frame section="Join" fig="Fig. 02 · Payout invite">
       <Suspense fallback={<p>Loading…</p>}>
         <Join params={params} />
       </Suspense>
-    </main>
+    </Frame>
   );
 }
 
