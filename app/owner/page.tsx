@@ -87,6 +87,16 @@ export default function OwnerPage() {
     setChainId(Number(await eth.request({ method: "eth_chainId" })));
   }
 
+  async function switchWallet() {
+    setError(undefined);
+    const eth = window.ethereum;
+    if (!eth) return;
+    // Re-opens the wallet's account picker so a different account can be chosen.
+    await eth.request({ method: "wallet_requestPermissions", params: [{ eth_accounts: {} }] }).catch(() => undefined);
+    const [a] = await eth.request({ method: "eth_accounts" });
+    setAccount(a ? getAddress(a) : undefined);
+  }
+
   async function switchToCelo() {
     const eth = window.ethereum!;
     try {
@@ -194,7 +204,7 @@ export default function OwnerPage() {
 
       <div className="space-y-4 px-4 pt-4">
         {!TAG && <p className="rounded-lg border border-red-500 p-3 text-red-600">NEXT_PUBLIC_ATTRIBUTION_TAG is not set. Untagged transactions are refused.</p>}
-        {account && !isOwner && <p className="rounded-lg border border-amber-500 p-3 text-amber-700">This wallet isn&apos;t the owner ({short(OWNER)}). You can look around, but changes will be refused.</p>}
+        {account && !isOwner && <p className="rounded-lg border border-amber-500 p-3 text-amber-700">This wallet isn&apos;t the owner ({short(OWNER)}). You can look around, but changes will be refused. <button className="underline" onClick={switchWallet}>Switch wallet</button></p>}
         {ACTIVE.version === 2 && <MigratePayees canSend={ready} add={async (a) => void (await send("addPayee", a))} refreshKey={txs.length} />}
 
         {!unavailable && (
