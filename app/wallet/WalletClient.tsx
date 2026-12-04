@@ -18,7 +18,7 @@ function Wallet() {
 
   if (!m.isConnected)
     return (
-      <button className="w-full rounded-lg bg-black px-4 py-3 text-white disabled:opacity-50 dark:bg-white dark:text-black" disabled={m.loading} onClick={m.login}>
+      <button className="dz-btn w-full py-3" disabled={m.loading} onClick={m.login}>
         {m.loading ? "Opening Google…" : "Sign in with Google"}
       </button>
     );
@@ -42,19 +42,19 @@ function Wallet() {
 
   return (
     <div className="space-y-4">
-      <p className="text-neutral-500">Your payment account</p>
-      <p className="break-all rounded-lg bg-neutral-100 p-3 font-mono text-sm dark:bg-neutral-900">{m.address}</p>
+      <p className="dz-muted">Your payment account</p>
+      <p className="dz-mono">{m.address}</p>
       {!key ? (
-        <button className="w-full rounded-lg border px-4 py-3" onClick={reveal}>Show private key</button>
+        <button className="dz-btn-ghost w-full py-3" onClick={reveal}>Show private key</button>
       ) : (
         <div className="space-y-2">
-          <p className="rounded-lg border border-red-500 p-3 text-sm text-red-600">Anyone with this key controls your money. Never share it or paste it into a website.</p>
-          <p className="break-all rounded-lg bg-neutral-100 p-3 font-mono text-sm dark:bg-neutral-900">{key}</p>
-          <button className="w-full rounded-lg border px-4 py-3" onClick={() => setKey(undefined)}>Hide</button>
+          <p className="dz-err-box text-sm">Anyone with this key controls your money. Never share it or paste it into a website.</p>
+          <p className="dz-mono">{key}</p>
+          <button className="dz-btn-ghost w-full py-3" onClick={() => setKey(undefined)}>Hide</button>
         </div>
       )}
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      <button className="underline" onClick={m.logout}>Sign out</button>
+      {error && <p className="text-sm dz-err">{error}</p>}
+      <button className="dz-link" onClick={m.logout}>Sign out</button>
     </div>
   );
 }
