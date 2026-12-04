@@ -14,6 +14,7 @@ import { ProductsPanel } from "./Products";
 import { ownerActionMessage } from "@/lib/dozi/ownerAction";
 import { MigratePayees } from "./MigratePayees";
 import { decisionMessage, type Decision } from "@/lib/dozi/decisionMessage";
+import { AppBar } from "@/components/ui/Frame";
 
 const ACTIVE = activeClaims();
 const CLAIMS = ACTIVE.address;
@@ -167,12 +168,14 @@ export default function OwnerPage() {
   ] as const;
 
   return (
+    <div className="min-h-[100svh] w-full bg-ink text-paper">
+      <AppBar section="Owner" right={`DoziClaims v${ACTIVE.version}`} />
     <main className="mx-auto w-full max-w-2xl pb-24 text-[15px]">
-      <header className="sticky top-0 z-10 border-b bg-[var(--background)]/95 px-4 pt-4 pb-2 backdrop-blur">
+      <header className="sticky top-0 z-10 border-b border-paper/15 bg-ink/95 px-4 pt-5 pb-3 backdrop-blur">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h1 className="dz-title text-xl">Dozi</h1>
-            <p className="text-xs dz-muted">
+            <h1 className="dz-title text-3xl">Dashboard</h1>
+            <p className="font-mono text-[11px] dz-muted">
               Owner · DoziClaims v{ACTIVE.version}{" "}
               <a className="dz-link" href={`https://celoscan.io/address/${CLAIMS}`} target="_blank" rel="noreferrer">
                 {short(CLAIMS)}
@@ -188,14 +191,14 @@ export default function OwnerPage() {
               Switch to Celo
             </button>
           ) : (
-            <span className={`rounded-full px-3 py-1.5 text-xs ${isOwner ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100" : "bg-amber-100 text-amber-800"}`}>
+            <span className={`px-3 py-1.5 font-mono text-[11px] ${isOwner ? "bg-lemon text-ink" : "border border-lemon text-lemon"}`}>
               {isOwner ? "Owner" : "Not owner"} · {short(account)}
             </span>
           )}
         </div>
         <nav className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 text-sm">
           {NAV.map(([id, label]) => (
-            <a key={id} href={`#${id}`} className={`shrink-0 rounded-full border px-3 py-1 ${id === "held" && held ? "border-lemon text-lemon" : ""}`}>
+            <a key={id} href={`#${id}`} className={`dz-chip shrink-0 px-3 py-1 font-mono text-[12px] ${id === "held" && held ? "border-lemon text-lemon" : ""}`}>
               {label}
             </a>
           ))}
@@ -231,7 +234,7 @@ export default function OwnerPage() {
 
         <Card id="payees" title="Payee allowlist" hint="On-chain list of who Dozi may ever pay. Invites add makers here; use this for anything else.">
           <details>
-            <summary className="cursor-pointer text-sm">Manage addresses directly</summary>
+            <summary className="cursor-pointer text-sm hover:text-lemon">Manage addresses directly</summary>
             <ul className="mt-2 divide-y divide-paper/15 border border-paper/15 text-sm">
               {SUGGESTED.map(({ role, address }) => (
                 <li key={address} className="flex flex-wrap items-center gap-2 p-2">
@@ -287,7 +290,7 @@ export default function OwnerPage() {
       </div>
 
       {(busy || error) && (
-        <div className={`fixed inset-x-4 bottom-4 z-20 mx-auto max-w-2xl rounded-lg p-3 text-sm shadow-lg ${error ? "bg-red-600 text-white" : "bg-black text-white dark:bg-white dark:text-black"}`}>
+        <div className={`fixed inset-x-4 bottom-4 z-20 mx-auto max-w-2xl p-3 text-sm shadow-[6px_6px_0_0_var(--color-blue)] ${error ? "bg-[#ff8f8f] text-ink" : "bg-lemon text-ink"}`}>
           {error ?? "Waiting for MetaMask / confirmation…"}
           {error && (
             <button className="ml-3 underline" onClick={() => setError(undefined)}>
@@ -297,13 +300,15 @@ export default function OwnerPage() {
         </div>
       )}
     </main>
+    </div>
   );
 }
 
 function Card({ id, title, hint, children }: { id: string; title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-28 dz-card">
-      <h2 className="font-bold">{title}</h2>
+    <section id={id} className="scroll-mt-36 dz-card">
+      <p className="dz-label">{id}</p>
+      <h2 className="mt-2 dz-title text-xl">{title}</h2>
       {hint && <p className="mt-0.5 mb-3 text-sm dz-muted">{hint}</p>}
       {!hint && <div className="mb-3" />}
       {children}
