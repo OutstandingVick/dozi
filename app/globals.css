@@ -25,6 +25,62 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
+/* Dozi app kit: blue base, lemon accent, white text. Shared by every page. */
+@utility dz-page {
+  @apply mx-auto w-full max-w-md px-4 py-10 text-[15px];
+}
+@utility dz-label {
+  @apply flex items-center gap-2 font-mono text-[11px] text-paper/60;
+  &::before { content: ""; @apply h-1.5 w-1.5 shrink-0 bg-lemon; }
+}
+@utility dz-title {
+  @apply font-display font-bold tracking-tight;
+}
+@utility dz-card {
+  @apply border border-paper/15 bg-ink-2/50 p-4;
+}
+@utility dz-tile {
+  @apply bg-paper/[0.06] p-2;
+}
+@utility dz-btn {
+  @apply inline-flex items-center justify-center gap-2 bg-lemon px-4 py-2.5 font-medium text-ink transition-colors hover:bg-paper disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-lemon;
+}
+@utility dz-btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 border border-paper/40 px-4 py-2.5 text-paper transition-colors hover:border-paper disabled:cursor-not-allowed disabled:opacity-40;
+}
+@utility dz-chip {
+  @apply inline-flex items-center border border-paper/30 px-2 py-1 text-[13px] text-paper transition-colors hover:border-lemon hover:text-lemon disabled:opacity-40;
+}
+@utility dz-danger {
+  @apply inline-flex items-center border border-[#ff8f8f] px-3 py-1.5 text-[#ff8f8f] disabled:opacity-40;
+}
+@utility dz-input {
+  @apply min-w-0 border border-paper/30 bg-transparent px-3 py-2 text-paper placeholder:text-paper/40 focus:border-lemon focus:outline-none;
+  & option { @apply bg-ink text-paper; }
+}
+@utility dz-mono {
+  @apply break-all bg-paper/[0.06] p-3 font-mono text-sm;
+}
+@utility dz-warn {
+  @apply border border-lemon/70 bg-lemon/[0.06] p-3;
+}
+@utility dz-err-box {
+  @apply border border-[#ff8f8f] bg-[#ff8f8f]/10 p-3 text-[#ffb3b3];
+}
+@utility dz-ok {
+  @apply text-lemon;
+}
+@utility dz-err {
+  @apply text-[#ff8f8f];
+}
+@utility dz-muted {
+  @apply text-paper/60;
+}
+@utility dz-link {
+  @apply underline decoration-paper/40 underline-offset-2 hover:text-lemon hover:decoration-lemon;
+}
+
+
 @keyframes boot {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
