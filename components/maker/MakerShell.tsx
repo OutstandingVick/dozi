@@ -9,7 +9,7 @@ const Providers = dynamic(() => import("./MakerProviders"), { ssr: false, loadin
 /** Wraps maker pages with the embedded-wallet providers, or explains what's missing. */
 export function MakerShell({ children }: { children: ReactNode }) {
   if (!process.env.NEXT_PUBLIC_WEB3AUTH_CLIENT_ID) {
-    return <p className="rounded border border-amber-500 p-3">Google sign-in isn&apos;t set up yet (NEXT_PUBLIC_WEB3AUTH_CLIENT_ID). Ask the seller.</p>;
+    return <p className="dz-warn">Google sign-in isn&apos;t set up yet (NEXT_PUBLIC_WEB3AUTH_CLIENT_ID). Ask the seller.</p>;
   }
   return <Providers>{children}</Providers>;
 }
