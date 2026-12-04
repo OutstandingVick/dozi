@@ -171,20 +171,20 @@ export default function OwnerPage() {
       <header className="sticky top-0 z-10 border-b bg-[var(--background)]/95 px-4 pt-4 pb-2 backdrop-blur">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold">Dozi</h1>
-            <p className="text-xs text-neutral-500">
+            <h1 className="dz-title text-xl">Dozi</h1>
+            <p className="text-xs dz-muted">
               Owner · DoziClaims v{ACTIVE.version}{" "}
-              <a className="underline" href={`https://celoscan.io/address/${CLAIMS}`} target="_blank" rel="noreferrer">
+              <a className="dz-link" href={`https://celoscan.io/address/${CLAIMS}`} target="_blank" rel="noreferrer">
                 {short(CLAIMS)}
               </a>
             </p>
           </div>
           {!account ? (
-            <button className="rounded-full bg-black px-4 py-2 text-sm text-white dark:bg-white dark:text-black" onClick={connect}>
+            <button className="dz-btn px-4 py-2 text-sm" onClick={connect}>
               Connect
             </button>
           ) : !onCelo ? (
-            <button className="rounded-full border px-3 py-1.5 text-sm" onClick={switchToCelo}>
+            <button className="dz-btn-ghost px-3 py-1.5 text-sm" onClick={switchToCelo}>
               Switch to Celo
             </button>
           ) : (
@@ -195,7 +195,7 @@ export default function OwnerPage() {
         </div>
         <nav className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 text-sm">
           {NAV.map(([id, label]) => (
-            <a key={id} href={`#${id}`} className={`shrink-0 rounded-full border px-3 py-1 ${id === "held" && held ? "border-amber-500 text-amber-700" : ""}`}>
+            <a key={id} href={`#${id}`} className={`shrink-0 rounded-full border px-3 py-1 ${id === "held" && held ? "border-lemon text-lemon" : ""}`}>
               {label}
             </a>
           ))}
@@ -203,8 +203,8 @@ export default function OwnerPage() {
       </header>
 
       <div className="space-y-4 px-4 pt-4">
-        {!TAG && <p className="rounded-lg border border-red-500 p-3 text-red-600">NEXT_PUBLIC_ATTRIBUTION_TAG is not set. Untagged transactions are refused.</p>}
-        {account && !isOwner && <p className="rounded-lg border border-amber-500 p-3 text-amber-700">This wallet isn&apos;t the owner ({short(OWNER)}). You can look around, but changes will be refused. <button className="underline" onClick={switchWallet}>Switch wallet</button></p>}
+        {!TAG && <p className="dz-err-box">NEXT_PUBLIC_ATTRIBUTION_TAG is not set. Untagged transactions are refused.</p>}
+        {account && !isOwner && <p className="dz-warn">This wallet isn&apos;t the owner ({short(OWNER)}). You can look around, but changes will be refused. <button className="dz-link" onClick={switchWallet}>Switch wallet</button></p>}
         {ACTIVE.version === 2 && <MigratePayees canSend={ready} add={async (a) => void (await send("addPayee", a))} refreshKey={txs.length} />}
 
         {!unavailable && (
@@ -232,16 +232,16 @@ export default function OwnerPage() {
         <Card id="payees" title="Payee allowlist" hint="On-chain list of who Dozi may ever pay. Invites add makers here; use this for anything else.">
           <details>
             <summary className="cursor-pointer text-sm">Manage addresses directly</summary>
-            <ul className="mt-2 divide-y rounded-lg border text-sm">
+            <ul className="mt-2 divide-y divide-paper/15 border border-paper/15 text-sm">
               {SUGGESTED.map(({ role, address }) => (
                 <li key={address} className="flex flex-wrap items-center gap-2 p-2">
                   <span className="w-14">{role}</span>
                   <span className="min-w-0 flex-1 truncate font-mono text-xs">{address}</span>
-                  <span className={status[address] ? "text-green-600" : "text-neutral-400"}>{status[address] ? "listed" : "not listed"}</span>
-                  <button className="rounded border px-2 py-1 disabled:opacity-40" disabled={!ready || status[address]} onClick={() => send("addPayee", address).catch(() => undefined)}>
+                  <span className={status[address] ? "dz-ok" : "text-paper/40"}>{status[address] ? "listed" : "not listed"}</span>
+                  <button className="dz-chip" disabled={!ready || status[address]} onClick={() => send("addPayee", address).catch(() => undefined)}>
                     Add
                   </button>
-                  <button className="rounded border px-2 py-1 disabled:opacity-40" disabled={!ready || !status[address]} onClick={() => send("removePayee", address).catch(() => undefined)}>
+                  <button className="dz-chip" disabled={!ready || !status[address]} onClick={() => send("removePayee", address).catch(() => undefined)}>
                     Remove
                   </button>
                 </li>
@@ -249,7 +249,7 @@ export default function OwnerPage() {
             </ul>
             <div className="mt-3 flex flex-wrap gap-2">
               <input
-                className="min-w-0 flex-1 rounded-lg border bg-transparent px-3 py-2 font-mono text-xs"
+                className="min-w-0 flex-1 dz-input font-mono text-xs"
                 placeholder="0x… any address"
                 value={input}
                 onChange={(e) => {
@@ -257,14 +257,14 @@ export default function OwnerPage() {
                   if (isAddress(e.target.value.trim())) refresh([getAddress(e.target.value.trim())]).catch(() => undefined);
                 }}
               />
-              <button className="rounded-lg border px-3 py-2 disabled:opacity-40" disabled={!ready || !typed} onClick={() => typed && send("addPayee", typed).catch(() => undefined)}>
+              <button className="dz-btn-ghost px-3 py-2" disabled={!ready || !typed} onClick={() => typed && send("addPayee", typed).catch(() => undefined)}>
                 Add
               </button>
-              <button className="rounded-lg border px-3 py-2 disabled:opacity-40" disabled={!ready || !typed} onClick={() => typed && send("removePayee", typed).catch(() => undefined)}>
+              <button className="dz-btn-ghost px-3 py-2" disabled={!ready || !typed} onClick={() => typed && send("removePayee", typed).catch(() => undefined)}>
                 Remove
               </button>
             </div>
-            {typed && <p className="mt-1 text-sm text-neutral-500">{status[typed] ? "listed" : "not listed"}</p>}
+            {typed && <p className="mt-1 text-sm dz-muted">{status[typed] ? "listed" : "not listed"}</p>}
           </details>
         </Card>
 
@@ -274,7 +274,7 @@ export default function OwnerPage() {
               {txs.map((t) => (
                 <li key={t.hash}>
                   {t.action}({short(t.target)}) ·{" "}
-                  <a className="underline" href={`https://celoscan.io/tx/${t.hash}`} target="_blank" rel="noreferrer">
+                  <a className="dz-link" href={`https://celoscan.io/tx/${t.hash}`} target="_blank" rel="noreferrer">
                     {short(t.hash)}
                   </a>{" "}
                   · {t.status}
@@ -302,9 +302,9 @@ export default function OwnerPage() {
 
 function Card({ id, title, hint, children }: { id: string; title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-28 rounded-xl border p-4">
+    <section id={id} className="scroll-mt-28 dz-card">
       <h2 className="font-bold">{title}</h2>
-      {hint && <p className="mt-0.5 mb-3 text-sm text-neutral-500">{hint}</p>}
+      {hint && <p className="mt-0.5 mb-3 text-sm dz-muted">{hint}</p>}
       {!hint && <div className="mb-3" />}
       {children}
     </section>
