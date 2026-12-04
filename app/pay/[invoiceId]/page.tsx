@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Frame } from "@/components/ui/Frame";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
@@ -22,7 +23,7 @@ const STATUS_TEXT: Record<string, string> = {
 
 export default function PayPage({ params }: { params: Promise<{ invoiceId: string }> }) {
   return (
-    <Suspense fallback={<main className="mx-auto w-full max-w-md px-4 py-10 font-mono text-sm">Loading invoice…</main>}>
+    <Suspense fallback={<Frame section="Pay" fig="Fig. 04 · Invoice">Loading invoice…</Frame>}>
       <Invoice params={params} />
     </Suspense>
   );
@@ -42,32 +43,33 @@ async function Invoice({ params }: { params: Promise<{ invoiceId: string }> }) {
   const qr = await QRCode.toDataURL(uri, { margin: 1, width: 240 });
 
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-10 font-mono text-sm">
+    <Frame section="Pay" fig="Fig. 04 · Invoice">
+    <div className="font-mono text-sm">
       {invoice.status === "open" && <meta httpEquiv="refresh" content="10" />}
-      <p className="text-neutral-500">Dozi invoice {invoice.id}</p>
-      <h1 className="mt-1 text-2xl font-bold">{product.name}</h1>
-      {invoice.customerNote && <p className="mt-2 text-neutral-500">Note: {invoice.customerNote}</p>}
+      <p className="dz-label">Invoice {invoice.id}</p>
+      <h1 className="mt-1 dz-title text-3xl">{product.name}</h1>
+      {invoice.customerNote && <p className="mt-2 dz-muted">Note: {invoice.customerNote}</p>}
 
-      <p className="mt-6 rounded border p-3">{STATUS_TEXT[invoice.status]}</p>
+      <p className="mt-6 dz-card p-3">{STATUS_TEXT[invoice.status]}</p>
 
       {invoice.status === "open" && (
         <section className="mt-6 space-y-4">
           <div>
-            <p className="text-neutral-500">Send exactly</p>
-            <p className="text-3xl font-bold">
+            <p className="dz-muted">Send exactly</p>
+            <p className="dz-title text-5xl">
               {amount} <span className="text-base">USD₮</span>
             </p>
-            <p className="text-neutral-500">on Celo. The last digits identify your order, so send the exact amount.</p>
+            <p className="dz-muted">on Celo. The last digits identify your order, so send the exact amount.</p>
             <CopyButton value={amount} label="Copy amount" />
           </div>
           <div>
-            <p className="text-neutral-500">To</p>
+            <p className="dz-muted">To</p>
             <p className="break-all">{to}</p>
             <CopyButton value={to} label="Copy address" />
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={qr} alt="Payment QR code" width={240} height={240} className="rounded border bg-white p-2" />
-          <p className="text-neutral-500">
+          <img src={qr} alt="Payment QR code" width={240} height={240} className="bg-paper p-2" />
+          <p className="dz-muted">
             Token: USD₮ <span className="break-all">{ADDRESSES.usdt}</span>
           </p>
         </section>
@@ -76,11 +78,12 @@ async function Invoice({ params }: { params: Promise<{ invoiceId: string }> }) {
       {invoice.payTxHash && (
         <p className="mt-6">
           Payment:{" "}
-          <a className="underline" href={`https://celoscan.io/tx/${invoice.payTxHash}`} target="_blank" rel="noreferrer">
+          <a className="dz-link" href={`https://celoscan.io/tx/${invoice.payTxHash}`} target="_blank" rel="noreferrer">
             {invoice.payTxHash.slice(0, 10)}…
           </a>
         </p>
       )}
-    </main>
+    </div>
+    </Frame>
   );
 }
