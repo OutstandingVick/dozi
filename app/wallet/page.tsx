@@ -1,11 +1,12 @@
 import { WalletClient } from "./WalletClient";
+import { Frame } from "@/components/ui/Frame";
 
 export const metadata = { title: "Dozi · My wallet", description: "Your Dozi payment account." };
 
 export default function WalletPage() {
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-10 text-[15px]">
+    <Frame section="Wallet" fig="Fig. 05 · Your account">
       <WalletClient />
-    </main>
+    </Frame>
   );
 }
