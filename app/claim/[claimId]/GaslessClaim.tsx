@@ -21,23 +21,23 @@ function ClaimAction({ info, onClaimed, onStale }: { info: ClaimInfo; onClaimed:
   if (!m.isConnected)
     return (
       <div className="space-y-2">
-        <button className="w-full rounded-lg bg-black px-4 py-3 text-white disabled:opacity-50 dark:bg-white dark:text-black" disabled={m.loading} onClick={m.login}>
+        <button className="dz-btn w-full py-3" disabled={m.loading} onClick={m.login}>
           {m.loading ? "Opening Google…" : "Continue with Google"}
         </button>
-        <p className="text-sm text-neutral-500">Use the Google account you joined with. You don&apos;t need any crypto or fees.</p>
-        {m.error && <p className="text-red-600">{m.error}</p>}
+        <p className="text-sm dz-muted">Use the Google account you joined with. You don&apos;t need any crypto or fees.</p>
+        {m.error && <p className="dz-err">{m.error}</p>}
       </div>
     );
 
   const isPayee = !!m.address && getAddress(m.address) === getAddress(info.payee);
   if (!isPayee)
     return (
-      <div className="space-y-2 rounded-lg border border-amber-500 p-3">
+      <div className="space-y-2 dz-warn">
         <p>
           This payment is for <b>{info.payeeLabel ?? short(info.payee)}</b>, but you&apos;re signed in as {short(m.address!)}.
         </p>
         <p className="text-sm">Sign in with the Google account you used when you joined.</p>
-        <button className="rounded border px-3 py-1" onClick={m.logout}>
+        <button className="dz-chip px-3 py-1.5" onClick={m.logout}>
           Switch Google account
         </button>
       </div>
@@ -46,7 +46,7 @@ function ClaimAction({ info, onClaimed, onStale }: { info: ClaimInfo; onClaimed:
   return (
     <div className="space-y-2">
       <button
-        className="w-full rounded-lg bg-green-700 px-4 py-3 text-lg font-bold text-white disabled:opacity-60"
+        className="dz-btn w-full py-3.5 text-lg font-bold"
         disabled={!!busy}
         onClick={async () => {
           setError(undefined);
@@ -83,8 +83,8 @@ function ClaimAction({ info, onClaimed, onStale }: { info: ClaimInfo; onClaimed:
       >
         {busy ?? `Claim ${naira(info.amount)}`}
       </button>
-      {error && <p className="text-red-600">{error}</p>}
-      <p className="text-center text-xs text-neutral-500">Signed in as {short(m.address!)}</p>
+      {error && <p className="dz-err">{error}</p>}
+      <p className="text-center text-xs dz-muted">Signed in as {short(m.address!)}</p>
     </div>
   );
 }
@@ -107,23 +107,23 @@ export function GaslessClaim({ claimId }: { claimId: string }) {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm text-neutral-500">
+        <p className="dz-label">
           Payment from {info.seller}
           {info.product ? ` · ${info.product}` : ""}
         </p>
-        <h1 className="mt-1 text-4xl font-bold">{naira(info.amount)}</h1>
-        <p className="mt-1 text-sm text-neutral-500">
+        <h1 className="mt-1 dz-title text-5xl">{naira(info.amount)}</h1>
+        <p className="mt-1 text-sm dz-muted">
           for {info.payeeLabel ?? short(info.payee)} · in cNGN (1 cNGN = ₦1)
         </p>
       </div>
 
       {done || info.settled ? (
-        <div className="rounded-lg border border-green-600 p-4">
-          <p className="text-lg font-bold text-green-700">{done ? "Paid! The naira is in your account." : "This payment has already been claimed."}</p>
-          {!done && !info.claimTx && <p className="mt-1 text-sm text-neutral-500">If you didn&apos;t claim it, the seller may have taken it back after 30 days unclaimed. Ask them.</p>}
+        <div className="dz-card border-lemon">
+          <p className="text-lg font-bold dz-ok">{done ? "Paid! The naira is in your account." : "This payment has already been claimed."}</p>
+          {!done && !info.claimTx && <p className="mt-1 text-sm dz-muted">If you didn&apos;t claim it, the seller may have taken it back after 30 days unclaimed. Ask them.</p>}
           {(done?.tx ?? info.claimTx) && (
             <p className="mt-2 text-sm">
-              <a className="underline" href={`https://celoscan.io/tx/${done?.tx ?? info.claimTx}`} target="_blank" rel="noreferrer">
+              <a className="dz-link" href={`https://celoscan.io/tx/${done?.tx ?? info.claimTx}`} target="_blank" rel="noreferrer">
                 View transaction
               </a>
               {done && <> · Dozi tag {done.tagged ? "✔" : "✖"}</>}
@@ -131,14 +131,14 @@ export function GaslessClaim({ claimId }: { claimId: string }) {
           )}
           {info.orderId && (
             <p className="mt-1 text-sm">
-              <a className="underline" href={`/r/${info.orderId}`}>
+              <a className="dz-link" href={`/r/${info.orderId}`}>
                 See the order receipt
               </a>
             </p>
           )}
         </div>
       ) : info.paused ? (
-        <p className="rounded-lg border border-amber-500 p-3">Claims are paused by the seller for now. Your payment is safe; try again later.</p>
+        <p className="dz-warn">Claims are paused by the seller for now. Your payment is safe; try again later.</p>
       ) : (
         <MakerShell>
           <ClaimAction info={info} onClaimed={(tx, tagged) => setDone({ tx, tagged })} onStale={() => setVersion((v) => v + 1)} />
