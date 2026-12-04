@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Frame } from "@/components/ui/Frame";
 import { activeClaims } from "@/lib/dozi/deployments";
 import { GaslessClaim } from "./GaslessClaim";
 import { LegacyClaim } from "./LegacyClaim";
@@ -7,11 +8,11 @@ export const metadata = { title: "Dozi · Claim your payment" };
 
 export default function ClaimPage({ params, searchParams }: { params: Promise<{ claimId: string }>; searchParams: Promise<{ v?: string }> }) {
   return (
-    <main className="mx-auto w-full max-w-md px-4 py-10 text-[15px]">
+    <Frame section="Claim" fig="Fig. 03 · Claim your naira">
       <Suspense fallback={<p>Loading your payment…</p>}>
         <Claim params={params} searchParams={searchParams} />
       </Suspense>
-    </main>
+    </Frame>
   );
 }
 
