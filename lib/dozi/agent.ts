@@ -3,7 +3,8 @@ import { convert, pay, quote, receipt, type Conversion, type PayeeShare, type Pa
 import type { DoziPublicClient, TaggedWalletClient } from "./clients";
 import type { ChainId } from "./config";
 import type { TextileClient } from "./textile";
-import { checkCostSheet, checkFundsCover, checkNotDuplicate, checkPayeesAllowlisted, checkRate, type GuardResult, type ReferenceRateSource } from "./guards";
+import { checkCostSheet, checkFundsCover, checkMarketRate, checkNotDuplicate, checkPayeesAllowlisted, type GuardResult, type MarketRateResult, type ReferenceRateSource } from "./guards";
+import type { RateReference } from "./rates";
 import type { ReadClaims } from "./doziClaims";
 import { analyzeNote } from "./llm/analyzeNote";
 import type { LlmClient } from "./llm/client";
@@ -118,7 +119,33 @@ export type Executor = {
   receipt(conversion: Conversion, payment: Payment): Promise<Receipt>;
 };
 
-export type SettleDeps = AgentDeps & { exec: Executor; referenceRate: ReferenceRateSource; maxRateBps: number };
+export type SettleDeps = AgentDeps & {
+  exec: Executor;
+  referenceRate: ReferenceRateSource;
+  maxRateBps: number;
+  /** Wait before the single re-quote when the first firm quote is outside the band. Default 5 s. */
+  requoteDelayMs?: number;
+};
+
+/** What the FX guard saw, stored on the receipt. deviationBps < 0 means fewer cNGN than market. */
+export type RateCheck = {
+  quotedRate: string;
+  referenceRate: string;
+  sources: RateReference["sources"];
+  failedSources: RateReference["failed"];
+  fallback: boolean;
+  deviationBps: number;
+  maxRateBps: number;
+  requoted: boolean;
+};
+
+async function referenceFor(src: ReferenceRateSource, cngnOut: bigint): Promise<RateReference | undefined> {
+  if (src.reference) return src.reference(cngnOut);
+  const v = await src.ngnPerUsdt();
+  return v ? { ngnPerUsdt: v, sources: [{ name: src.name, rate: v }], failed: [], fallback: false, at: Date.now() } : undefined;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const errMsg = (e: unknown) => (e instanceof Error ? e.message.split("\n")[0] : String(e));
 
@@ -130,22 +157,80 @@ export async function settleOrder(deps: SettleDeps, invoiceId: string, opts: { o
   const { order, shares } = checked;
   const cngnOut = shares.reduce((s, p) => s + p.amount, 0n);
 
-  let q: Quote;
-  try {
-    q = await deps.exec.quote(cngnOut);
-  } catch (e) {
-    await transition(deps.db, invoiceId, "paid", "failed");
-    await logEvent(deps.db, invoiceId, "order.failed", `quote failed: ${errMsg(e)}`);
-    return { invoiceId, status: "failed", reasons: [errMsg(e)] };
-  }
-  await logEvent(deps.db, invoiceId, "order.quoted", `${q.usdtIn} atomic USD₮ -> ${q.cngnOut} atomic cNGN at ${q.rate}`, { usdtIn: q.usdtIn, cngnOut: q.cngnOut, rate: q.rate });
+  const firmQuote = async (): Promise<Quote | ProcessResult> => {
+    try {
+      const q = await deps.exec.quote(cngnOut);
+      await logEvent(deps.db, invoiceId, "order.quoted", `${q.usdtIn} atomic USD₮ -> ${q.cngnOut} atomic cNGN at ${q.rate}`, { usdtIn: q.usdtIn, cngnOut: q.cngnOut, rate: q.rate });
+      return q;
+    } catch (e) {
+      await transition(deps.db, invoiceId, "paid", "failed");
+      await logEvent(deps.db, invoiceId, "order.failed", `quote failed: ${errMsg(e)}`);
+      return { invoiceId, status: "failed", reasons: [errMsg(e)] };
+    }
+  };
+  const isQuote = (x: Quote | ProcessResult): x is Quote => "usdtIn" in x;
 
-  const priced = [checkFundsCover(order, q.usdtIn, deps.decimals.usdt), await checkRate(q.rate, deps.referenceRate, deps.maxRateBps)];
-  for (const g of priced) await logEvent(deps.db, invoiceId, g.ok ? "guard.passed" : "guard.failed", `${g.guard}: ${g.detail}`);
-  const failed = priced.filter((g) => !g.ok);
-  if (failed.length) {
+  const first = await firmQuote();
+  if (!isQuote(first)) return first;
+  let q = first;
+
+  // Live market reference. With no live source the env fallback is used, and that is logged.
+  const reference = await referenceFor(deps.referenceRate, cngnOut);
+  if (!reference) {
     await deps.exec.cancel(q).catch(() => undefined);
-    return holdOrder(deps, invoice, failed.map((g) => `${g.guard}: ${g.detail}`));
+    return holdOrder(deps, invoice, [`fx-rate: no reference rate from ${deps.referenceRate.name} and no fallback configured`]);
+  }
+  if (reference.fallback) {
+    await logEvent(deps.db, invoiceId, "rate.reference_fallback", `reference: fallback ${reference.ngnPerUsdt} (no live source answered)`, { reference: "fallback", failed: reference.failed });
+  }
+  const logRate = (r: MarketRateResult, attempt: number) =>
+    logEvent(deps.db, invoiceId, r.ok ? "guard.passed" : "guard.failed", `${r.guard}: ${r.detail}`, {
+      attempt,
+      quotedRate: q.rate,
+      reference: reference.fallback ? "fallback" : "live",
+      referenceRate: reference.ngnPerUsdt,
+      sources: reference.sources,
+      failedSources: reference.failed,
+      deviationBps: r.deviationBps,
+      maxRateBps: deps.maxRateBps,
+    });
+
+  let rate = checkMarketRate(q.rate, reference, deps.maxRateBps);
+  await logRate(rate, 1);
+  let requoted = false;
+  if (!rate.ok) {
+    // Re-quote once after a short wait: quotes move, and one bad quote shouldn't hold an order.
+    await deps.exec.cancel(q).catch(() => undefined);
+    await logEvent(deps.db, invoiceId, "rate.requote", `first quote outside the band; re-quoting in ${deps.requoteDelayMs ?? 5_000} ms`);
+    await sleep(deps.requoteDelayMs ?? 5_000);
+    const second = await firmQuote();
+    if (!isQuote(second)) return second;
+    q = second;
+    requoted = true;
+    rate = checkMarketRate(q.rate, reference, deps.maxRateBps);
+    await logRate(rate, 2);
+    if (!rate.ok) {
+      await deps.exec.cancel(q).catch(() => undefined);
+      return holdOrder(deps, invoice, [`${rate.guard}: ${rate.detail}`]);
+    }
+  }
+  const rateCheck: RateCheck = {
+    quotedRate: q.rate,
+    referenceRate: reference.ngnPerUsdt,
+    sources: reference.sources,
+    failedSources: reference.failed,
+    fallback: reference.fallback,
+    deviationBps: rate.deviationBps,
+    maxRateBps: deps.maxRateBps,
+    requoted,
+  };
+  await logEvent(deps.db, invoiceId, "rate.checked", rate.detail, rateCheck);
+
+  const funds = checkFundsCover(order, q.usdtIn, deps.decimals.usdt);
+  await logEvent(deps.db, invoiceId, funds.ok ? "guard.passed" : "guard.failed", `${funds.guard}: ${funds.detail}`);
+  if (!funds.ok) {
+    await deps.exec.cancel(q).catch(() => undefined);
+    return holdOrder(deps, invoice, [`${funds.guard}: ${funds.detail}`]);
   }
 
   let conversion: Conversion;

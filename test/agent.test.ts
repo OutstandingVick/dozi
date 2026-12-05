@@ -84,13 +84,13 @@ test("an order already paid on-chain is held instead of paid again", async () =>
   assert.deepEqual(calls, []);
 });
 
-test("an off-market rate cancels the quote and holds the order", async () => {
+test("an off-market rate re-quotes once, then cancels and holds the order", async () => {
   const { db, id } = await paidInvoice();
   const { exec, calls } = fakeExec({ rate: "1300" });
-  const [r] = await runAgent(agentDeps(db, { exec }));
+  const [r] = await runAgent(agentDeps(db, { exec, requoteDelayMs: 0 }));
   assert.equal(r.status, "held");
-  assert.match(r.reasons[0], /fx-rate/);
-  assert.deepEqual(calls, ["quote", "cancel"]);
+  assert.match(r.reasons[0], /fx-rate: rate 1300 is .*% worse than market/);
+  assert.deepEqual(calls, ["quote", "cancel", "quote", "cancel"]);
   assert.equal((await getInvoice(db, id))!.status, "held");
 });
 

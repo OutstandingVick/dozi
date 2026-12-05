@@ -2,6 +2,7 @@ import { parseUnits, type Address } from "viem";
 import type { Order } from "./order";
 import type { ReadClaims } from "./doziClaims";
 import { orderIdToBytes32 } from "./doziClaims";
+import type { RateReference } from "./rates";
 
 /** Rule-based checks. Each returns a result instead of throwing so a run can report all failures at once. */
 export type GuardResult = { guard: string; ok: boolean; detail: string };
@@ -65,11 +66,23 @@ export async function checkPayeesAllowlisted(claims: ReadClaims, payees: readonl
     : pass(g, `all ${payees.length} payees are allowlisted`);
 }
 
-/** Where the reference rate comes from. Phase 1 reads a fixed value from env (REFERENCE_NGN_PER_USDT). */
-export type ReferenceRateSource = { name: string; ngnPerUsdt(): Promise<string | undefined> };
+/**
+ * Where the reference rate comes from. The agent uses `reference(cngnOut)` (live, see rates.ts);
+ * the Phase 1 script still reads the plain `ngnPerUsdt()` value.
+ */
+export type ReferenceRateSource = {
+  name: string;
+  ngnPerUsdt(): Promise<string | undefined>;
+  reference?(cngnOut: bigint): Promise<RateReference | undefined>;
+};
 
 export function envReferenceRate(value: string | undefined): ReferenceRateSource {
-  return { name: "env:REFERENCE_NGN_PER_USDT", ngnPerUsdt: async () => value };
+  const name = "env:REFERENCE_NGN_PER_USDT";
+  return {
+    name,
+    ngnPerUsdt: async () => value,
+    reference: async () => (value ? { ngnPerUsdt: value, sources: [{ name, rate: value }], failed: [], fallback: false, at: Date.now() } : undefined),
+  };
 }
 
 const FX_DP = 6;
@@ -95,6 +108,33 @@ export async function checkRate(rate: string, source: ReferenceRateSource, maxBp
   return bps <= BigInt(maxBps)
     ? pass(g, `rate ${rate} is ${bps} bps from reference ${reference} (max ${maxBps})`)
     : fail(g, `rate ${rate} is ${bps} bps from reference ${reference}, above the ${maxBps} bps limit`);
+}
+
+export type MarketRateResult = GuardResult & {
+  /** Signed deviation of the quote from the reference, in bps: negative means fewer cNGN than market. */
+  deviationBps: number;
+  reference: RateReference;
+};
+
+const pct = (bps: bigint) => (Number(bps) / 100).toFixed(2);
+
+/**
+ * The firm quote must not be worse than the live reference by more than `maxBps`.
+ * "Worse" means fewer cNGN per USD₮; a better-than-market quote always passes.
+ */
+export function checkMarketRate(rate: string, reference: RateReference, maxBps: number): MarketRateResult {
+  const g = "fx-rate";
+  const r = parseUnits(rate, FX_DP);
+  const ref = parseUnits(reference.ngnPerUsdt, FX_DP);
+  if (ref === 0n) throw new Error("reference rate is zero");
+  const bps = deviationBps(rate, reference.ngnPerUsdt);
+  const worse = r < ref;
+  const deviation = Number(worse ? -bps : bps);
+  const from = reference.sources.map((s) => `${s.name} ${s.rate}`).join(", ") + (reference.fallback ? " — fallback, no live source answered" : "");
+  if (worse && bps > BigInt(maxBps)) {
+    return { guard: g, ok: false, detail: `rate ${rate} is ${pct(bps)}% worse than market (ref ${reference.ngnPerUsdt} from ${from}); limit ${pct(BigInt(maxBps))}%`, deviationBps: deviation, reference };
+  }
+  return { guard: g, ok: true, detail: `rate ${rate} is ${pct(bps)}% ${worse ? "worse" : "better"} than market (ref ${reference.ngnPerUsdt} from ${from})`, deviationBps: deviation, reference };
 }
 
 export type { Address };

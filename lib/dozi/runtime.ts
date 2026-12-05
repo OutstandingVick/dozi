@@ -2,9 +2,9 @@ import { createDoziClients, createDoziPublicClient } from "./clients";
 import { loadAltanaWallet } from "./altana";
 import { ADDRESSES, type DoziConfig } from "./config";
 import { readClaims } from "./doziClaims";
-import { envReferenceRate } from "./guards";
 import { createLlmClient } from "./llm/client";
 import type { Db } from "./store/db";
+import { fxApiSource, liveReferenceRate, textilePreviewSource } from "./rates";
 import { createTextileClient } from "./textile";
 import { decimalsOf } from "./tokens";
 import { verbExecutor, type SettleDeps } from "./agent";
@@ -23,19 +23,24 @@ export async function liveAgentDeps(
       ? { publicClient: createDoziPublicClient(config), walletClient: (await loadAltanaWallet(config)).walletClient }
       : createDoziClients(config);
   const decimals = { usdt: await decimalsOf(publicClient, ADDRESSES.usdt), cngn: await decimalsOf(publicClient, ADDRESSES.cngn) };
+  const textile = createTextileClient();
   return {
     agent: walletClient.account.address,
     db,
     llm: createLlmClient(),
     claims: readClaims(config.DOZI_CLAIMS_ADDRESS, publicClient),
     decimals,
-    referenceRate: envReferenceRate(config.REFERENCE_NGN_PER_USDT),
+    // Live median of a public FX API and a Textile preview; the env rate is only a logged fallback.
+    referenceRate: liveReferenceRate({
+      sources: [fxApiSource(), textilePreviewSource(textile, config.CHAIN_ID, decimals)],
+      fallback: config.REFERENCE_NGN_PER_USDT,
+    }),
     maxRateBps: config.MAX_RATE_DEVIATION_BPS,
     onHold,
     exec: verbExecutor({
       publicClient,
       walletClient,
-      textile: createTextileClient(),
+      textile,
       chainId: config.CHAIN_ID,
       claimsAddress: config.DOZI_CLAIMS_ADDRESS,
       attributionTag: config.ATTRIBUTION_TAG,
