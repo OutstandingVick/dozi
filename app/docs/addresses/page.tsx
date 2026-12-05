@@ -24,7 +24,8 @@ export default function Page() {
         head={["Identity", "Value"]}
         rows={[
           ["ERC-8004 agent", <a key="a" href="https://8004scan.io/agents/celo/10200">#10200</a>],
-          ["Agent card", <a key="c" href="/agent.json">/agent.json</a>],
+          ["Agent card", <a key="c" href="/agent">/agent</a>],
+          ["Agent card (raw JSON)", <a key="j" href="/agent.json">/agent.json</a>],
           ["Attribution tag (ERC-8021)", <C key="t">celo_0fa20309f0d2</C>],
         ]}
       />

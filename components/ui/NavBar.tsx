@@ -5,7 +5,7 @@ const LINKS = [
   { href: "/owner", label: "For owners" },
   { href: "/docs/claiming", label: "For suppliers" },
   { href: "/docs", label: "Docs" },
-  { href: "/agent.json", label: "Agent card" },
+  { href: "/agent", label: "Agent card" },
 ];
 
 /** Floating pill navbar used on every Dozi page: mascot left, links centred, round wallet button right. */
