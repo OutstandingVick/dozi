@@ -2,26 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { IconActivity, IconChartLine, IconLayoutDashboard, IconListDetails, IconPackage, IconPlus, IconUsers } from "@tabler/icons-react";
 
 export const APP_NAV = [
-  { href: "/app", label: "Overview", icon: "M4 13h6V4H4zm10 7h6v-9h-6zM4 20h6v-4H4zm10-11h6V4h-6z" },
-  { href: "/app/checkout", label: "New order", icon: "M12 5v14M5 12h14" },
-  { href: "/app/orders", label: "Orders", icon: "M5 6h14M5 12h14M5 18h9" },
-  { href: "/app/products", label: "Products", icon: "M4 8l8-4 8 4-8 4zm0 0v8l8 4 8-4V8" },
-  { href: "/app/suppliers", label: "Suppliers", icon: "M8 11a3 3 0 100-6 3 3 0 000 6zm8 0a3 3 0 100-6 3 3 0 000 6zM3 20c0-3 2.5-5 5-5s5 2 5 5m-1-5c1-.6 2.4-1 4-1 2.5 0 5 2 5 5" },
-  { href: "/app/rates", label: "Rates", icon: "M4 17l5-5 4 4 7-8M15 8h5v5" },
-  { href: "/app/status", label: "Status", icon: "M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.5 2.5m7 7L18 18M6 18l2.5-2.5m7-7L18 6" },
+  { href: "/app", label: "Overview", icon: IconLayoutDashboard },
+  { href: "/app/checkout", label: "New order", icon: IconPlus },
+  { href: "/app/orders", label: "Orders", icon: IconListDetails },
+  { href: "/app/products", label: "Products", icon: IconPackage },
+  { href: "/app/suppliers", label: "Suppliers", icon: IconUsers },
+  { href: "/app/rates", label: "Rates", icon: IconChartLine },
+  { href: "/app/status", label: "Status", icon: IconActivity },
 ] as const;
 
 export const isActive = (path: string, href: string) => (href === "/app" ? path === "/app" : path.startsWith(href));
-
-function Icon({ d }: { d: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d={d} />
-    </svg>
-  );
-}
 
 /** Left rail on desktop, scrollable pill row on phones. */
 export function Sidebar() {
@@ -40,7 +33,7 @@ export function Sidebar() {
                   on ? "bg-lemon text-ink" : "text-paper/80 hover:bg-paper/10 hover:text-paper"
                 }`}
               >
-                <Icon d={n.icon} />
+                <n.icon size={18} stroke={2} aria-hidden />
                 {n.label}
               </Link>
             </li>
