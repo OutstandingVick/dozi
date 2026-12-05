@@ -1,5 +1,6 @@
 "use client";
 
+import { IconArrowUpRight, IconCircleCheck, IconCircleX } from "@tabler/icons-react";
 import { useCallback, useEffect, useState } from "react";
 import type { OrderView } from "@/lib/dozi/orders";
 import { claimMessage, waLink } from "@/lib/dozi/claimMessage";
@@ -103,7 +104,7 @@ export function OrdersList({ orders, unavailable }: { orders: OrderView[]; unava
               <ul className="mt-1 space-y-0.5">
                 {o.transactions.map((t) => (
                   <li key={t.hash}>
-                    {t.tagged === null ? "·" : t.tagged ? "✔" : "✖"} {t.label}:{" "}
+                    {t.tagged === null ? "·" : t.tagged ? <IconCircleCheck size={14} className="inline-block align-[-2px]" aria-hidden /> : <IconCircleX size={14} className="inline-block align-[-2px]" aria-hidden />} {t.label}:{" "}
                     <a className="dz-link" href={t.url} target="_blank" rel="noreferrer">
                       {short(t.hash)}
                     </a>
@@ -186,7 +187,7 @@ export function HeldQueue({
                 .join("\n"),
             )}
           >
-            Forward details on WhatsApp ↗
+            Forward details on WhatsApp <IconArrowUpRight size={15} className="inline-block align-[-2px]" aria-hidden />
           </a>
           {!canDecide && <p className="mt-1 text-xs text-lemon">Connect the owner wallet to decide.</p>}
           {error && <p className="mt-1 dz-err">{error}</p>}

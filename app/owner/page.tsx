@@ -1,5 +1,6 @@
 "use client";
 
+import { IconArrowUpRight, IconCircleCheck, IconCircleX } from "@tabler/icons-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPublicClient, custom, getAddress, http, isAddress, type Address, type EIP1193Provider, type Hash } from "viem";
 import { celo } from "viem/chains";
@@ -184,7 +185,7 @@ export default function OwnerPage() {
               target="_blank"
               rel="noreferrer"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-lemon" /> DoziClaims v{ACTIVE.version} · {short(CLAIMS)} ↗
+              <span className="h-1.5 w-1.5 rounded-full bg-lemon" /> DoziClaims v{ACTIVE.version} · {short(CLAIMS)} <IconArrowUpRight size={15} className="inline-block align-[-2px]" aria-hidden />
             </a>
           </div>
           {!account ? (
@@ -282,7 +283,7 @@ export default function OwnerPage() {
                     {short(t.hash)}
                   </a>{" "}
                   · {t.status}
-                  {t.tag && <> · tag {t.tag === "ok" ? `✔ ${TAG}` : "✖ missing"}</>}
+                  {t.tag && <> · tag {t.tag === "ok" ? <><IconCircleCheck size={14} className="inline-block align-[-2px]" aria-hidden /> {TAG}</> : <><IconCircleX size={14} className="inline-block align-[-2px]" aria-hidden /> missing</>}</>}
                 </li>
               ))}
             </ul>

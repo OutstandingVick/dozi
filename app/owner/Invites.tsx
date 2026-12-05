@@ -5,7 +5,7 @@ import type { Address, Hash } from "viem";
 
 type Invite = { id: string; label: string; role: string; status: "pending" | "ready" | "added" | "cancelled"; address: Address | null; addedTx: string | null; phone: string | null };
 
-const STATUS: Record<Invite["status"], string> = { pending: "waiting for supplier", ready: "joined, add as payee", added: "payee ✔", cancelled: "cancelled" };
+const STATUS: Record<Invite["status"], string> = { pending: "waiting for supplier", ready: "joined, add as payee", added: "payee added", cancelled: "cancelled" };
 
 export function InvitesPanel({
   canOwner,
