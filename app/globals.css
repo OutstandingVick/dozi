@@ -144,3 +144,9 @@ body {
   outline: 2px solid #1f4fff;
   outline-offset: 2px;
 }
+
+/* Owner dashboard: bento styling, scoped so pay/claim/wallet keep their look */
+.dz-owner .dz-card {
+  border-radius: 1.5rem;
+  border-color: rgba(255, 255, 255, 0.1);
+}
