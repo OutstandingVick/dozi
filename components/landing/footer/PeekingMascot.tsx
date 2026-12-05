@@ -7,7 +7,7 @@ export function PeekingMascot({ className = "" }: { className?: string }) {
         <path d="M110 300V120h90a110 110 0 0 1 110 110v70" />
         {/* naira coin, tossed in the air */}
         <g transform="rotate(18 300 70)">
-          <circle cx="300" cy="70" r="34" />
+          <circle cx="300" cy="70" r="40" />
           <path d="M286 88V52l28 36V52M280 64h40M280 76h40" fill="none" strokeWidth="7" />
         </g>
         {/* hands gripping the edge */}
