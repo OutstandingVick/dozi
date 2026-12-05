@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { Sidebar } from "@/components/docs/Sidebar";
+import { Topbar } from "@/components/docs/Topbar";
+
+export const metadata: Metadata = {
+  title: { default: "Dozi Docs", template: "%s · Dozi Docs" },
+  description: "How Dozi turns dollar orders into naira payouts for makers, on Celo.",
+};
+
+export default function DocsLayout({ children }: { children: ReactNode }) {
+  return (
+    <div className="dz-docs flex min-h-[100svh] w-full bg-white text-[#37352f]">
+      <Sidebar />
+      <div className="min-w-0 flex-1 overflow-x-clip">
+        <Topbar />
+        <main className="mx-auto w-full max-w-[720px] px-6 pb-32 sm:px-10">{children}</main>
+      </div>
+    </div>
+  );
+}
