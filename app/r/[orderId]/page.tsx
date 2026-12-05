@@ -62,6 +62,12 @@ async function Receipt({ params }: { params: Promise<{ orderId: string }> }) {
           <p className="text-xs dz-muted">Rate</p>
           <p className="dz-title text-xl">₦{Number(r.rate).toLocaleString("en-NG", { maximumFractionDigits: 2 })}</p>
           <p className="text-xs dz-muted">per $1 (Textile FX)</p>
+          {r.reference && (
+            <p className="mt-1 text-xs dz-muted">
+              Market ₦{Number(r.reference.rate).toLocaleString("en-NG", { maximumFractionDigits: 2 })} ({r.reference.fallback ? "fallback rate" : r.reference.sources.join(" + ")}),{" "}
+              {(Math.abs(r.reference.deviationBps) / 100).toFixed(2)}% {r.reference.deviationBps < 0 ? "below" : "above"}
+            </p>
+          )}
         </div>
       </section>
 

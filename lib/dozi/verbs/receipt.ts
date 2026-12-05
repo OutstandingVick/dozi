@@ -10,6 +10,19 @@ export type TagCheck = { ok: boolean; codes: string[] };
 
 export type TxEntry = { label: string; hash: Hash; url: string; expectRevert?: boolean; tagCheck?: TagCheck };
 
+/** What the FX guard compared, recorded on every agent receipt. deviationBps < 0 = fewer cNGN than market. */
+export type ReceiptRateCheck = {
+  quotedRate: string;
+  referenceRate: string;
+  sources: { name: string; rate: string }[];
+  failedSources: { name: string; error: string }[];
+  /** True when no live source answered and the env rate was used. */
+  fallback: boolean;
+  deviationBps: number;
+  maxRateBps: number;
+  requoted: boolean;
+};
+
 export type Receipt = {
   version: 1;
   orderId: string;
@@ -30,6 +43,8 @@ export type Receipt = {
   transactions: TxEntry[];
   /** Set by verifyReceiptTags: true only when every transaction carries the attribution tag. */
   allTagged?: boolean;
+  /** Reference rate, its sources and the quote's deviation (agent orders). */
+  rateCheck?: ReceiptRateCheck;
 };
 
 export type ExtraTx = { label: string; hash: Hash; expectRevert?: boolean };

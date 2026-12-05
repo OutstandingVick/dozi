@@ -15,6 +15,7 @@ import { ownerApproved } from "./decisions";
 import { getInvoice, listInvoices, transition, type Invoice, type InvoiceStatus } from "./store/invoices";
 import { getProduct, type Product } from "./store/products";
 import type { Decimals } from "./verbs/quote";
+import type { ReceiptRateCheck } from "./verbs/receipt";
 
 /**
  * Turn a paid invoice into a Phase 1 order. The payees come only from the product's cost sheet,
@@ -127,17 +128,8 @@ export type SettleDeps = AgentDeps & {
   requoteDelayMs?: number;
 };
 
-/** What the FX guard saw, stored on the receipt. deviationBps < 0 means fewer cNGN than market. */
-export type RateCheck = {
-  quotedRate: string;
-  referenceRate: string;
-  sources: RateReference["sources"];
-  failedSources: RateReference["failed"];
-  fallback: boolean;
-  deviationBps: number;
-  maxRateBps: number;
-  requoted: boolean;
-};
+/** What the FX guard saw, stored on the receipt. */
+export type RateCheck = ReceiptRateCheck;
 
 async function referenceFor(src: ReferenceRateSource, cngnOut: bigint): Promise<RateReference | undefined> {
   if (src.reference) return src.reference(cngnOut);
@@ -243,11 +235,11 @@ export async function settleOrder(deps: SettleDeps, invoiceId: string, opts: { o
   }
   await logEvent(deps.db, invoiceId, "order.converted", `swap ${conversion.swapHash}`, conversion);
 
-  return finishOrder(deps, invoiceId, "paid", conversion, shares);
+  return finishOrder(deps, invoiceId, "paid", conversion, shares, rateCheck);
 }
 
 /** pay + receipt after a successful conversion. Shared by settle and resume. */
-async function finishOrder(deps: SettleDeps, invoiceId: string, from: "paid" | "failed", conversion: Conversion, shares: PayeeShare[]): Promise<ProcessResult> {
+async function finishOrder(deps: SettleDeps, invoiceId: string, from: "paid" | "failed", conversion: Conversion, shares: PayeeShare[], rateCheck?: RateCheck): Promise<ProcessResult> {
   let payment: Payment;
   try {
     payment = await deps.exec.pay(invoiceId, shares);
@@ -258,7 +250,8 @@ async function finishOrder(deps: SettleDeps, invoiceId: string, from: "paid" | "
   }
   await logEvent(deps.db, invoiceId, "order.paid", `createClaims ${payment.createHash}`, payment);
 
-  const receipt = await deps.exec.receipt(conversion, payment);
+  const base = await deps.exec.receipt(conversion, payment);
+  const receipt: Receipt = rateCheck ? { ...base, rateCheck } : base;
   const settled = await transition(deps.db, invoiceId, from, "settled", { orderId: invoiceId, receipt });
   await logEvent(deps.db, invoiceId, "order.settled", receipt.allTagged ? "settled; every tx carries the attribution tag" : "settled; WARNING: a tx is missing the attribution tag", {
     allTagged: receipt.allTagged,
@@ -355,7 +348,8 @@ export async function resumeOrder(deps: SettleDeps, invoiceId: string): Promise<
     return { invoiceId, status: "failed", reasons: ["conversion does not cover the order"] };
   }
   await logEvent(deps.db, invoiceId, "order.resumed", `resuming after swap ${conversion.swapHash}; no second conversion`);
-  return finishOrder(deps, invoiceId, "failed", conversion, shares);
+  const checked = (await eventsFor(deps.db, invoiceId)).filter((e) => e.kind === "rate.checked").at(-1);
+  return finishOrder(deps, invoiceId, "failed", conversion, shares, checked?.data ? (JSON.parse(checked.data) as RateCheck) : undefined);
 }
 
 /** Retry every failed order. */

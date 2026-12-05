@@ -14,6 +14,7 @@ type StoredReceipt = {
   createdAt: string;
   transactions: { label: string; hash: string; url: string; expectRevert?: boolean; tagCheck?: { ok: boolean; codes: string[] } }[];
   allTagged?: boolean;
+  rateCheck?: { referenceRate: string; sources: { name: string; rate: string }[]; deviationBps: number; fallback: boolean };
 };
 
 export type PublicReceipt = {
@@ -24,6 +25,8 @@ export type PublicReceipt = {
   usdtReceived: string;
   usdtConverted: string;
   rate: string;
+  /** Market reference the agent compared the quote with (absent on Phase 1 receipts). */
+  reference: { rate: string; sources: string[]; deviationBps: number; fallback: boolean } | null;
   totalNaira: string;
   makers: { label: string; role: string | null; naira: string; claimId: string; claimed: boolean | null; claimPath: string }[];
   /** tagged: true/false = verifyTx result for a Dozi-sent tx; null = not Dozi's (the customer's own payment). */
@@ -81,6 +84,9 @@ export async function publicReceipt(
     usdtReceived: formatUnits(inv.amountAtomic, 6),
     usdtConverted: r.conversion.usdtIn,
     rate: r.conversion.rate,
+    reference: r.rateCheck
+      ? { rate: r.rateCheck.referenceRate, sources: r.rateCheck.sources.map((x) => x.name), deviationBps: r.rateCheck.deviationBps, fallback: r.rateCheck.fallback }
+      : null,
     totalNaira: r.totalCngn,
     makers,
     transactions: [
