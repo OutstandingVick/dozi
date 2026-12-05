@@ -1,5 +1,6 @@
 "use client";
 
+import { IconArrowRight } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ALL_DOCS, docHref } from "@/lib/docs/nav";
@@ -25,7 +26,7 @@ export function Topbar() {
         </>
       )}
       <Link href="/app" className="ml-auto rounded-full bg-ink px-3 py-1 font-sans text-[13px] font-semibold text-paper transition hover:bg-blue">
-        Open app →
+        Open app <IconArrowRight size={15} stroke={2.2} className="inline-block align-[-2px]" aria-hidden />
       </Link>
     </div>
   );
