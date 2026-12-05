@@ -7,7 +7,7 @@ export function SayHi() {
       <p className="mt-4 text-[17px]">Selling abroad? Pay your makers in naira.</p>
       <Link
         href="/owner"
-        className="mt-5 rounded-full bg-ink px-8 py-4 font-display text-lg font-bold text-lemon transition hover:-translate-y-0.5 hover:bg-blue"
+        className="mt-5 rounded-full bg-ink px-8 py-4 font-display text-lg font-bold text-lemon transition hover:-translate-y-0.5 hover:bg-blue focus-visible:outline-4 focus-visible:outline-blue"
       >
         Let&rsquo;s get paid!
       </Link>
