@@ -1,16 +1,16 @@
 import type { ReactNode } from "react";
 
-/** Notion toggle block, built on <details> so it works without JS. */
+/** FAQ-style toggle, built on <details> so it works without JS. */
 export function Toggle({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details className="group my-1.5">
-      <summary className="flex cursor-pointer list-none items-start gap-1.5 rounded px-1 py-0.5 hover:bg-black/[0.03] focus-visible:outline-2 focus-visible:outline-blue [&::-webkit-details-marker]:hidden">
-        <span aria-hidden className="mt-[3px] inline-block w-4 text-[11px] text-[#91918e] transition-transform group-open:rotate-90">
+    <details className="group my-2 rounded-2xl border-2 border-ink/10 open:border-blue/40 open:bg-blue/[0.03]">
+      <summary className="flex cursor-pointer list-none items-start gap-2 rounded-2xl px-4 py-3 hover:bg-lemon/40 [&::-webkit-details-marker]:hidden">
+        <span aria-hidden className="mt-[3px] inline-block w-4 text-[11px] text-blue transition-transform group-open:rotate-90">
           ▶
         </span>
-        <span className="font-medium">{title}</span>
+        <span className="font-semibold">{title}</span>
       </summary>
-      <div className="pb-2 pl-7 pt-1 leading-relaxed text-[#37352f] [&>p+p]:mt-2">{children}</div>
+      <div className="px-4 pb-4 pl-10 leading-relaxed text-ink/85 [&>p+p]:mt-2">{children}</div>
     </details>
   );
 }
