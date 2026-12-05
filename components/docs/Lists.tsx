@@ -1,3 +1,4 @@
+import { IconCheck } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 
 export function Bullets({ items }: { items: ReactNode[] }) {
@@ -38,7 +39,7 @@ export function Todos({ items }: { items: { done: boolean; text: ReactNode }[] }
             aria-hidden
             className={`mt-[5px] grid h-4 w-4 shrink-0 place-items-center rounded-[4px] border-2 text-[10px] ${t.done ? "border-blue bg-blue text-paper" : "border-ink/30"}`}
           >
-            {t.done ? "✓" : ""}
+            {t.done ? <IconCheck size={14} stroke={3} aria-hidden /> : null}
           </span>
           <span className={t.done ? "text-ink/45 line-through decoration-lemon decoration-2" : ""}>{t.text}</span>
         </li>

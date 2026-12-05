@@ -1,5 +1,6 @@
 "use client";
 
+import { IconMenu2, IconX } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -22,9 +23,9 @@ export function Sidebar() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="docs-sidebar"
-        className="fixed bottom-4 right-4 z-50 rounded-full bg-lemon px-5 py-3 font-display text-sm font-bold text-ink shadow-[0_8px_30px_rgba(10,26,74,0.35)] md:hidden"
+        className="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-full bg-lemon px-5 py-3 font-display text-sm font-bold text-ink shadow-[0_8px_30px_rgba(10,26,74,0.35)] md:hidden"
       >
-        {open ? "Close" : "☰ Pages"}
+        {open ? <><IconX size={16} aria-hidden /> Close</> : <><IconMenu2 size={16} aria-hidden /> Pages</>}
       </button>
       <aside
         id="docs-sidebar"
