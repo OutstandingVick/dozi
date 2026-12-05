@@ -1,3 +1,4 @@
+import { IconSignature } from "@tabler/icons-react";
 import Link from "next/link";
 import { Callout, DocPage, H2, P, Table, docMeta } from "@/components/docs";
 
@@ -23,7 +24,7 @@ export default function Page() {
           ["Status", "Which settings are present, the store and the claims contract"],
         ]}
       />
-      <Callout icon="🔏" tone="yellow">
+      <Callout icon={IconSignature} tone="yellow">
         Approving held orders, editing products and adding payees need the owner wallet, so they stay on <Link href="/owner">/owner</Link>.
       </Callout>
     </DocPage>

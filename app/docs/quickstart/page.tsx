@@ -1,3 +1,4 @@
+import { IconFlask, IconLockAccess } from "@tabler/icons-react";
 import { C, Callout, Code, DocPage, H2, P, Steps, docMeta } from "@/components/docs";
 
 export const metadata = docMeta("quickstart");
@@ -18,7 +19,7 @@ export default function Page() {
 npm install
 cp .env.example .env      # fill in ATTRIBUTION_TAG, AGENT_PRIVATE_KEY, DOZI_CLAIMS_ADDRESS, ...
 `}</Code>
-      <Callout icon="🔐" tone="red">
+      <Callout icon={IconLockAccess} tone="red">
         Secrets live only in <C>.env</C>, which is gitignored. Never commit a private key, and never put the owner key in <C>.env</C>: the owner signs
         with MetaMask.
       </Callout>
@@ -43,7 +44,7 @@ curl -X POST localhost:3000/api/invoices \\
       <P>
         The response has a <C>/pay/&lt;id&gt;</C> link with the exact amount to send. Pay that exact amount in USD₮ and the watcher settles the order.
       </P>
-      <Callout icon="🧪">
+      <Callout icon={IconFlask}>
         Want to see the guards without spending anything? <C>npx tsx scripts/run-order.ts --dry-run</C> runs every guard and a live preview quote, and
         sends nothing.
       </Callout>

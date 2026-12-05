@@ -1,3 +1,4 @@
+import { IconInfoCircle } from "@tabler/icons-react";
 import { C, Callout, DocPage, Table, docMeta } from "@/components/docs";
 
 export const metadata = docMeta("addresses");
@@ -29,7 +30,7 @@ export default function Page() {
           ["Attribution tag (ERC-8021)", <C key="t">celo_0fa20309f0d2</C>],
         ]}
       />
-      <Callout icon="ℹ️" tone="blue">
+      <Callout icon={IconInfoCircle} tone="blue">
         USD₮ and cNGN both use 6 decimals. v1 claims are still claimable with <C>?v=1</C> on the claim link.
       </Callout>
     </DocPage>

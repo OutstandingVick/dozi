@@ -1,3 +1,4 @@
+import { IconRecycle } from "@tabler/icons-react";
 import Link from "next/link";
 import { C, Callout, Code, DocPage, H2, P, Steps, docMeta } from "@/components/docs";
 
@@ -47,7 +48,7 @@ customer ──pays exact USD₮──▶ agent wallet
           </>,
         ]}
       />
-      <Callout icon="♻️" tone="blue">
+      <Callout icon={IconRecycle} tone="blue">
         If something fails after the swap, Dozi resumes the order without swapping a second time.
       </Callout>
       <P>Every transaction Dozi sends carries the attribution tag and is checked with <C>verifyTx</C> before it appears on a receipt.</P>

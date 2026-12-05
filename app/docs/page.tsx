@@ -1,3 +1,4 @@
+import { IconHandStop } from "@tabler/icons-react";
 import Link from "next/link";
 import { IconCurrencyDollar, IconCurrencyNaira, IconLink, IconRobot, IconTag } from "@tabler/icons-react";
 import { Bullets, C, Callout, DocPage, H2, P, Properties, Table, Tag } from "@/components/docs";
@@ -20,7 +21,7 @@ export default function Page() {
         When an international order is paid, Dozi splits it by the product’s cost sheet, converts exactly enough USD₮ to cNGN on Textile FX, and
         locks each supplier’s share in the <C>DoziClaims</C> contract. Suppliers sign in with Google and claim their naira without paying gas.
       </P>
-      <Callout icon="✋" tone="yellow">
+      <Callout icon={IconHandStop} tone="yellow">
         Dozi has four verbs: <b>quote, convert, pay, receipt</b>. It has no “send”. The only place cNGN can go is <C>DoziClaims</C>, and only to
         payees the brand owner has allowlisted on-chain.
       </Callout>
