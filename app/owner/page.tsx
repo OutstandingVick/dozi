@@ -168,10 +168,10 @@ export default function OwnerPage() {
   ] as const;
 
   return (
-    <div className="min-h-[100svh] w-full bg-ink text-paper">
+    <div className="dz-owner min-h-[100svh] w-full bg-ink text-paper">
       <AppBar section="Owner" right={`DoziClaims v${ACTIVE.version}`} />
-    <main className="mx-auto w-full max-w-2xl pb-24 text-[15px]">
-      <header className="sticky top-0 z-10 border-b border-paper/15 bg-ink/95 px-4 pt-5 pb-3 backdrop-blur">
+    <main className="mx-auto w-full max-w-6xl pb-24 text-[15px]">
+      <header className="sticky top-0 z-10 bg-ink/95 px-4 pt-5 pb-3 backdrop-blur sm:px-6">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h1 className="dz-title text-3xl">Dashboard</h1>
@@ -205,7 +205,7 @@ export default function OwnerPage() {
         </nav>
       </header>
 
-      <div className="space-y-4 px-4 pt-4">
+      <div className="space-y-4 px-4 pt-4 sm:px-6">
         {!TAG && <p className="dz-err-box">NEXT_PUBLIC_ATTRIBUTION_TAG is not set. Untagged transactions are refused.</p>}
         {account && !isOwner && <p className="dz-warn">This wallet isn&apos;t the owner ({short(OWNER)}). You can look around, but changes will be refused. <button className="dz-link" onClick={switchWallet}>Switch wallet</button></p>}
         {ACTIVE.version === 2 && <MigratePayees canSend={ready} add={async (a) => void (await send("addPayee", a))} refreshKey={txs.length} />}
