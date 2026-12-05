@@ -16,7 +16,7 @@ export function H2({ children }: { children: string }) {
 }
 
 export function H3({ children }: { children: ReactNode }) {
-  return <h3 className="mt-6 text-[19px] font-semibold text-[#37352f]">{children}</h3>;
+  return <h3 className="mt-7 font-display text-[19px] font-bold text-blue">{children}</h3>;
 }
 
 /** Body paragraph. */
