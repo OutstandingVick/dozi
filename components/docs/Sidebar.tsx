@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DOCS_NAV, docHref } from "@/lib/docs/nav";
+import { DocIcon } from "./DocIcon";
 
 /** Dozi-branded left rail: navy panel, grouped pages, lemon pill for the open page. */
 export function Sidebar() {
@@ -49,9 +50,7 @@ export function Sidebar() {
                       aria-current={active ? "page" : undefined}
                       className={`flex items-center gap-2 rounded-full px-3 py-1.5 transition ${active ? "bg-lemon font-semibold text-ink" : "hover:bg-paper/10 hover:text-paper"}`}
                     >
-                      <span className="w-5 text-center" aria-hidden>
-                        {p.icon}
-                      </span>
+                      <DocIcon slug={p.slug} size={17} className="shrink-0" />
                       {p.title}
                     </Link>
                   </li>
