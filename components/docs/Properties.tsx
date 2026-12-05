@@ -1,16 +1,16 @@
 import type { ReactNode } from "react";
 
-/** Notion database-style properties under the title: icon · name · value rows. */
+/** Key facts under the title: icon · name · value rows on a soft panel. */
 export function Properties({ items }: { items: { icon: string; name: string; value: ReactNode }[] }) {
   return (
-    <dl className="my-6 space-y-1 border-b border-[#e9e9e7] pb-5 text-[14px]">
+    <dl className="my-6 space-y-1 rounded-3xl bg-ink/[0.04] px-5 py-4 text-[14px]">
       {items.map((p) => (
         <div key={p.name} className="flex items-start gap-2 py-0.5">
-          <dt className="flex w-36 shrink-0 items-center gap-1.5 text-[#91918e]">
+          <dt className="flex w-36 shrink-0 items-center gap-1.5 font-mono text-[12px] text-ink/55">
             <span aria-hidden>{p.icon}</span>
             {p.name}
           </dt>
-          <dd className="min-w-0 text-[#37352f]">{p.value}</dd>
+          <dd className="min-w-0 text-ink">{p.value}</dd>
         </div>
       ))}
     </dl>
