@@ -2,7 +2,7 @@
 export function PeekingMascot({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 400 320" aria-hidden className={`dz-peek ${className}`}>
-      <g fill="#0a1a4a" stroke="#fff44f" strokeWidth="12" strokeLinejoin="round" strokeLinecap="round">
+      <g fill="#12276b" stroke="#fff44f" strokeWidth="12" strokeLinejoin="round" strokeLinecap="round">
         {/* body */}
         <path d="M110 300V120h90a110 110 0 0 1 110 110v70" />
         {/* naira coin, tossed in the air */}
