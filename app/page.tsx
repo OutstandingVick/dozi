@@ -57,7 +57,7 @@ export default function Home() {
           style={{ backgroundImage: `url(${MAKER_PHOTO})` }}
         />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/70 to-ink/10 md:bg-gradient-to-r md:from-ink md:via-ink/60 md:to-ink/5" />
-      <section className="relative mx-auto grid min-h-[100svh] w-full max-w-6xl items-center gap-8 px-4 pb-20 pt-10 sm:px-8 md:grid-cols-[1.2fr_1fr]">
+      <section className="relative mx-auto grid min-h-[100svh] w-full max-w-[calc(50vw+36rem)] items-center gap-8 px-4 pb-20 pt-10 sm:px-8 md:grid-cols-[1.2fr_1fr]">
         <div className="order-2 md:order-1">
           <h1 className="font-display text-[clamp(2rem,5.2vw,4.75rem)] leading-[1] tracking-tight">
             Sell abroad.
