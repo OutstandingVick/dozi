@@ -12,7 +12,7 @@ export function RateCard({ ngn = 1460 }: { ngn?: number }) {
   return (
     <div className="flex flex-1 flex-col justify-between gap-4">
       <div>
-        <p className="font-display text-4xl font-bold leading-none tracking-tight">₦{Number(data.ngnPerUsdt).toLocaleString("en-NG", { maximumFractionDigits: 2 })}</p>
+        <p className="font-display text-3xl font-bold leading-none tracking-tight xl:text-4xl">₦{Number(data.ngnPerUsdt).toLocaleString("en-NG", { maximumFractionDigits: 2 })}</p>
         <p className="mt-2 text-sm opacity-80">per 1 USD₮ {data.fallback ? "· fallback" : "· live median"}</p>
       </div>
       <ul className="space-y-1 font-mono text-[11px] opacity-75">

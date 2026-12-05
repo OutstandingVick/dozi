@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from "react";
-import { AppTop } from "@/components/app/AppTop";
+import { NavBar } from "@/components/ui/NavBar";
 import { Sidebar } from "@/components/app/Sidebar";
 
 export const metadata = { title: "Dozi · App", description: "Take orders in USD₮, pay suppliers in naira." };
@@ -7,7 +7,9 @@ export const metadata = { title: "Dozi · App", description: "Take orders in USD
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-[100svh] bg-ink text-paper">
-      <AppTop />
+      <div className="pb-6">
+        <NavBar />
+      </div>
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pb-16 sm:px-6 lg:flex-row">
         <Suspense fallback={<div className="lg:w-56 lg:shrink-0" />}>
           <Sidebar />

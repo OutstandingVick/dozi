@@ -8,10 +8,10 @@ const LINKS = [
   { href: "/agent.json", label: "Agent card" },
 ];
 
-/** Floating pill navbar: mascot left, links centred, round wallet button right. */
-export function NavBar() {
+/** Floating pill navbar used on every Dozi page: mascot left, links centred, round wallet button right. */
+export function NavBar({ sticky = true }: { sticky?: boolean } = {}) {
   return (
-    <nav className="sticky top-3 z-40 mx-auto w-[calc(100%-1.5rem)] max-w-6xl">
+    <nav className={`${sticky ? "sticky top-3" : "relative pt-3"} z-40 mx-auto w-[calc(100%-1.5rem)] max-w-6xl`}>
       <div className="flex items-center justify-between rounded-full bg-paper px-4 py-2.5 text-ink shadow-[0_8px_30px_rgba(10,26,74,0.35)] sm:px-6">
         <Link href="/" aria-label="Dozi home" className="flex items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
