@@ -7,18 +7,26 @@ import { PayoutStory } from "@/components/landing/PayoutStory";
 import { Reveal } from "@/components/landing/Reveal";
 
 // Tailor at work, by an Unsplash photographer (free Unsplash licence).
-// Maker at her sewing machine, by an Unsplash photographer (free Unsplash licence).
+// Supplier at her sewing machine, by an Unsplash photographer (free Unsplash licence).
 const MAKER_PHOTO = "https://images.unsplash.com/photo-1742485246496-49f63a4a04b8?w=2000&q=70&auto=format";
 const TAILOR_PHOTO = "https://images.unsplash.com/photo-1631628559428-f79ca90b9ef8?w=1800&q=70&auto=format";
 const GITHUB = "https://github.com/OutstandingVick/dozi";
 // A live public receipt (/r/<orderId>) once one exists on the hosted store; otherwise the Phase 1 mainnet receipt.
 const RECEIPT = process.env.NEXT_PUBLIC_DEMO_RECEIPT ? `/r/${process.env.NEXT_PUBLIC_DEMO_RECEIPT}` : `${GITHUB}/blob/main/receipts/DOZI-P1-0001.json`;
 
+const CHECKS = [
+  "Confirms the payment matches a real invoice",
+  "Makes sure the order hasn't already been paid",
+  "Compares the rate with the market",
+  "Verifies every recipient is on the owner's list",
+  "Scans order notes for injected payment instructions",
+] as const;
+
 const GUARANTEES = [
   ["Can't pay a stranger", "Your payee list lives on-chain. Dozi can only pay addresses you added; the contract rejects anything else."],
   ["Can't pay twice", "Every order can be paid once. A repeated order reverts on-chain."],
-  ["Bounded and revocable", "With an Altana mandate, Dozi works within a daily cap, on approved contracts, until an expiry. Revoke it with one tap."],
-  ["Checks before money moves", "Cost-sheet, duplicate-order and live exchange-rate guards run first. Anything odd is held for your approval, explained in plain English; you’re notified by email."],
+  ["Bounded and revocable", "Optional Altana mode: Dozi works within a daily cap, on approved contracts, until an expiry, and you revoke it with one tap."],
+  ["Checks before money moves", "Cost-sheet, duplicate-order and live exchange-rate guards run first. Anything odd is held for your approval on your dashboard, explained in plain English, with an email alert once you set one up."],
   ["Every step on the record", "Each payout has a public receipt, and every transaction carries Dozi's on-chain attribution tag."],
 ] as const;
 
@@ -38,7 +46,7 @@ export default function Home() {
 
       {/* Hero */}
       <div className="relative isolate overflow-hidden">
-        {/* Duotone: grayscale maker photo multiplied into Dozi blue, ink fade behind the copy */}
+        {/* Duotone: grayscale supplier photo multiplied into Dozi blue, ink fade behind the copy */}
         <div
           aria-hidden
           className="absolute inset-0 -z-20 bg-blue"
@@ -52,22 +60,28 @@ export default function Home() {
       <section className="relative mx-auto grid min-h-[100svh] w-full max-w-6xl items-center gap-8 px-4 pb-20 pt-10 sm:px-8 md:grid-cols-[1.2fr_1fr]">
         <div className="order-2 md:order-1">
           <h1 className="font-display text-[clamp(2rem,5.2vw,4.75rem)] leading-[1] tracking-tight">
-            Dollars arrive.
+            Sell abroad.
             <br />
-            <span className="mt-1 block font-accent text-lemon">Suppliers get naira.</span>
+            <span className="mt-1 block font-accent text-lemon">Settle your local suppliers locally in minutes.</span>
           </h1>
           <div className="mt-8 max-w-sm space-y-4 sm:ml-auto md:ml-0">
             <p className="text-[15px] leading-snug text-paper/80">
-              Dozi is a payout agent for Nigerian brands that sell abroad. It splits every USD₮ payment by your cost sheet, converts to naira, and pays your tailor, supplier and rider.
+              Dozi is an AI payout agent on Celo for Nigerian businesses that sell abroad. When a customer pays in dollars, Dozi converts on Textile FX and pays each supplier (tailor, fabric vendor, dispatch rider) in naira stablecoin, automatically.
             </p>
             <div className="flex flex-col gap-2 sm:flex-row">
               <a href={RECEIPT} className="flex items-center justify-between gap-6 bg-lemon px-4 py-3 text-[14px] font-medium text-ink hover:bg-paper">
                 See a live receipt <span aria-hidden>↗</span>
               </a>
-              <Link href="/app" className="border border-paper/40 px-4 py-3 text-[14px] hover:border-paper">
-                Open the app
+              <Link href="/docs/how-it-works" className="border border-paper/40 px-4 py-3 text-[14px] hover:border-paper">
+                How it works
               </Link>
+              <a href={GITHUB} className="border border-paper/40 px-4 py-3 text-[14px] hover:border-paper">
+                GitHub ↗
+              </a>
             </div>
+            <Link href="/app" className="inline-block text-[14px] text-paper/80 underline underline-offset-4 hover:text-lemon">
+              Open the app →
+            </Link>
           </div>
         </div>
         <div className="order-1 md:order-2">
@@ -88,6 +102,31 @@ export default function Home() {
             text="One payment in. Every supplier paid. Dozi does the splitting, the converting and the paying, and only ever pays the people you chose, never a cent more."
             accent={["Every", "supplier", "paid", "you", "chose"]}
           />
+        </div>
+      </section>
+
+      {/* Dozi checks itself */}
+      <section className="bg-ink text-paper">
+        <div className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-8">
+          <Label>Before any money moves</Label>
+          <h2 className="mt-4 max-w-2xl font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
+            Dozi <span className="text-lemon">checks itself.</span>
+          </h2>
+          <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {CHECKS.map((c, i) => (
+              <li key={c} className={`rounded-3xl p-5 ${i % 3 === 1 ? "bg-blue" : "bg-ink-2/70 outline outline-1 outline-paper/15"}`}>
+                <p className="font-mono text-[11px] text-lemon">0{i + 1}</p>
+                <p className="mt-2 text-[16px] leading-snug">{c}</p>
+              </li>
+            ))}
+            <li className="rounded-3xl bg-lemon p-5 text-ink">
+              <p className="font-mono text-[11px]">Held, not paid</p>
+              <p className="mt-2 text-[16px] font-semibold leading-snug">Anything suspicious is held for the owner&apos;s approval.</p>
+            </li>
+          </ul>
+          <p className="mt-8 max-w-2xl text-[15px] leading-snug text-paper/75">
+            The supplier list and the double-payment block are enforced onchain, so even a tricked agent can&apos;t pay a stranger.
+          </p>
         </div>
       </section>
 
