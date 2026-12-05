@@ -33,23 +33,23 @@ export function OrdersList({ orders, unavailable }: { orders: OrderView[]; unava
   return (
     <ul className="space-y-3">
       {orders.map((o) => (
-        <li key={o.id} className="dz-card p-3">
+        <li key={o.id} className="rounded-3xl bg-paper/[0.04] p-4 outline outline-1 outline-paper/10">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="font-display text-lg font-bold">{o.product}</span>
             <StatusPill status={o.status} />
           </div>
-          <div className="mt-2 grid grid-cols-3 gap-2 text-center text-sm">
-            <div className="dz-tile">
-              <p className="text-xs dz-muted">in</p>
-              <p className="font-bold">${Number(o.amountUsdt).toFixed(2)}</p>
+          <div className="mt-3 grid grid-cols-3 gap-2 text-sm">
+            <div className="rounded-2xl bg-blue px-3 py-2.5">
+              <p className="text-xs text-paper/70">in</p>
+              <p className="font-display text-xl font-bold">${Number(o.amountUsdt).toFixed(2)}</p>
             </div>
-            <div className="dz-tile">
-              <p className="text-xs dz-muted">to suppliers</p>
-              <p className="font-bold">{o.cngnTotal ? `₦${Number(o.cngnTotal).toLocaleString("en-NG")}` : "—"}</p>
+            <div className="rounded-2xl bg-lemon px-3 py-2.5 text-ink">
+              <p className="text-xs text-ink/60">to suppliers</p>
+              <p className="font-display text-xl font-bold">{o.cngnTotal ? `₦${Number(o.cngnTotal).toLocaleString("en-NG")}` : "—"}</p>
             </div>
-            <div className="dz-tile">
+            <div className="rounded-2xl bg-paper/[0.06] px-3 py-2.5">
               <p className="text-xs dz-muted">rate</p>
-              <p className="font-bold">{o.rate ? `₦${Number(o.rate).toLocaleString("en-NG", { maximumFractionDigits: 2 })}` : "—"}</p>
+              <p className="font-display text-xl font-bold">{o.rate ? `₦${Number(o.rate).toLocaleString("en-NG", { maximumFractionDigits: 2 })}` : "—"}</p>
             </div>
           </div>
           <p className="mt-1 text-xs dz-muted">
