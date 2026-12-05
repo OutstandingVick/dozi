@@ -134,25 +134,26 @@ export function HeldQueue({
   return (
     <ul className="space-y-3">
       {held.map((o) => (
-        <li key={o.id} className="dz-warn">
-          <p className="font-bold">
-            {o.product} · {o.amountUsdt} USD₮
-          </p>
+        <li key={o.id} className="rounded-3xl bg-ink p-5 text-paper">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="font-display text-xl font-bold">{o.product}</p>
+            <span className="rounded-full bg-lemon px-3 py-0.5 font-mono text-[12px] text-ink">{o.amountUsdt} USD₮</span>
+          </div>
           {o.explanation && <p className="mt-1">{o.explanation}</p>}
           {o.note && <p className="mt-1 dz-muted">Customer note: “{o.note}”</p>}
           {o.reasons.length > 0 && (
-            <ul className="mt-1 list-disc pl-5 dz-muted">
+            <ul className="mt-2 space-y-1 rounded-2xl bg-[#ff8f8f]/15 p-3 pl-8 text-[#ffc2c2] [list-style:disc]">
               {o.reasons.map((r) => (
                 <li key={r}>{r}</li>
               ))}
             </ul>
           )}
           <p className="mt-2 text-xs dz-muted">Approving pays only the suppliers on this product&apos;s cost sheet, after every check runs again. It never pays an address from the note.</p>
-          <div className="mt-2 flex gap-2">
+          <div className="mt-3 flex gap-2">
             {(["approve", "reject"] as const).map((d) => (
               <button
                 key={d}
-                className="dz-chip px-3 py-1.5 capitalize"
+                className={`rounded-full px-5 py-2 text-sm font-semibold capitalize transition disabled:cursor-not-allowed disabled:opacity-40 ${d === "approve" ? "bg-lemon text-ink hover:bg-paper" : "border border-paper/40 hover:border-[#ff8f8f] hover:text-[#ff8f8f]"}`}
                 disabled={!canDecide || !!busy}
                 onClick={async () => {
                   setBusy(o.id);
