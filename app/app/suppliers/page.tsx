@@ -1,5 +1,6 @@
 "use client";
 
+import { IconArrowUpRight } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { createPublicClient, http, type Address } from "viem";
 import { celo } from "viem/chains";
@@ -48,7 +49,7 @@ export default function SuppliersPage() {
         <Bento span={2} title="Add someone">
           <p className="text-sm opacity-80">Invite a supplier from the owner console; they sign in with Google and get a wallet.</p>
           <a href="/owner" className="mt-auto pt-3 text-sm underline underline-offset-4">
-            Send an invite ↗
+            Send an invite <IconArrowUpRight size={15} className="inline-block align-[-2px]" aria-hidden />
           </a>
         </Bento>
         <Bento span={6} title="Everyone">
@@ -66,7 +67,7 @@ export default function SuppliersPage() {
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold capitalize">{r.labels.join(" · ")}</span>
                       <a href={`https://celoscan.io/address/${r.address}`} target="_blank" rel="noreferrer" className="font-mono text-[11px] opacity-60 hover:opacity-100">
-                        {shortAddr(r.address)} ↗
+                        {shortAddr(r.address)} <IconArrowUpRight size={15} className="inline-block align-[-2px]" aria-hidden />
                       </a>
                     </span>
                     <span className="text-sm opacity-80">{r.products.join(", ")}</span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { IconCircleCheck, IconCircleX } from "@tabler/icons-react";
 import Link from "next/link";
 import { use } from "react";
 import { Bento, BentoGrid } from "@/components/app/Bento";
@@ -93,7 +94,7 @@ export default function OrderDetail({ params }: { params: Promise<{ id: string }
                   <a className="underline underline-offset-4" href={t.url} target="_blank" rel="noreferrer">
                     {t.label} · {shortAddr(t.hash)}
                   </a>
-                  {t.tagged != null && <span className="ml-2 opacity-70">{t.tagged ? "tag ✔" : "tag ✖"}</span>}
+                  {t.tagged != null && <span className="ml-2 opacity-70">tag {t.tagged ? <IconCircleCheck size={14} className="inline-block align-[-2px]" aria-hidden /> : <IconCircleX size={14} className="inline-block align-[-2px]" aria-hidden />}</span>}
                 </li>
               ))}
             </ul>

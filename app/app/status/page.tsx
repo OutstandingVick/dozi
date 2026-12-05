@@ -1,5 +1,6 @@
 "use client";
 
+import { IconArrowUpRight } from "@tabler/icons-react";
 import { Bento, BentoGrid } from "@/components/app/Bento";
 import { PageHead } from "@/components/app/PageHead";
 import { Stat } from "@/components/app/Stat";
@@ -33,7 +34,7 @@ export default function StatusPage() {
           <Bento span={2} title="Claims contract">
             <Stat label={`DoziClaims v${h.claims.version}`} value={shortAddr(h.claims.address)} />
             <a href={`https://celoscan.io/address/${h.claims.address}`} target="_blank" rel="noreferrer" className="mt-2 text-sm underline underline-offset-4">
-              Celoscan ↗
+              Celoscan <IconArrowUpRight size={15} className="inline-block align-[-2px]" aria-hidden />
             </a>
           </Bento>
           <Bento span={6} title="Settings (values never shown)">

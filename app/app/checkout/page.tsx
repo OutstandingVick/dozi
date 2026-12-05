@@ -1,5 +1,6 @@
 "use client";
 
+import { IconArrowUpRight, IconCircleCheck } from "@tabler/icons-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Bento, BentoGrid } from "@/components/app/Bento";
@@ -93,10 +94,10 @@ export default function CheckoutPage() {
               <p className="break-all rounded-2xl bg-ink/10 p-3 font-mono text-[12px]">{invoice.payUrl}</p>
               <div className="mt-auto flex flex-wrap gap-2">
                 <button onClick={() => copy(invoice.payUrl)} className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-paper">
-                  {copied ? "Copied ✔" : "Copy link"}
+                  {copied ? <>Copied <IconCircleCheck size={14} className="inline-block align-[-2px]" aria-hidden /></> : "Copy link"}
                 </button>
                 <a href={waShareLink(`Pay ${invoice.amountUsdt} USD₮ for ${product?.name ?? "your order"}: ${invoice.payUrl}`)} target="_blank" rel="noreferrer" className="rounded-full border border-ink px-4 py-2 text-sm font-semibold">
-                  WhatsApp ↗
+                  WhatsApp <IconArrowUpRight size={15} className="inline-block align-[-2px]" aria-hidden />
                 </a>
                 <Link href={`/app/orders/${invoice.id}`} className="rounded-full border border-ink px-4 py-2 text-sm font-semibold">
                   Track order

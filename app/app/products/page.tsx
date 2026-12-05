@@ -1,5 +1,6 @@
 "use client";
 
+import { IconArrowRight, IconArrowUpRight } from "@tabler/icons-react";
 import Link from "next/link";
 import { Bento, BentoGrid } from "@/components/app/Bento";
 import { Empty } from "@/components/app/Empty";
@@ -13,7 +14,7 @@ export default function ProductsPage() {
     <>
       <PageHead kicker="Products" title="What you sell">
         <Link href="/owner" className="dz-btn-ghost rounded-full">
-          Edit on owner console ↗
+          Edit on owner console <IconArrowUpRight size={15} className="inline-block align-[-2px]" aria-hidden />
         </Link>
       </PageHead>
       <BentoGrid>
@@ -47,7 +48,7 @@ export default function ProductsPage() {
                   <span className="font-semibold">{naira(total)}</span>
                 </div>
                 <Link href="/app/checkout" className="mt-4 self-start rounded-full border border-current px-4 py-1.5 text-sm font-semibold">
-                  Sell this →
+                  Sell this <IconArrowRight size={15} className="inline-block align-[-2px]" aria-hidden />
                 </Link>
               </Bento>
             );
