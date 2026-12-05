@@ -11,16 +11,16 @@ export const metadata: Metadata = {
 
 export default function DocsLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="dz-docs min-h-[100svh] w-full bg-white text-[#37352f]">
+    <div className="dz-docs min-h-[100svh] w-full bg-paper font-sans text-ink">
       <div className="bg-ink pb-3">
         <NavBar sticky={false} />
       </div>
       <div className="flex w-full">
-      <Sidebar />
-      <div className="min-w-0 flex-1 overflow-x-clip">
-        <Topbar />
-        <main className="mx-auto w-full max-w-[720px] px-6 pb-32 sm:px-10">{children}</main>
-      </div>
+        <Sidebar />
+        <div className="min-w-0 flex-1 overflow-x-clip">
+          <Topbar />
+          <main className="mx-auto w-full max-w-[720px] px-6 pb-32 sm:px-10">{children}</main>
+        </div>
       </div>
     </div>
   );
