@@ -274,9 +274,9 @@ export default function OwnerPage() {
 
         {txs.length > 0 && (
           <Card id="activity" title="Your transactions">
-            <ul className="space-y-1 text-sm">
+            <ul className="space-y-2 text-sm">
               {txs.map((t) => (
-                <li key={t.hash}>
+                <li key={t.hash} className="rounded-2xl bg-paper/[0.05] px-4 py-2.5">
                   {t.action}({short(t.target)}) ·{" "}
                   <a className="dz-link" href={`https://celoscan.io/tx/${t.hash}`} target="_blank" rel="noreferrer">
                     {short(t.hash)}
@@ -291,7 +291,7 @@ export default function OwnerPage() {
       </div>
 
       {(busy || error) && (
-        <div className={`fixed inset-x-4 bottom-4 z-20 mx-auto max-w-2xl p-3 text-sm shadow-[6px_6px_0_0_var(--color-blue)] ${error ? "bg-[#ff8f8f] text-ink" : "bg-lemon text-ink"}`}>
+        <div className={`fixed inset-x-4 bottom-4 z-20 mx-auto max-w-2xl rounded-full px-5 py-3 text-sm font-medium shadow-[0_8px_30px_rgba(10,26,74,0.45)] ${error ? "bg-[#ff8f8f] text-ink" : "bg-lemon text-ink"}`}>
           {error ?? "Waiting for MetaMask / confirmation…"}
           {error && (
             <button className="ml-3 underline" onClick={() => setError(undefined)}>
