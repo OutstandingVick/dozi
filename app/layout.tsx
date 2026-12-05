@@ -25,8 +25,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Dozi · Pay your makers in naira",
-  description: "AI payout agent for Nigerian exporters: international USD₮ payments become naira for every maker, within guardrails you control.",
+  title: "Dozi · Pay your suppliers in naira",
+  description: "AI payout agent for Nigerian exporters: international USD₮ payments become naira for every supplier, within guardrails you control.",
   icons: { icon: "/logo.svg", apple: "/dozi.png" },
 };
 

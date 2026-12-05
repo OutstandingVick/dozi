@@ -62,7 +62,7 @@ export function logNotifier(log: (line: string) => void = console.log): Notifier
     channel: "log",
     held: async (n) => log(`[notify] ${heldText(n).replace(/\n/g, " · ")}`),
     payout: async (n) => {
-      for (const c of n.claims) log(`[notify] claim link for ${c.label ?? "maker"} (₦${c.amount}): ${c.url}`);
+      for (const c of n.claims) log(`[notify] claim link for ${c.label ?? "supplier"} (₦${c.amount}): ${c.url}`);
     },
   };
 }

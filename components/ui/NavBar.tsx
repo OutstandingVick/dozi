@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const LINKS = [
   { href: "/owner", label: "For owners" },
-  { href: "/wallet", label: "For makers" },
+  { href: "/wallet", label: "For suppliers" },
   { href: "/docs", label: "Docs" },
   { href: "/agent.json", label: "Agent card" },
 ];

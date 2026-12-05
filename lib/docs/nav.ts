@@ -25,13 +25,13 @@ export const DOCS_NAV: DocSection[] = [
     title: "For owners",
     pages: [
       { slug: "owner-dashboard", title: "Owner dashboard", icon: "🗂️" },
-      { slug: "invites", title: "Inviting makers", icon: "✉️" },
+      { slug: "invites", title: "Inviting suppliers", icon: "✉️" },
       { slug: "held-orders", title: "Held orders", icon: "✋" },
       { slug: "mandate", title: "Altana mandate", icon: "🔑" },
     ],
   },
   {
-    title: "For makers",
+    title: "For suppliers",
     pages: [
       { slug: "join", title: "Joining with Google", icon: "🧵" },
       { slug: "claiming", title: "Claiming naira", icon: "💸" },

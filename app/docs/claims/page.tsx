@@ -5,7 +5,7 @@ export const metadata = docMeta("claims");
 
 export default function Page() {
   return (
-    <DocPage slug="claims" lede="A claim is a maker’s share of an order, locked in DoziClaims until they collect it.">
+    <DocPage slug="claims" lede="A claim is a supplier’s share of an order, locked in DoziClaims until they collect it.">
       <P>
         <C>createClaims(orderId, payees, amounts)</C> moves the order’s cNGN into the contract and creates one claim per payee. Only that payee can
         collect it.
@@ -13,7 +13,7 @@ export default function Page() {
       <H2>Gasless claiming (v2)</H2>
       <Steps
         items={[
-          <>The maker opens <C>/claim/&lt;id&gt;</C> and signs in with Google.</>,
+          <>The supplier opens <C>/claim/&lt;id&gt;</C> and signs in with Google.</>,
           <>Their embedded wallet signs an EIP-712 <C>Claim(claimId, payee, deadline)</C>. No transaction, no gas.</>,
           <>The relayer checks the signature, simulates, and calls <C>claimWithSig</C> from its own tagged key.</>,
           "The cNGN goes to the payee, always, whoever submits.",
@@ -31,7 +31,7 @@ export default function Page() {
         ]}
       />
       <Callout icon="📱">
-        Makers: see <Link href="/docs/claiming">Claiming naira</Link> for the step-by-step on a phone.
+        Suppliers: see <Link href="/docs/claiming">Claiming naira</Link> for the step-by-step on a phone.
       </Callout>
     </DocPage>
   );

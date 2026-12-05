@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 const STEPS = [
   { key: "Paid", text: "A customer abroad pays your invoice in USD₮ on Celo. Dozi spots the exact amount and knows which order it is." },
   { key: "Checked", text: "Cost sheet, payee list, duplicate order, exchange rate. Every guard runs before a cent moves. Anything odd waits for you." },
-  { key: "Converted", text: "Exactly enough USD₮ becomes naira (cNGN) on Textile FX, at a live rate, and is locked for each maker on-chain." },
-  { key: "Claimed", text: "The maker taps a link, signs in with Google and claims. No app, no crypto, no gas: Dozi's relayer pays the fee." },
+  { key: "Converted", text: "Exactly enough USD₮ becomes naira (cNGN) on Textile FX, at a live rate, and is locked for each supplier on-chain." },
+  { key: "Claimed", text: "The supplier taps a link, signs in with Google and claims. No app, no crypto, no gas: Dozi's relayer pays the fee." },
 ] as const;
 
 function Screen({ step }: { step: number }) {

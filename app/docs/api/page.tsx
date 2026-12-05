@@ -14,7 +14,7 @@ export default function Page() {
           ["GET", <C key="3">/api/claims/[id]</C>, "A claim’s state"],
           ["POST", <C key="4">/api/claims/[id]/relay</C>, "Submit a signed gasless claim"],
           ["GET", <C key="5">/api/invites/[id]</C>, "An invite’s state"],
-          ["POST", <C key="6">/api/invites/[id]/accept</C>, "A maker joins with a signed message"],
+          ["POST", <C key="6">/api/invites/[id]/accept</C>, "A supplier joins with a signed message"],
           ["GET", <C key="7">/api/health</C>, "What’s configured (never values)"],
         ]}
       />

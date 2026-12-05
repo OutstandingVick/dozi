@@ -8,12 +8,12 @@ export default function Page() {
       <Table
         head={["Term", "Meaning"]}
         rows={[
-          ["Maker", "Anyone paid from an order: tailor, supplier, rider"],
+          ["Supplier", "Anyone paid from an order: tailor, fabric vendor, dispatch rider"],
           ["Owner", "The brand that sells abroad and controls the payee list"],
           ["Agent", "Dozi’s wallet and software that converts and pays"],
           ["Cost sheet", "Who gets how much naira for one product"],
-          ["Claim", "A maker’s share, locked until they collect it"],
-          ["Relayer", "A separate wallet that pays gas for makers’ claims"],
+          ["Claim", "A supplier’s share, locked until they collect it"],
+          ["Relayer", "A separate wallet that pays gas for suppliers’ claims"],
           ["Dust", "The tiny extra amount that makes an invoice unique"],
           ["Held", "An order waiting for the owner’s decision"],
           ["USD₮", "Tether’s dollar stablecoin on Celo"],

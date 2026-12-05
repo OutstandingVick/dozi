@@ -5,7 +5,7 @@ export const metadata = docMeta("claiming");
 
 export default function Page() {
   return (
-    <DocPage slug="claiming" lede="For makers: collect your naira in one tap. You pay no gas.">
+    <DocPage slug="claiming" lede="For suppliers: collect your naira in one tap. You pay no gas.">
       <H2>Steps</H2>
       <Steps
         items={[

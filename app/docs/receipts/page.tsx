@@ -6,14 +6,14 @@ export default function Page() {
   return (
     <DocPage slug="receipts" lede="Every settled order gets a public page anyone can check.">
       <P>
-        A receipt lives at <C>/r/&lt;orderId&gt;</C>. Share it with a customer, a maker or a judge.
+        A receipt lives at <C>/r/&lt;orderId&gt;</C>. Share it with a customer, a supplier or a judge.
       </P>
       <H2>What it shows</H2>
       <Bullets
         items={[
           "The product and the USD₮ received",
           "The exchange rate Dozi got",
-          "Each maker’s naira by label, with live claim status",
+          "Each supplier’s naira by label, with live claim status",
           <>Every transaction, each with its <C key="v">verifyTx</C> result for the attribution tag</>,
         ]}
       />

@@ -4,7 +4,7 @@ export function SayHi() {
   return (
     <div className="flex flex-col items-start md:items-center md:text-center">
       <h2 className="font-accent text-3xl">Say Hi!</h2>
-      <p className="mt-4 text-[17px]">Selling abroad? Pay your makers in naira.</p>
+      <p className="mt-4 text-[17px]">Selling abroad? Pay your suppliers in naira.</p>
       <Link
         href="/owner"
         className="mt-5 rounded-full bg-ink px-8 py-4 font-display text-lg font-bold text-lemon transition hover:-translate-y-0.5 hover:bg-blue focus-visible:outline-4 focus-visible:outline-blue"

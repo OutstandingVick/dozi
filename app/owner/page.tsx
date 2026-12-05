@@ -162,7 +162,7 @@ export default function OwnerPage() {
     ["held", `Review${held ? ` (${held})` : ""}`],
     ["orders", "Orders"],
     ["products", "Products"],
-    ["makers", "Makers"],
+    ["makers", "Suppliers"],
     ["mandate", "Mandate"],
     ["payees", "Payees"],
   ] as const;
@@ -220,11 +220,11 @@ export default function OwnerPage() {
           <OrdersList orders={orders} unavailable={unavailable} />
         </Card>
 
-        <Card id="products" title="Products & cost sheets" hint="What each sale pays each maker, in naira.">
+        <Card id="products" title="Products & cost sheets" hint="What each sale pays each supplier (tailor, fabric vendor, dispatch rider), in naira.">
           <ProductsPanel canOwner={ready} signAction={signAction} />
         </Card>
 
-        <Card id="makers" title="Makers" hint="Invite a maker, they join with Google, then add them as a payee.">
+        <Card id="makers" title="Suppliers" hint="Invite a supplier, they join with Google, then add them as a payee.">
           <InvitesPanel canOwner={ready} signAction={signAction} addPayee={(a) => send("addPayee", a)} />
         </Card>
 
@@ -232,7 +232,7 @@ export default function OwnerPage() {
           <AltanaPanel claimsAgent={claimsAgent} canOwner={ready} setAgent={async (a) => void (await send("setAgent", a))} />
         </Card>
 
-        <Card id="payees" title="Payee allowlist" hint="On-chain list of who Dozi may ever pay. Invites add makers here; use this for anything else.">
+        <Card id="payees" title="Payee allowlist" hint="On-chain list of who Dozi may ever pay. Invites add suppliers here; use this for anything else.">
           <details>
             <summary className="cursor-pointer text-sm hover:text-lemon">Manage addresses directly</summary>
             <ul className="mt-2 divide-y divide-paper/15 border border-paper/15 text-sm">

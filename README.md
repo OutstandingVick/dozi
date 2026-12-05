@@ -1,6 +1,6 @@
 # Dozi
 
-AI payout agent for Nigerian exporters, on Celo. When an international order is paid in USD₮, Dozi splits it by the product's cost sheet, converts exactly enough USD₮ → cNGN on Textile FX, and locks each maker's share in a claim contract. Makers (tailor, supplier, rider) claim with their own wallet.
+AI payout agent for Nigerian exporters, on Celo. When an international order is paid in USD₮, Dozi splits it by the product's cost sheet, converts exactly enough USD₮ → cNGN on Textile FX, and locks each supplier's share in a claim contract. Suppliers (tailor, fabric vendor, dispatch rider) claim with their own wallet.
 
 Full documentation: **[dozi-navy.vercel.app/docs](https://dozi-navy.vercel.app/docs)**.
 
@@ -114,12 +114,12 @@ curl -X POST localhost:3000/api/invoices -H 'content-type: application/json' \
 
 ## Phase 3: the product people see
 
-A maker with no crypto wallet and no CELO can join with Google, get added as a payee, receive a claim link (the owner shares it on WhatsApp in one tap), and claim their naira without paying gas. The owner runs everything from a phone at a deployed URL.
+A supplier with no crypto wallet and no CELO can join with Google, get added as a payee, receive a claim link (the owner shares it on WhatsApp in one tap), and claim their naira without paying gas. The owner runs everything from a phone at a deployed URL.
 
 ### Flows
 
 ```
-OWNER (/owner, MetaMask)                MAKER (phone, Google)                    DOZI
+OWNER (/owner, MetaMask)                SUPPLIER (phone, Google)                 DOZI
 create invite ──WhatsApp link──▶  /join/<id> → Google sign-in → embedded
                                   wallet on Celo → signs "Join" (proves address)
 "Add as payee" (tagged addPayee) ◀── invite ready
@@ -139,10 +139,10 @@ create invite ──WhatsApp link──▶  /join/<id> → Google sign-in → em
 |---|---|
 | **DoziClaimsV2** | v1 plus `claimWithSig(claimId, deadline, sig)`. The payee signs EIP-712 `Claim(claimId, payee, deadline)`, anyone submits, and funds always go to the payee. No replay (a claim settles once), signatures expire, pause applies, ERC-1271 payees are supported. See [contracts/README.md](contracts/README.md#dozi-claimsv2-gasless-claims). |
 | **Relayer** | `POST /api/claims/[id]/relay` checks the deadline, the claim's state and the payee's signature (off-chain), simulates, then submits from a **separate, tagged** relayer key. One relay per claim, 3 attempts per 10 minutes. |
-| **Embedded wallet** | **MetaMask Embedded Wallets (Web3Auth)**, Google sign-in. Its docs have a [Celo mainnet guide](https://docs.metamask.io/embedded-wallets/connect-blockchain/evm/celo/) (chain `0xa4ec`), the default Google connection needs no Google Cloud project, and Celo is configured in code (`chains` + `defaultChainId`). Makers only sign typed data and never send a transaction. |
+| **Embedded wallet** | **MetaMask Embedded Wallets (Web3Auth)**, Google sign-in. Its docs have a [Celo mainnet guide](https://docs.metamask.io/embedded-wallets/connect-blockchain/evm/celo/) (chain `0xa4ec`), the default Google connection needs no Google Cloud project, and Celo is configured in code (`chains` + `defaultChainId`). Suppliers only sign typed data and never send a transaction. |
 | **Hosted store** | **Turso (libSQL)**: the same SQL as the Phase 2 SQLite store, with versioned migrations. The deployed app and the watcher on the owner's machine share it. Tests run in-memory or against a libSQL file (`npm run test:file`). |
-| **Owner dashboard** | Mobile-first `/owner`: held queue, orders (dollars in, naira out, rate, receipt and claim links with WhatsApp share), product and cost-sheet editor, maker invites with one-click "Add as payee", Altana mandate, raw allowlist. Server actions are owner-signed. |
-| **Public receipt** | `/r/[orderId]`: product, USD₮ in, rate, each maker's naira by label with live claim status, and every tx with its `verifyTx` result. No addresses or personal data. |
+| **Owner dashboard** | Mobile-first `/owner`: held queue, orders (dollars in, naira out, rate, receipt and claim links with WhatsApp share), product and cost-sheet editor, supplier invites with one-click "Add as payee", Altana mandate, raw allowlist. Server actions are owner-signed. |
+| **Public receipt** | `/r/[orderId]`: product, USD₮ in, rate, each supplier's naira by label with live claim status, and every tx with its `verifyTx` result. No addresses or personal data. |
 
 ### Live
 
@@ -165,7 +165,7 @@ create invite ──WhatsApp link──▶  /join/<id> → Google sign-in → em
 
 | Proof | Status |
 |---|---|
-| Gasless claim on a Celo mainnet **fork**: maker with 0 CELO paid ₦300 in real cNGN; deploy, addPayee, createClaims and the relayed claim all carry `celo_0fa20309f0d2`; replay refused | ✔ `npm run test:e2e` |
+| Gasless claim on a Celo mainnet **fork**: supplier with 0 CELO paid ₦300 in real cNGN; deploy, addPayee, createClaims and the relayed claim all carry `celo_0fa20309f0d2`; replay refused | ✔ `npm run test:e2e` |
 | First gasless claim on **mainnet** | _pending: after v2 is deployed and an order settles into it_ |
 
 ### Run Phase 3

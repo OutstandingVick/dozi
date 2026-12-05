@@ -4,7 +4,7 @@ export const metadata = docMeta("contracts");
 
 export default function Page() {
   return (
-    <DocPage slug="contracts" lede="DoziClaims holds every maker’s share until they claim it. v2 adds gasless claims.">
+    <DocPage slug="contracts" lede="DoziClaims holds every supplier’s share until they claim it. v2 adds gasless claims.">
       <H2>Functions</H2>
       <Table
         head={["Function", "Who", "Does"]}

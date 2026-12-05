@@ -5,7 +5,7 @@ import type { Address, Hash } from "viem";
 
 type Invite = { id: string; label: string; role: string; status: "pending" | "ready" | "added" | "cancelled"; address: Address | null; addedTx: string | null; phone: string | null };
 
-const STATUS: Record<Invite["status"], string> = { pending: "waiting for maker", ready: "joined, add as payee", added: "payee ✔", cancelled: "cancelled" };
+const STATUS: Record<Invite["status"], string> = { pending: "waiting for supplier", ready: "joined, add as payee", added: "payee ✔", cancelled: "cancelled" };
 
 export function InvitesPanel({
   canOwner,
@@ -69,7 +69,7 @@ export function InvitesPanel({
           });
         }}
       >
-        <input className="min-w-0 flex-1 dz-input" placeholder="Maker name, e.g. Mama Tola" value={label} onChange={(e) => setLabel(e.target.value)} />
+        <input className="min-w-0 flex-1 dz-input" placeholder="Supplier name, e.g. Mama Tola (tailor)" value={label} onChange={(e) => setLabel(e.target.value)} />
         <input className="w-28 dz-input" placeholder="role" value={role} onChange={(e) => setRole(e.target.value)} />
         <input className="w-44 dz-input" placeholder="WhatsApp (optional)" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
         <button className="dz-btn-ghost px-3 py-2" disabled={!canOwner || !label.trim() || !!busy}>

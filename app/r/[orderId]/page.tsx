@@ -54,7 +54,7 @@ async function Receipt({ params }: { params: Promise<{ orderId: string }> }) {
           <p className="text-xs dz-muted">USD₮</p>
         </div>
         <div className="dz-card p-3">
-          <p className="text-xs dz-muted">To makers</p>
+          <p className="text-xs dz-muted">To suppliers</p>
           <p className="dz-title text-xl">{naira(r.totalNaira)}</p>
           <p className="text-xs dz-muted">cNGN</p>
         </div>
@@ -72,7 +72,7 @@ async function Receipt({ params }: { params: Promise<{ orderId: string }> }) {
       </section>
 
       <section>
-        <h2 className="mb-2 font-bold">Makers</h2>
+        <h2 className="mb-2 font-bold">Suppliers</h2>
         <ul className="divide-y divide-paper/15 border border-paper/15">
           {r.makers.map((m) => (
             <li key={m.claimId} className="flex items-center justify-between gap-3 p-3">
@@ -89,7 +89,7 @@ async function Receipt({ params }: { params: Promise<{ orderId: string }> }) {
           ))}
         </ul>
         <p className="mt-2 text-xs dz-muted">
-          ${Number(r.usdtConverted).toFixed(4)} of the payment was converted; each share is locked on-chain in DoziClaims until that maker claims it.
+          ${Number(r.usdtConverted).toFixed(4)} of the payment was converted; each share is locked on-chain in DoziClaims until that supplier claims it.
         </p>
       </section>
 

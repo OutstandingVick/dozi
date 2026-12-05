@@ -4,7 +4,7 @@ export const metadata = docMeta("join");
 
 export default function Page() {
   return (
-    <DocPage slug="join" lede="For makers: accept an invite with your Google account. No app, no seed phrase.">
+    <DocPage slug="join" lede="For suppliers: accept an invite with your Google account. No app, no seed phrase.">
       <H2>Steps</H2>
       <Steps
         items={[

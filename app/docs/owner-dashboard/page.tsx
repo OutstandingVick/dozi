@@ -17,7 +17,7 @@ export default function Page() {
           ["Held", "Read why an order was held, then Approve or Reject"],
           ["Orders", "Dollars in, naira out, rate, receipt and claim links with WhatsApp share"],
           ["Products", "Edit prices and cost sheets"],
-          ["Invites", "Invite makers and add them as payees in one click"],
+          ["Invites", "Invite suppliers and add them as payees in one click"],
           ["Mandate", "Grant or revoke the Altana session"],
           ["Allowlist", "The raw on-chain payee list"],
         ]}

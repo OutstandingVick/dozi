@@ -54,7 +54,7 @@ export default function Home() {
           <h1 className="font-display text-[clamp(2rem,5.2vw,4.75rem)] leading-[1] tracking-tight">
             Dollars arrive.
             <br />
-            <span className="mt-1 block font-accent text-lemon">Makers get naira.</span>
+            <span className="mt-1 block font-accent text-lemon">Suppliers get naira.</span>
           </h1>
           <div className="mt-8 max-w-sm space-y-4 sm:ml-auto md:ml-0">
             <p className="text-[15px] leading-snug text-paper/80">
@@ -85,8 +85,8 @@ export default function Home() {
         <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-28 sm:px-8 md:grid-cols-[160px_1fr] md:py-40">
           <Label dark>The agent</Label>
           <Reveal
-            text="One payment in. Every maker paid. Dozi does the splitting, the converting and the paying, and only ever pays the people you chose, never a cent more."
-            accent={["Every", "maker", "paid", "you", "chose"]}
+            text="One payment in. Every supplier paid. Dozi does the splitting, the converting and the paying, and only ever pays the people you chose, never a cent more."
+            accent={["Every", "supplier", "paid", "you", "chose"]}
           />
         </div>
       </section>

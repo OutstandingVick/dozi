@@ -90,7 +90,7 @@ export function JoinClient({ inviteId }: { inviteId: string }) {
         <div className="flex w-max motion-safe:animate-[ticker_22s_linear_infinite]">
           {Array.from({ length: 2 }).map((_, k) => (
             <span key={k} className="flex shrink-0 gap-6 pr-6">
-              {["USD₮ in → naira out", "1 tap to claim", "₦0 gas for makers", "Paid on Celo", "Only to people the seller chose", "No app to install"].map((t) => (
+              {["USD₮ in → naira out", "1 tap to claim", "₦0 gas for suppliers", "Paid on Celo", "Only to people the seller chose", "No app to install"].map((t) => (
                 <span key={t} className="flex items-center gap-6">
                   {t} <span>■</span>
                 </span>

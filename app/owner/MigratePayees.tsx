@@ -16,7 +16,7 @@ export function MigratePayees({ canSend, add, refreshKey }: { canSend: boolean; 
   return (
     <section className="mt-6 dz-warn">
       <p className="font-bold">Migrate payees from v1</p>
-      <p className="dz-muted">These makers are on the v1 allowlist but not yet on v2. Add each one (one MetaMask confirmation each).</p>
+      <p className="dz-muted">These suppliers are on the v1 allowlist but not yet on v2. Add each one (one MetaMask confirmation each).</p>
       <ul className="mt-2 space-y-1">
         {missing.map((a) => (
           <li key={a} className="flex flex-wrap items-center gap-2">

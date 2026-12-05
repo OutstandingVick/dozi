@@ -2,7 +2,7 @@ export const GITHUB = "https://github.com/OutstandingVick/dozi";
 
 export const NAV_LINKS = [
   { href: "/owner", label: "Owner dashboard" },
-  { href: "/wallet", label: "Maker wallet" },
+  { href: "/wallet", label: "Supplier wallet" },
   { href: "/agent.json", label: "Agent card" },
   { href: `${GITHUB}/blob/main/receipts/DOZI-P1-0001.json`, label: "Live receipt" },
   { href: "/docs", label: "Docs" },

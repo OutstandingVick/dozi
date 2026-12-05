@@ -17,7 +17,7 @@ export default function Page() {
       />
       <P>
         When an international order is paid, Dozi splits it by the product’s cost sheet, converts exactly enough USD₮ to cNGN on Textile FX, and
-        locks each maker’s share in the <C>DoziClaims</C> contract. Makers sign in with Google and claim their naira without paying gas.
+        locks each supplier’s share in the <C>DoziClaims</C> contract. Suppliers sign in with Google and claim their naira without paying gas.
       </P>
       <Callout icon="✋" tone="yellow">
         Dozi has four verbs: <b>quote, convert, pay, receipt</b>. It has no “send”. The only place cNGN can go is <C>DoziClaims</C>, and only to
@@ -28,7 +28,7 @@ export default function Page() {
         head={["You are", "Dozi gives you", "Start here"]}
         rows={[
           ["A brand owner selling abroad", "Invoices, automatic splits, a held queue for anything odd, public receipts", <Link key="o" href="/docs/owner-dashboard">Owner dashboard</Link>],
-          ["A maker (tailor, supplier, rider)", "A Google sign-in, a claim link on WhatsApp, naira in one tap", <Link key="m" href="/docs/claiming">Claiming naira</Link>],
+          ["A supplier (tailor, fabric vendor, dispatch rider)", "A Google sign-in, a claim link on WhatsApp, naira in one tap", <Link key="m" href="/docs/claiming">Claiming naira</Link>],
           ["A developer or judge", "Contracts, guards, API and scripts", <Link key="d" href="/docs/quickstart">Quickstart</Link>],
         ]}
       />

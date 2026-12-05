@@ -90,7 +90,7 @@ export function ProductsPanel({ canOwner, signAction }: { canOwner: boolean; sig
                   setLine(i, { payeeAddress: (e.target.value as Address) || "", payeeLabel: m ? `${m.label} (${m.role})` : l.payeeLabel });
                 }}
               >
-                <option value="">Choose maker…</option>
+                <option value="">Choose supplier…</option>
                 {makers.map((m) => (
                   <option key={m.address} value={m.address}>
                     {m.label} · {m.role}
@@ -106,10 +106,10 @@ export function ProductsPanel({ canOwner, signAction }: { canOwner: boolean; sig
             </div>
           ))}
           <button className="text-sm underline" onClick={() => setDraft({ ...draft, costSheet: [...draft.costSheet, { payeeLabel: "", payeeAddress: "", ngnAmount: "" }] })}>
-            + Add maker share
+            + Add supplier share
           </button>
-          <p className="text-sm">Makers get ₦{total(draft).toLocaleString("en-NG")} per sale.</p>
-          {makers.length === 0 && <p className="text-xs text-lemon">Invite makers first (Makers section); they appear here once they&apos;ve joined.</p>}
+          <p className="text-sm">Suppliers get ₦{total(draft).toLocaleString("en-NG")} per sale.</p>
+          {makers.length === 0 && <p className="text-xs text-lemon">Invite suppliers first (Suppliers section); they appear here once they&apos;ve joined.</p>}
           {error && <p className="dz-err">{error}</p>}
           <div className="flex gap-2">
             <button className="dz-btn px-3 py-2" disabled={!canOwner || busy} onClick={save}>

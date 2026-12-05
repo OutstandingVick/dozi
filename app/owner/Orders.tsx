@@ -51,7 +51,7 @@ export function OrdersList({ orders, unavailable }: { orders: OrderView[]; unava
               <p className="font-bold">${Number(o.amountUsdt).toFixed(2)}</p>
             </div>
             <div className="dz-tile">
-              <p className="text-xs dz-muted">to makers</p>
+              <p className="text-xs dz-muted">to suppliers</p>
               <p className="font-bold">{o.cngnTotal ? `₦${Number(o.cngnTotal).toLocaleString("en-NG")}` : "—"}</p>
             </div>
             <div className="dz-tile">
@@ -81,7 +81,7 @@ export function OrdersList({ orders, unavailable }: { orders: OrderView[]; unava
           )}
           {o.claims.length > 0 && (
             <div className="mt-2">
-              <p className="dz-muted">Claim links (send each maker theirs):</p>
+              <p className="dz-muted">Claim links (send each supplier theirs):</p>
               <ul className="mt-1 space-y-0.5">
                 {o.claims.map((c) => (
                   <li key={c.claimId} className="flex flex-wrap items-center gap-2">
@@ -154,7 +154,7 @@ export function HeldQueue({
               ))}
             </ul>
           )}
-          <p className="mt-2 text-xs dz-muted">Approving pays only the makers on this product&apos;s cost sheet, after every check runs again. It never pays an address from the note.</p>
+          <p className="mt-2 text-xs dz-muted">Approving pays only the suppliers on this product&apos;s cost sheet, after every check runs again. It never pays an address from the note.</p>
           <div className="mt-2 flex gap-2">
             {(["approve", "reject"] as const).map((d) => (
               <button

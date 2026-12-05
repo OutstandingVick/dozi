@@ -5,7 +5,7 @@ import { Topbar } from "@/components/docs/Topbar";
 
 export const metadata: Metadata = {
   title: { default: "Dozi Docs", template: "%s · Dozi Docs" },
-  description: "How Dozi turns dollar orders into naira payouts for makers, on Celo.",
+  description: "How Dozi turns dollar orders into naira payouts for suppliers, on Celo.",
 };
 
 export default function DocsLayout({ children }: { children: ReactNode }) {

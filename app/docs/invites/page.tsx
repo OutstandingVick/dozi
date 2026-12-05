@@ -4,11 +4,11 @@ export const metadata = docMeta("invites");
 
 export default function Page() {
   return (
-    <DocPage slug="invites" lede="Bring a maker on board without them needing a crypto wallet.">
+    <DocPage slug="invites" lede="Bring a supplier on board without them needing a crypto wallet.">
       <H2>Steps</H2>
       <Steps
         items={[
-          <>On <C>/owner</C>, create an invite with the maker’s label and role (tailor, supplier, rider).</>,
+          <>On <C>/owner</C>, create an invite with the supplier’s label and role (tailor, fabric vendor, dispatch rider).</>,
           "Send them the invite link on WhatsApp.",
           "They open it, sign in with Google, and sign a “Join” message that proves their wallet address.",
           <>Back on <C>/owner</C>, press <b>Add as payee</b>. This sends a tagged <C>addPayee</C> transaction from your wallet.</>,
@@ -16,7 +16,7 @@ export default function Page() {
         ]}
       />
       <Callout icon="✅" tone="green">
-        The invite page shows the maker a four-step ledger: invite sent, joined with Google, added as payee, first payout.
+        The invite page shows the supplier a four-step ledger: invite sent, joined with Google, added as payee, first payout.
       </Callout>
       <Callout icon="🚫" tone="gray">
         You can cancel a pending invite at any time. Removing a payee later is a separate on-chain <C>removePayee</C> call.

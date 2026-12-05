@@ -5,7 +5,7 @@ export const metadata = docMeta("how-it-works");
 
 export default function Page() {
   return (
-    <DocPage slug="how-it-works" lede="From a customer’s dollar payment to naira in a maker’s wallet.">
+    <DocPage slug="how-it-works" lede="From a customer’s dollar payment to naira in a supplier’s wallet.">
       <Code lang="flow">{`
 customer ──pays exact USD₮──▶ agent wallet
                                   │  watcher polls Transfer logs
@@ -37,10 +37,10 @@ customer ──pays exact USD₮──▶ agent wallet
             <b>Convert.</b> Dozi asks Textile FX for an exact-output quote and swaps just enough USD₮ for the naira the cost sheet needs.
           </>,
           <>
-            <b>Pay.</b> <C>createClaims</C> locks each maker’s cNGN in <C>DoziClaims</C>, one claim per payee.
+            <b>Pay.</b> <C>createClaims</C> locks each supplier’s cNGN in <C>DoziClaims</C>, one claim per payee.
           </>,
           <>
-            <b>Claim.</b> The maker opens the claim link, signs with Google, and the relayer submits the claim. They pay no gas.
+            <b>Claim.</b> The supplier opens the claim link, signs with Google, and the relayer submits the claim. They pay no gas.
           </>,
           <>
             <b>Receipt.</b> A public <Link href="/docs/receipts">receipt</Link> lists every amount and transaction.

@@ -14,9 +14,9 @@ export const metadata = { title: "Dozi · Pay invoice" };
 
 const STATUS_TEXT: Record<string, string> = {
   open: "Waiting for payment",
-  paid: "Payment received. Paying the makers…",
+  paid: "Payment received. Paying the suppliers…",
   held: "Payment received. Order is being reviewed.",
-  settled: "Paid. Makers have been paid.",
+  settled: "Paid. Suppliers have been paid.",
   rejected: "Order rejected by the seller.",
   failed: "Payment received. Payout is being retried.",
 };
