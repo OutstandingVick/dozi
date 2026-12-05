@@ -37,7 +37,7 @@ export default function Home() {
           <h1 className="font-display text-[clamp(2.75rem,8vw,6.5rem)] font-bold leading-[0.95] tracking-tight">
             Dollars arrive.
             <br />
-            <span className="block pl-[0.6em] text-lemon">Makers get naira.</span>
+            <span className="block text-lemon md:pl-[0.6em]">Makers get naira.</span>
           </h1>
           <div className="mt-8 max-w-sm space-y-4 sm:ml-auto md:ml-0">
             <p className="text-[15px] leading-snug text-paper/80">
