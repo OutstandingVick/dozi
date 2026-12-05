@@ -1,3 +1,4 @@
+import { IconArrowRight, IconArrowUpRight, IconCircleCheck, IconCircleX } from "@tabler/icons-react";
 import Link from "next/link";
 import card from "@/public/agent.json";
 import { Bento, BentoGrid } from "@/components/app/Bento";
@@ -35,7 +36,7 @@ export default function AgentPage() {
             <h1 className="dz-title mt-2 text-4xl sm:text-5xl">Meet {card.name}, the payout agent</h1>
           </div>
           <a href="/agent.json" className="dz-btn-ghost rounded-full">
-            View raw JSON ↗
+            View raw JSON <IconArrowUpRight size={15} className="inline-block align-[-2px]" aria-hidden />
           </a>
         </div>
         <BentoGrid>
@@ -50,7 +51,7 @@ export default function AgentPage() {
             <p className="font-display text-5xl font-bold leading-none">#{reg.agentId}</p>
             <p className="mt-2 text-sm opacity-80">on Celo&apos;s ERC-8004 identity registry</p>
             <a href={`https://celoscan.io/address/${ADDRESSES.identityRegistry}`} target="_blank" rel="noreferrer" className="mt-auto pt-3 text-sm underline underline-offset-4">
-              Registry on Celoscan ↗
+              Registry on Celoscan <IconArrowUpRight size={15} className="inline-block align-[-2px]" aria-hidden />
             </a>
           </Bento>
           <Bento tone="paper" span={2} title="Status">
@@ -68,7 +69,7 @@ export default function AgentPage() {
             <ul className="space-y-2 text-sm">
               {CAN.map((c) => (
                 <li key={c} className="flex gap-2">
-                  <span className="text-lemon">✔</span>
+                  <IconCircleCheck size={18} stroke={2} className="mt-px shrink-0 text-lemon" aria-hidden />
                   {c}
                 </li>
               ))}
@@ -78,7 +79,7 @@ export default function AgentPage() {
             <ul className="space-y-2 text-sm">
               {CANNOT.map((c) => (
                 <li key={c} className="flex gap-2">
-                  <span className="text-[#ff8f8f]">✖</span>
+                  <IconCircleX size={18} stroke={2} className="mt-px shrink-0 text-[#ff8f8f]" aria-hidden />
                   {c}
                 </li>
               ))}
@@ -102,7 +103,7 @@ export default function AgentPage() {
               The registry stores this card&apos;s URL, so the card can be updated without a new transaction.
             </p>
             <Link href="/docs/security" className="mt-auto pt-3 text-sm underline underline-offset-4">
-              How Dozi stays safe →
+              How Dozi stays safe <IconArrowRight size={15} className="inline-block align-[-2px]" aria-hidden />
             </Link>
           </Bento>
         </BentoGrid>
