@@ -1,3 +1,4 @@
+import { IconShieldCheck } from "@tabler/icons-react";
 import { C, Callout, DocPage, H2, P, Table, docMeta } from "@/components/docs";
 
 export const metadata = docMeta("guards");
@@ -27,7 +28,7 @@ export default function Page() {
         Customers can leave a note. The regex check always runs; if <C>LLM_API_KEY</C> is set, an LLM also reads it. The LLM can only add a hold, never
         remove one, and invalid output or a refusal counts as suspicious.
       </P>
-      <Callout icon="🛡️" tone="green">
+      <Callout icon={IconShieldCheck} tone="green">
         Approving a held order re-runs every guard. Even a wrong approval can’t pay an unlisted address, because the contract checks the allowlist
         too.
       </Callout>

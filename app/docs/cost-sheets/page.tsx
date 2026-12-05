@@ -1,3 +1,4 @@
+import { IconBulb } from "@tabler/icons-react";
 import { C, Callout, Code, DocPage, H2, P, Table, docMeta } from "@/components/docs";
 
 export const metadata = docMeta("cost-sheets");
@@ -26,7 +27,7 @@ export default function Page() {
           ["The USD₮ needed must not exceed the USD₮ paid", "Dozi never tops up an order from its own funds"],
         ]}
       />
-      <Callout icon="💡">
+      <Callout icon={IconBulb}>
         Edit products and cost sheets on the <C>/owner</C> dashboard. Changing a cost sheet affects new invoices only.
       </Callout>
     </DocPage>

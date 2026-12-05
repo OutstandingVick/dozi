@@ -1,3 +1,4 @@
+import { IconAlertTriangle } from "@tabler/icons-react";
 import { C, Callout, Code, DocPage, H2, P, Table, Toggle, docMeta } from "@/components/docs";
 
 export const metadata = docMeta("invoices");
@@ -10,7 +11,7 @@ export default function Page() {
         Each invoice amount is the product price plus 1–99 atomic units of USD₮ (“dust”). A $1.10 product might be invoiced as <C>1.100037</C>{" "}
         USD₮. The watcher matches payments by that exact amount, so two customers paying for the same product never get mixed up.
       </P>
-      <Callout icon="⚠️" tone="yellow">
+      <Callout icon={IconAlertTriangle} tone="yellow">
         A payment that doesn’t match any open invoice exactly is logged as unmatched and isn’t settled. The customer must send the amount shown on the
         pay page.
       </Callout>

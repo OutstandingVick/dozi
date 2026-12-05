@@ -1,3 +1,4 @@
+import { IconDeviceMobile } from "@tabler/icons-react";
 import Link from "next/link";
 import { C, Callout, DocPage, H2, P, Steps, Table, docMeta } from "@/components/docs";
 
@@ -30,7 +31,7 @@ export default function Page() {
           ["Smart wallets", "ERC-1271 payees are supported"],
         ]}
       />
-      <Callout icon="📱">
+      <Callout icon={IconDeviceMobile}>
         Suppliers: see <Link href="/docs/claiming">Claiming naira</Link> for the step-by-step on a phone.
       </Callout>
     </DocPage>

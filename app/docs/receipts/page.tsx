@@ -1,3 +1,4 @@
+import { IconEyeOff } from "@tabler/icons-react";
 import { C, Callout, DocPage, H2, P, Bullets, docMeta } from "@/components/docs";
 
 export const metadata = docMeta("receipts");
@@ -17,7 +18,7 @@ export default function Page() {
           <>Every transaction, each with its <C key="v">verifyTx</C> result for the attribution tag</>,
         ]}
       />
-      <Callout icon="🙈" tone="gray">
+      <Callout icon={IconEyeOff} tone="gray">
         Receipts show no wallet addresses or personal data, only labels like “tailor” and “rider”.
       </Callout>
     </DocPage>
