@@ -53,15 +53,21 @@ export function ProductsPanel({ canOwner, signAction }: { canOwner: boolean; sig
   return (
     <div className="space-y-3">
       {products?.length === 0 && !draft && <p className="dz-muted">No products yet.</p>}
-      <ul className="space-y-2">
+      <ul className="grid gap-3 sm:grid-cols-2">
         {products?.map((p) => (
-          <li key={p.id} className="dz-card p-3">
+          <li key={p.id} className="rounded-3xl bg-paper p-4 text-ink">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="font-bold">{p.name}</span>
-              <span>${p.priceUsdt}</span>
+              <span className="font-display text-lg font-bold">{p.name}</span>
+              <span className="rounded-full bg-blue px-3 py-0.5 text-sm font-semibold text-paper">${p.priceUsdt}</span>
             </div>
-            <p className="text-sm dz-muted">{p.costSheet.map((l) => `${l.payeeLabel} ₦${Number(l.ngnAmount).toLocaleString("en-NG")}`).join(" · ")}</p>
-            <button className="mt-1 text-sm underline" onClick={() => setDraft({ id: p.id, name: p.name, priceUsdt: p.priceUsdt, costSheet: p.costSheet.map((l) => ({ ...l })) })}>
+            <ul className="mt-3 flex flex-wrap gap-1.5 text-sm">
+              {p.costSheet.map((l) => (
+                <li key={`${l.payeeAddress}-${l.payeeLabel}`} className="rounded-full bg-lemon px-2.5 py-0.5">
+                  {l.payeeLabel} ₦{Number(l.ngnAmount).toLocaleString("en-NG")}
+                </li>
+              ))}
+            </ul>
+            <button className="mt-3 rounded-full border border-ink/30 px-3 py-1 text-sm font-semibold hover:bg-ink hover:text-paper" onClick={() => setDraft({ id: p.id, name: p.name, priceUsdt: p.priceUsdt, costSheet: p.costSheet.map((l) => ({ ...l })) })}>
               Edit
             </button>
           </li>
