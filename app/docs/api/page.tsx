@@ -1,3 +1,4 @@
+import { IconClock } from "@tabler/icons-react";
 import { C, Callout, DocPage, H2, Table, docMeta } from "@/components/docs";
 
 export const metadata = docMeta("api");
@@ -32,7 +33,7 @@ export default function Page() {
           ["GET", <C key="8">/api/payee-migration</C>, "Payees to re-add on a new contract"],
         ]}
       />
-      <Callout icon="⏱️" tone="yellow">
+      <Callout icon={IconClock} tone="yellow">
         The relay route allows one relay per claim and 3 attempts per 10 minutes.
       </Callout>
     </DocPage>

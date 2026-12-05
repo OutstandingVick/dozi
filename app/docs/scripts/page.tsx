@@ -1,3 +1,4 @@
+import { IconHandStop } from "@tabler/icons-react";
 import { C, Callout, DocPage, Table, docMeta } from "@/components/docs";
 
 export const metadata = docMeta("scripts");
@@ -25,7 +26,7 @@ export default function Page() {
           [s("register.mts"), "Registers the ERC-8004 agent"],
         ]}
       />
-      <Callout icon="✋" tone="yellow">
+      <Callout icon={IconHandStop} tone="yellow">
         Scripts that move funds or deploy print a dry run first. Nothing is broadcast until you pass the flag that says so.
       </Callout>
     </DocPage>

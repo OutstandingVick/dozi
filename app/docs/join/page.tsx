@@ -1,3 +1,4 @@
+import { IconBan, IconDeviceMobile } from "@tabler/icons-react";
 import { Callout, DocPage, H2, Steps, docMeta } from "@/components/docs";
 
 export const metadata = docMeta("join");
@@ -15,10 +16,10 @@ export default function Page() {
           "Wait for the brand to add you as a payee. The page updates when they do.",
         ]}
       />
-      <Callout icon="📱" tone="blue">
+      <Callout icon={IconDeviceMobile} tone="blue">
         Use the same Google account every time. It’s how you get back to the same wallet.
       </Callout>
-      <Callout icon="🙅" tone="gray">
+      <Callout icon={IconBan} tone="gray">
         Dozi never asks for a password, a seed phrase or money to join.
       </Callout>
     </DocPage>

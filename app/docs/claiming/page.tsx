@@ -1,3 +1,4 @@
+import { IconCash } from "@tabler/icons-react";
 import Link from "next/link";
 import { Callout, DocPage, H2, P, Steps, Toggle, docMeta } from "@/components/docs";
 
@@ -27,7 +28,7 @@ export default function Page() {
       <Toggle title="Can someone else claim my share?">
         <p>No. Only your signature works for your claim, and the funds can only go to your address.</p>
       </Toggle>
-      <Callout icon="💸" tone="green">
+      <Callout icon={IconCash} tone="green">
         cNGN is a naira stablecoin on Celo: 1 cNGN is meant to equal ₦1.
       </Callout>
     </DocPage>

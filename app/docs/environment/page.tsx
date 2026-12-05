@@ -1,3 +1,4 @@
+import { IconLockAccess } from "@tabler/icons-react";
 import { C, Callout, DocPage, H2, Table, docMeta } from "@/components/docs";
 
 export const metadata = docMeta("environment");
@@ -37,7 +38,7 @@ export default function Page() {
           [k("NEXT_PUBLIC_DEMO_RECEIPT"), "Order ID for the landing page’s live receipt"],
         ]}
       />
-      <Callout icon="🔐" tone="red">
+      <Callout icon={IconLockAccess} tone="red">
         <C>npx tsx scripts/vercel-env.ts --apply</C> copies deploy variables to Vercel and never copies the agent keys. <C>/api/health</C> lists
         what’s set without showing values.
       </Callout>

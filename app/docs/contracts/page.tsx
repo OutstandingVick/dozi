@@ -1,3 +1,4 @@
+import { IconFlask } from "@tabler/icons-react";
 import { C, Callout, Code, DocPage, H2, H3, P, Table, docMeta } from "@/components/docs";
 
 export const metadata = docMeta("contracts");
@@ -37,7 +38,7 @@ export default function Page() {
       </P>
       <H3>EIP-712 claim type (v2)</H3>
       <Code lang="solidity">{`Claim(uint256 claimId, address payee, uint256 deadline)`}</Code>
-      <Callout icon="🧪">
+      <Callout icon={IconFlask}>
         Run the Foundry tests with <C>npm run test:contracts</C>.
       </Callout>
     </DocPage>

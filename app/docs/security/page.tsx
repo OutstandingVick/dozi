@@ -1,3 +1,4 @@
+import { IconKey } from "@tabler/icons-react";
 import { C, Callout, DocPage, H2, Table, docMeta } from "@/components/docs";
 
 export const metadata = docMeta("security");
@@ -18,7 +19,7 @@ export default function Page() {
         ]}
       />
       <H2>Keys</H2>
-      <Callout icon="🔑" tone="gray">
+      <Callout icon={IconKey} tone="gray">
         The owner key never leaves MetaMask. The agent and relayer keys are separate, live only in <C>.env</C>, and are never logged or committed. The
         LLM has no tools and can’t move money.
       </Callout>
