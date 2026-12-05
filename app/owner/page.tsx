@@ -175,13 +175,16 @@ export default function OwnerPage() {
       <header className="sticky top-0 z-10 bg-ink/95 px-4 pt-5 pb-3 backdrop-blur sm:px-6">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h1 className="dz-title text-3xl">Dashboard</h1>
-            <p className="font-mono text-[11px] dz-muted">
-              Owner · DoziClaims v{ACTIVE.version}{" "}
-              <a className="dz-link" href={`https://celoscan.io/address/${CLAIMS}`} target="_blank" rel="noreferrer">
-                {short(CLAIMS)}
-              </a>
-            </p>
+            <p className="dz-label">Owner console</p>
+            <h1 className="dz-title mt-1 text-3xl sm:text-4xl">Dashboard</h1>
+            <a
+              className="mt-2 inline-flex items-center gap-2 rounded-full bg-paper/[0.06] px-3 py-1 font-mono text-[11px] text-paper/70 hover:text-lemon"
+              href={`https://celoscan.io/address/${CLAIMS}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-lemon" /> DoziClaims v{ACTIVE.version} · {short(CLAIMS)} ↗
+            </a>
           </div>
           {!account ? (
             <button className="dz-btn px-4 py-2 text-sm" onClick={connect}>
