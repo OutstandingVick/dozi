@@ -1,3 +1,4 @@
+import { IconArrowRight } from "@tabler/icons-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -36,7 +37,7 @@ export function Bento({
           {title && <h2 className="font-mono text-[12px] uppercase tracking-wider opacity-70">{title}</h2>}
           {action && (
             <Link href={action.href} className="rounded-full border border-current px-3 py-1 text-[12px] font-medium opacity-80 transition hover:opacity-100">
-              {action.label} →
+              {action.label} <IconArrowRight size={15} stroke={2.2} className="inline-block align-[-2px]" aria-hidden />
             </Link>
           )}
         </header>

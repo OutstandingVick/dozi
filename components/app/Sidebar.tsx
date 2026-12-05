@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconActivity, IconChartLine, IconLayoutDashboard, IconListDetails, IconPackage, IconPlus, IconUsers } from "@tabler/icons-react";
+import { IconActivity, IconArrowUpRight, IconChartLine, IconLayoutDashboard, IconListDetails, IconPackage, IconPlus, IconUsers } from "@tabler/icons-react";
 
 export const APP_NAV = [
   { href: "/app", label: "Overview", icon: IconLayoutDashboard },
@@ -41,10 +41,10 @@ export function Sidebar() {
         })}
         <li className="mt-4 hidden border-t border-paper/10 pt-4 lg:block">
           <Link href="/owner" className="flex items-center gap-3 rounded-full px-4 py-2 text-sm text-paper/60 hover:text-lemon">
-            Owner console ↗
+            Owner console <IconArrowUpRight size={15} className="inline-block align-[-2px]" aria-hidden />
           </Link>
           <Link href="/docs" className="flex items-center gap-3 rounded-full px-4 py-2 text-sm text-paper/60 hover:text-lemon">
-            Docs ↗
+            Docs <IconArrowUpRight size={15} className="inline-block align-[-2px]" aria-hidden />
           </Link>
         </li>
       </ul>
