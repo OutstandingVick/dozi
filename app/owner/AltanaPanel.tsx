@@ -86,6 +86,9 @@ export function AltanaPanel({ claimsAgent, setAgent, canOwner }: { claimsAgent?:
 
   return (
     <div className="space-y-3">
+      <p className="inline-flex items-center gap-2 rounded-full bg-paper/[0.06] px-3 py-1 font-mono text-[11px] text-paper/70">
+        <span className={`h-2 w-2 rounded-full ${active ? "bg-[#1fbf6b]" : "bg-paper/40"}`} /> Optional mode · {active ? "mandate active" : "Dozi runs from its own wallet"}
+      </p>
       {!state.sessionKey && <p className="text-lemon">Run <code>npx tsx scripts/altana-grant.ts</code> first to create Dozi&apos;s session key.</p>}
 
       {s && (
@@ -141,8 +144,8 @@ export function AltanaPanel({ claimsAgent, setAgent, canOwner }: { claimsAgent?:
       )}
 
       {!active && state.sessionKey && (
-        <div className="dz-card p-3">
-          <p className="font-bold">Grant Dozi a mandate</p>
+        <div className="rounded-3xl bg-blue p-4">
+          <p className="font-display text-lg font-bold">Grant Dozi a mandate</p>
           <p className="dz-muted">
             Allow: {state.mandate.permissions.calls.map(callName).join(", ")}. Caps:{" "}
             {state.mandate.permissions.spend.map((c) => `${Number(c.limit) / 1e6} ${tokenName(c.token)}/${c.period}`).join(", ")}. Expires {new Date(state.mandate.expiry * 1000).toLocaleDateString()}.
