@@ -37,3 +37,19 @@ export function appStats(orders: OrderView[]): AppStats {
     lastOrderAt: last,
   };
 }
+
+/** Distinct suppliers across cost sheets, with how many products each appears on and total naira per run. */
+export function suppliersFrom(products: { id: string; name: string; costSheet: { payeeLabel: string; payeeAddress: string; ngnAmount: string }[] }[]) {
+  const map = new Map<string, { address: string; labels: Set<string>; products: string[]; ngnPerRun: number }>();
+  for (const p of products) {
+    for (const l of p.costSheet) {
+      const key = l.payeeAddress.toLowerCase();
+      const row = map.get(key) ?? { address: l.payeeAddress, labels: new Set<string>(), products: [], ngnPerRun: 0 };
+      row.labels.add(l.payeeLabel);
+      if (!row.products.includes(p.name)) row.products.push(p.name);
+      row.ngnPerRun += Number(l.ngnAmount) || 0;
+      map.set(key, row);
+    }
+  }
+  return [...map.values()].map((r) => ({ address: r.address, labels: [...r.labels], products: r.products, ngnPerRun: r.ngnPerRun }));
+}
