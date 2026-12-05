@@ -116,6 +116,10 @@ curl -X POST localhost:3000/api/invoices -H 'content-type: application/json' \
 
 A supplier with no crypto wallet and no CELO can join with Google, get added as a payee, receive a claim link (the owner shares it on WhatsApp in one tap), and claim their naira without paying gas. The owner runs everything from a phone at a deployed URL.
 
+### The app (`/app`)
+
+A read-only, bento-style dashboard for the day-to-day: overview (naira out, USD₮ in, live rate, orders that need you), **New order** (create an invoice and share its pay link), orders with filters and a per-order detail page, products, suppliers with their on-chain allowlist status, a rate calculator, and a deployment status page. Anything that needs the owner's signature stays on `/owner`. `GET /api/rate?ngn=1460` serves the live reference it uses.
+
 ### Flows
 
 ```
