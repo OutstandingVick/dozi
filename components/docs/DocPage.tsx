@@ -8,7 +8,7 @@ export function DocPage({ slug, lede, children }: { slug: string; lede?: string;
   const { page, prev, next } = findDoc(slug);
   return (
     <article>
-      <PageHeader icon={page.icon} title={page.title} lede={lede} />
+      <PageHeader slug={page.slug} title={page.title} lede={lede} />
       <div className="mt-6">{children}</div>
       <PageNav prev={prev} next={next} />
     </article>
