@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createNotifier, heldText } from "../lib/dozi/notify";
+import { createNotifier, heldText, waShareLink } from "../lib/dozi/notify";
 import { createInvoice } from "../lib/dozi/store/invoices";
 import { seededDb } from "./helpers";
 
@@ -68,4 +68,43 @@ test("payout: WhatsApp claim links go only to makers with a phone; everyone is l
   assert.deepEqual(sent, [{ to: "2348012345678", body: "Hi Mama Tola, your ₦1,200 for Ankara two-piece from Ada Couture is ready. Claim it here (Google sign-in, no fees): https://dozi.app/claim/7" }]);
   assert.equal(lines.filter((l) => l.includes("claim link")).length, 2);
   assert.match(claimMessage({ amount: "300", url: "u" }), /^Hi, your ₦300 from us is ready/);
+});
+
+test("with Resend config, a held order emails the owner with a /owner link and a WhatsApp forward link", async () => {
+  const sent: { url: string; body: Record<string, unknown>; auth: string }[] = [];
+  const fakeFetch = (async (url: string, init: RequestInit) => {
+    sent.push({ url, body: JSON.parse(String(init.body)), auth: (init.headers as Record<string, string>).authorization });
+    return new Response("{}", { status: 200 });
+  }) as typeof fetch;
+  const n = createNotifier({ RESEND_API_KEY: "re_test", OWNER_EMAIL: "owner@example.com" }, { fetch: fakeFetch, log: () => undefined });
+  assert.equal(n.channel, "email+log");
+  const h = await notice();
+  await n.held(h);
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(sent[0].url, "https://api.resend.com/emails");
+  assert.equal(sent[0].auth, "Bearer re_test");
+  assert.deepEqual(sent[0].body.to, ["owner@example.com"]);
+  assert.equal(sent[0].body.from, "Dozi <onboarding@resend.dev>");
+  assert.match(String(sent[0].body.subject), new RegExp(h.invoice.id));
+  assert.match(String(sent[0].body.text), /Review: http:\/\/localhost:3000\/owner/);
+  assert.match(String(sent[0].body.text), /https:\/\/wa\.me\/\?text=/);
+});
+
+test("without email config, the held order is logged and the missing config is said", async () => {
+  const lines: string[] = [];
+  await createNotifier({}, { log: (l) => lines.push(l) }).held(await notice());
+  assert.ok(lines.some((l) => /email not configured/.test(l)));
+});
+
+test("an email failure never blocks or throws", async () => {
+  const lines: string[] = [];
+  const failing = (async () => new Response("bad key", { status: 401 })) as unknown as typeof fetch;
+  const n = createNotifier({ RESEND_API_KEY: "re_bad", OWNER_EMAIL: "o@example.com" }, { fetch: failing, log: (l) => lines.push(l) });
+  await n.held(await notice());
+  await new Promise((r) => setTimeout(r, 0));
+  assert.ok(lines.some((l) => /email failed: Resend API 401/.test(l)));
+});
+
+test("waShareLink encodes the text for wa.me", () => {
+  assert.equal(waShareLink("a b&c"), "https://wa.me/?text=a%20b%26c");
 });
