@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IconCurrencyDollar, IconCurrencyNaira, IconLink, IconRobot, IconTag } from "@tabler/icons-react";
 import { Bullets, C, Callout, DocPage, H2, P, Properties, Table, Tag } from "@/components/docs";
 
 export const metadata = { title: { absolute: "Dozi Docs" } };
@@ -8,11 +9,11 @@ export default function Page() {
     <DocPage slug="" lede="Sell abroad. Pay local suppliers instantly. Dozi is an AI payout agent on Celo: customers pay in dollars, and your tailor, fabric vendor and dispatch rider get naira stablecoin, automatically.">
       <Properties
         items={[
-          { icon: "⛓️", name: "Network", value: <Tag color="green">Celo mainnet · 42220</Tag> },
-          { icon: "💵", name: "In", value: <Tag color="blue">USD₮</Tag> },
-          { icon: "₦", name: "Out", value: <Tag>cNGN</Tag> },
-          { icon: "🤖", name: "Agent", value: <a href="https://8004scan.io/agents/celo/10200">ERC-8004 #10200</a> },
-          { icon: "🏷️", name: "Attribution", value: <C>celo_0fa20309f0d2</C> },
+          { icon: IconLink, name: "Network", value: <Tag color="green">Celo mainnet · 42220</Tag> },
+          { icon: IconCurrencyDollar, name: "In", value: <Tag color="blue">USD₮</Tag> },
+          { icon: IconCurrencyNaira, name: "Out", value: <Tag>cNGN</Tag> },
+          { icon: IconRobot, name: "Agent", value: <a href="https://8004scan.io/agents/celo/10200">ERC-8004 #10200</a> },
+          { icon: IconTag, name: "Attribution", value: <C>celo_0fa20309f0d2</C> },
         ]}
       />
       <P>

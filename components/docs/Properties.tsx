@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
+import type { Icon } from "@tabler/icons-react";
 
 /** Key facts under the title: icon · name · value rows on a soft panel. */
-export function Properties({ items }: { items: { icon: string; name: string; value: ReactNode }[] }) {
+export function Properties({ items }: { items: { icon: Icon; name: string; value: ReactNode }[] }) {
   return (
     <dl className="my-6 space-y-1 rounded-3xl bg-ink/[0.04] px-5 py-4 text-[14px]">
       {items.map((p) => (
         <div key={p.name} className="flex items-start gap-2 py-0.5">
           <dt className="flex w-36 shrink-0 items-center gap-1.5 font-mono text-[12px] text-ink/55">
-            <span aria-hidden>{p.icon}</span>
+            <p.icon size={15} stroke={1.8} aria-hidden />
             {p.name}
           </dt>
           <dd className="min-w-0 text-ink">{p.value}</dd>
