@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Bullets, C, Callout, DocPage, H2, P, Properties, Table, Tag, docMeta } from "@/components/docs";
+import { Bullets, C, Callout, DocPage, H2, P, Properties, Table, Tag } from "@/components/docs";
 
-export const metadata = docMeta("");
+export const metadata = { title: { absolute: "Dozi Docs" } };
 
 export default function Page() {
   return (
