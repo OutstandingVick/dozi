@@ -64,8 +64,8 @@ export default function Home() {
               <a href={RECEIPT} className="flex items-center justify-between gap-6 bg-lemon px-4 py-3 text-[14px] font-medium text-ink hover:bg-paper">
                 See a live receipt <span aria-hidden>↗</span>
               </a>
-              <Link href="/owner" className="border border-paper/40 px-4 py-3 text-[14px] hover:border-paper">
-                Owner dashboard
+              <Link href="/app" className="border border-paper/40 px-4 py-3 text-[14px] hover:border-paper">
+                Open the app
               </Link>
             </div>
           </div>
