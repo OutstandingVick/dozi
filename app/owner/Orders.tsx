@@ -177,6 +177,23 @@ export function HeldQueue({
               </button>
             ))}
           </div>
+          <a
+            className="mt-2 inline-block text-xs underline underline-offset-4 hover:text-lemon"
+            target="_blank"
+            rel="noopener noreferrer"
+            href={waLink(
+              [
+                `Dozi held order ${o.id}: ${o.product} · ${o.amountUsdt} USD₮.`,
+                o.explanation,
+                ...o.reasons.map((r) => `- ${r}`),
+                `Nothing is paid until the owner approves or rejects it: ${typeof window === "undefined" ? "/owner" : `${window.location.origin}/owner`}`,
+              ]
+                .filter(Boolean)
+                .join("\n"),
+            )}
+          >
+            Forward details on WhatsApp ↗
+          </a>
           {!canDecide && <p className="mt-1 text-xs text-lemon">Connect the owner wallet to decide.</p>}
           {error && <p className="mt-1 dz-err">{error}</p>}
         </li>
