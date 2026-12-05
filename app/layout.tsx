@@ -29,7 +29,7 @@ const DESCRIPTION =
   "Dozi is an AI payout agent on Celo for Nigerian businesses that sell abroad. When a customer pays in dollars, Dozi converts on Textile FX and pays each supplier (tailor, fabric vendor, dispatch rider) in naira stablecoin, automatically.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.PUBLIC_URL ?? "https://dozi-navy.vercel.app"),
+  metadataBase: new URL(process.env.PUBLIC_URL ?? "https://dozipay.vercel.app"),
   title: TITLE,
   description: DESCRIPTION,
   icons: { icon: "/logo.svg", apple: "/dozi.png" },

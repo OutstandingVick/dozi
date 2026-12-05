@@ -8,7 +8,7 @@ Before any money moves, Dozi checks itself. It confirms the payment matches a re
 
 > **Dozi: when you sell abroad, everyone who made it gets paid in naira, automatically.**
 
-Live app: **[dozi-navy.vercel.app](https://dozi-navy.vercel.app)** · Docs: **[dozi-navy.vercel.app/docs](https://dozi-navy.vercel.app/docs)** · Agent card: **[/agent](https://dozi-navy.vercel.app/agent)**
+Live app: **[dozipay.vercel.app](https://dozipay.vercel.app)** · Docs: **[dozipay.vercel.app/docs](https://dozipay.vercel.app/docs)** · Agent card: **[/agent](https://dozipay.vercel.app/agent)**
 
 ## The problem
 
@@ -92,7 +92,7 @@ Two limits: Altana policies can't restrict an `approve` spender or a transfer re
 - **Textile FX** (RFQ v2): exact-output USD₮ → cNGN quotes, settled through the LimitOrderReactor. Firm quotes have a 1 USD₮ minimum; the fee is 2 bps, inside the price.
 - **DoziClaims / DoziClaimsV2:** the payout contract with the onchain supplier list, the double-payment block, pause and reclaim. V2 adds `claimWithSig(claimId, deadline, sig)` for gasless claims: the payee signs EIP-712 `Claim(claimId, payee, deadline)`, a relayer submits, and funds always go to the payee (no replay, signatures expire, pause applies, ERC-1271 supported).
 - **Gasless claims:** `POST /api/claims/[id]/relay` checks the deadline, the claim's state and the payee's signature, simulates, then submits from a **separate, tagged** relayer key. Suppliers sign in with Google (MetaMask Embedded Wallets / Web3Auth) and never send a transaction.
-- **ERC-8004 identity:** Dozi is agent **#10200** on Celo's identity registry ([8004scan](https://8004scan.io/agents/celo/10200) · [card](https://dozi-navy.vercel.app/agent) · [registration tx](https://celoscan.io/tx/0x3eb679d20a3965506c2305c1aa8633537f464df189dc5b941729dc41d4409416)).
+- **ERC-8004 identity:** Dozi is agent **#10200** on Celo's identity registry ([8004scan](https://8004scan.io/agents/celo/10200) · [card](https://dozipay.vercel.app/agent) · [registration tx](https://celoscan.io/tx/0x3eb679d20a3965506c2305c1aa8633537f464df189dc5b941729dc41d4409416)).
 - **Attribution tag (ERC-8021):** every Dozi transaction carries `celo_0fa20309f0d2`, and every receipt checks it with `verifyTx`.
 
 ### Addresses (Celo mainnet, 42220)
@@ -113,7 +113,7 @@ Two limits: Altana policies can't restrict an `approve` spender or a transfer re
 
 ### Real use: an outside supplier paid in naira
 
-A real customer payment for an Ankara two-piece settled into DoziClaimsV2, and the dispatch rider, an outside recipient with no CELO, claimed ₦1,460 in cNGN gaslessly with Google sign-in. [Receipt](https://dozi-navy.vercel.app/r/inv_031a3f4b1ac8).
+A real customer payment for an Ankara two-piece settled into DoziClaimsV2, and the dispatch rider, an outside recipient with no CELO, claimed ₦1,460 in cNGN gaslessly with Google sign-in. [Receipt](https://dozipay.vercel.app/r/inv_031a3f4b1ac8).
 
 | Step | Tx | Tag |
 |---|---|---|

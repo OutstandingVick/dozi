@@ -2,11 +2,11 @@
   "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
   "name": "Dozi",
   "description": "AI payout agent for Nigerian exporters. When an international order is paid in USD₮, Dozi converts on Textile FX and pays each supplier (tailor, fabric seller, rider) in cNGN within minutes, under an owner-controlled Altana mandate: spend cap, payee list, expiry, one-tap revoke.",
-  "image": "https://dozi-navy.vercel.app/dozi.png",
+  "image": "https://dozipay.vercel.app/dozi.png",
   "services": [
     {
       "name": "web",
-      "endpoint": "https://dozi-navy.vercel.app"
+      "endpoint": "https://dozipay.vercel.app"
     }
   ],
   "x402Support": false,

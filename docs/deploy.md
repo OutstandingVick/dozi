@@ -4,7 +4,7 @@ Dozi runs in two places that share one hosted database:
 
 | Where | What | Keys it holds |
 |---|---|---|
-| **Vercel** (`https://dozi-navy.vercel.app`) | landing page, `/owner`, `/pay`, `/join`, `/claim`, `/r`, APIs, **claim relayer** | relayer key, Turso token |
+| **Vercel** (`https://dozipay.vercel.app`) | landing page, `/owner`, `/pay`, `/join`, `/claim`, `/r`, APIs, **claim relayer** | relayer key, Turso token |
 | **Your machine** | `scripts/watch.ts`: watches payments and runs the agent (convert → pay) | agent key, Altana session key, LLM key |
 
 Both read and write the same **Turso** database, so `/owner` on Vercel shows what the agent did on your machine.
@@ -28,8 +28,8 @@ These are never sent: `AGENT_PRIVATE_KEY`, `ALTANA_SESSION_KEY`, test-payee keys
 
 ## 3. Check
 
-`https://dozi-navy.vercel.app/api/health` says which features are configured (never their values) and whether the store is reachable.
+`https://dozipay.vercel.app/api/health` says which features are configured (never their values) and whether the store is reachable.
 
 ## Web3Auth (maker Google sign-in)
 
-At [developer.metamask.io](https://developer.metamask.io), create a project on **Sapphire Mainnet** and copy the Client ID into `NEXT_PUBLIC_WEB3AUTH_CLIENT_ID`. Enable **Google** under Social Connections, and allowlist `https://dozi-navy.vercel.app` (and `http://localhost:3000` for local dev with `NEXT_PUBLIC_WEB3AUTH_NETWORK=devnet`). Celo mainnet is configured in code.
+At [developer.metamask.io](https://developer.metamask.io), create a project on **Sapphire Mainnet** and copy the Client ID into `NEXT_PUBLIC_WEB3AUTH_CLIENT_ID`. Enable **Google** under Social Connections, and allowlist `https://dozipay.vercel.app` (and `http://localhost:3000` for local dev with `NEXT_PUBLIC_WEB3AUTH_NETWORK=devnet`). Celo mainnet is configured in code.

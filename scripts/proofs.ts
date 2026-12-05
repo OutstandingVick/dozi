@@ -134,7 +134,7 @@ async function main() {
   }
 
   const product = products.find((p) => Number(p.priceUsdt) >= 1)?.id ?? "<productId>";
-  const api = (process.env.PUBLIC_URL ?? "https://dozi-navy.vercel.app").replace(/\/$/, "");
+  const api = (process.env.PUBLIC_URL ?? "https://dozipay.vercel.app").replace(/\/$/, "");
   const invoice = (note: string) =>
     `curl -s -X POST ${api}/api/invoices -H 'content-type: application/json' -d '{"productId":"${product}","note":"${note}"}'`;
 
