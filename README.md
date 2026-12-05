@@ -2,6 +2,8 @@
 
 AI payout agent for Nigerian exporters, on Celo. When an international order is paid in USD₮, Dozi splits it by the product's cost sheet, converts exactly enough USD₮ → cNGN on Textile FX, and locks each maker's share in a claim contract. Makers (tailor, supplier, rider) claim with their own wallet.
 
+Full documentation: **[dozi-navy.vercel.app/docs](https://dozi-navy.vercel.app/docs)**.
+
 Dozi has four verbs: **quote, convert, pay, receipt**. It has no "send". The only place cNGN can go is `DoziClaims`, and only to payees the brand owner has allowlisted on-chain.
 
 ## Addresses (Celo mainnet, 42220)
