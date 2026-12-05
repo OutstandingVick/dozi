@@ -305,13 +305,16 @@ export default function OwnerPage() {
   );
 }
 
-function Card({ id, title, hint, children }: { id: string; title: string; hint?: string; children: React.ReactNode }) {
+function Card({ id, title, hint, tone = "ink", children }: { id: string; title: string; hint?: string; tone?: "ink" | "lemon"; children: React.ReactNode }) {
+  const lemon = tone === "lemon";
   return (
-    <section id={id} className="scroll-mt-36 dz-card">
-      <p className="dz-label">{id}</p>
-      <h2 className="mt-2 dz-title text-xl">{title}</h2>
-      {hint && <p className="mt-0.5 mb-3 text-sm dz-muted">{hint}</p>}
-      {!hint && <div className="mb-3" />}
+    <section id={id} className={`scroll-mt-48 rounded-3xl p-5 sm:p-6 ${lemon ? "bg-lemon text-ink" : "border border-paper/10 bg-ink-2/50"}`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="dz-title text-2xl">{title}</h2>
+        <span className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] ${lemon ? "bg-ink/10" : "bg-paper/[0.06] text-paper/60"}`}>#{id}</span>
+      </div>
+      {hint && <p className={`mt-1 mb-4 max-w-2xl text-sm ${lemon ? "text-ink/70" : "text-paper/60"}`}>{hint}</p>}
+      {!hint && <div className="mb-4" />}
       {children}
     </section>
   );
