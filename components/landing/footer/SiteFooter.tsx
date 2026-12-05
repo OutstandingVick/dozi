@@ -14,7 +14,7 @@ export function SiteFooter() {
         <PeekingMascot className="absolute bottom-0 left-1/2 w-[220px] -translate-x-1/2 sm:w-[340px]" />
       </div>
       <div className="bg-lemon">
-        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 pb-10 pt-8 sm:px-8 md:grid-cols-3">
+        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 pb-10 pt-8 md:pt-12 sm:px-8 md:grid-cols-3">
           <FooterNav />
           <SayHi />
           <FooterMeta />
