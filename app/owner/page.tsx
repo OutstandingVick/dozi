@@ -187,15 +187,16 @@ export default function OwnerPage() {
             </a>
           </div>
           {!account ? (
-            <button className="dz-btn px-4 py-2 text-sm" onClick={connect}>
-              Connect
+            <button className="dz-btn px-5 py-2.5 text-sm font-semibold" onClick={connect}>
+              Connect wallet
             </button>
           ) : !onCelo ? (
             <button className="dz-btn-ghost px-3 py-1.5 text-sm" onClick={switchToCelo}>
               Switch to Celo
             </button>
           ) : (
-            <span className={`px-3 py-1.5 font-mono text-[11px] ${isOwner ? "bg-lemon text-ink" : "border border-lemon text-lemon"}`}>
+            <span className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] ${isOwner ? "bg-lemon text-ink" : "border border-lemon text-lemon"}`}>
+              <span className={`h-2 w-2 rounded-full ${isOwner ? "bg-[#1fbf6b]" : "bg-lemon"}`} />
               {isOwner ? "Owner" : "Not owner"} · {short(account)}
             </span>
           )}
