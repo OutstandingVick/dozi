@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-/** H2 with a hover anchor, Notion heading spacing. */
+/** H2 in the display font with a lemon hover anchor. */
 export function H2({ children }: { children: string }) {
   const id = slugify(children);
   return (
-    <h2 id={id} className="group mt-10 scroll-mt-16 text-[24px] font-semibold leading-tight text-[#37352f]">
+    <h2 id={id} className="group mt-12 scroll-mt-16 font-display text-[26px] font-bold leading-tight tracking-tight text-ink">
       {children}
-      <a href={`#${id}`} aria-label={`Link to ${children}`} className="ml-2 text-[#c7c6c4] opacity-0 group-hover:opacity-100">
+      <a href={`#${id}`} aria-label={`Link to ${children}`} className="ml-2 rounded-full bg-lemon px-1.5 text-[16px] text-ink opacity-0 group-hover:opacity-100">
         #
       </a>
     </h2>
