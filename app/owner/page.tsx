@@ -235,13 +235,13 @@ export default function OwnerPage() {
 
         <Card id="payees" title="Payee allowlist" hint="On-chain list of who Dozi may ever pay. Invites add suppliers here; use this for anything else.">
           <details>
-            <summary className="cursor-pointer text-sm hover:text-lemon">Manage addresses directly</summary>
-            <ul className="mt-2 divide-y divide-paper/15 border border-paper/15 text-sm">
+            <summary className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-paper/[0.06] px-4 py-2 text-sm hover:bg-paper/10 hover:text-lemon">Manage addresses directly</summary>
+            <ul className="mt-3 divide-y divide-paper/10 overflow-hidden rounded-3xl bg-paper/[0.04] text-sm">
               {SUGGESTED.map(({ role, address }) => (
-                <li key={address} className="flex flex-wrap items-center gap-2 p-2">
-                  <span className="w-14">{role}</span>
+                <li key={address} className="flex flex-wrap items-center gap-2 px-4 py-3">
+                  <span className="w-14 capitalize">{role}</span>
                   <span className="min-w-0 flex-1 truncate font-mono text-xs">{address}</span>
-                  <span className={status[address] ? "dz-ok" : "text-paper/40"}>{status[address] ? "listed" : "not listed"}</span>
+                  <span className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] ${status[address] ? "bg-lemon text-ink" : "border border-paper/30 text-paper/60"}`}>{status[address] ? "listed" : "not listed"}</span>
                   <button className="dz-chip" disabled={!ready || status[address]} onClick={() => send("addPayee", address).catch(() => undefined)}>
                     Add
                   </button>
