@@ -130,7 +130,7 @@ export function HeldQueue({
   const held = orders.filter((o) => o.status === "held");
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState<string>();
-  if (held.length === 0) return <p className="dz-muted">Nothing waiting for you.</p>;
+  if (held.length === 0) return <p className="opacity-70">Nothing waiting for you. Clean orders settle on their own.</p>;
   return (
     <ul className="space-y-3">
       {held.map((o) => (
