@@ -5,8 +5,9 @@ import type { ReactNode } from "react";
 export function AppBar({ section, right }: { section: string; right?: ReactNode }) {
   return (
     <div className="flex items-center gap-4 border-b border-paper/15 px-4 py-2 font-mono text-[12px] text-paper">
-      <Link href="/" className="font-display font-bold text-lemon">
-        D
+      <Link href="/" aria-label="Dozi home">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.svg" alt="" width={20} height={20} className="block" />
       </Link>
       <Link href="/" className="hover:text-lemon">
         Dozi

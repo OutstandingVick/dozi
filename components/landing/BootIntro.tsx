@@ -52,7 +52,8 @@ export function BootIntro() {
       aria-hidden
     >
       <div className="flex items-center gap-5 border-b border-paper/20 px-4 py-2">
-        <span className="font-display font-bold text-lemon">D</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.svg" alt="" width={20} height={20} className="inline-block" />
         <span>Dozi</span>
         <span className="hidden sm:inline">File</span>
         <span className="hidden sm:inline">Payouts</span>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">
+  <!-- Dozi mascot: a cheeky lemon "D" blob holding a naira coin -->
+  <rect width="64" height="64" rx="14" fill="#1f4fff"/>
+  <!-- antenna spark -->
+  <path d="M22 12 L24 6" stroke="#0a1a4a" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="24.5" cy="5.5" r="2.5" fill="#fff"/>
+  <!-- shadow -->
+  <path d="M15 17 H32 A19 19 0 0 1 32 55 H15 Z" fill="#0a1a4a"/>
+  <!-- body: a D -->
+  <path d="M12 13 H30 A19 19 0 0 1 30 51 H12 Z" fill="#fff44f" stroke="#0a1a4a" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- eyes (one winking) -->
+  <circle cx="24" cy="28" r="4.2" fill="#fff" stroke="#0a1a4a" stroke-width="2"/>
+  <circle cx="25.2" cy="28.6" r="2" fill="#0a1a4a"/>
+  <path d="M32 28.5 q3.5 -3 7 0" fill="none" stroke="#0a1a4a" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- cheeks -->
+  <circle cx="20" cy="35" r="2" fill="#ff8a65" opacity=".7"/>
+  <circle cx="40" cy="35" r="2" fill="#ff8a65" opacity=".7"/>
+  <!-- grin with tooth -->
+  <path d="M25 36 q6 6 12 0" fill="#0a1a4a"/>
+  <rect x="29.5" y="36" width="3" height="2.2" fill="#fff"/>
+  <!-- naira coin -->
+  <circle cx="47" cy="48" r="8" fill="#fff" stroke="#0a1a4a" stroke-width="2.5"/>
+  <text x="47" y="52" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="10" text-anchor="middle" fill="#1f4fff">₦</text>
+</svg>
