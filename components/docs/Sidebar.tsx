@@ -47,7 +47,7 @@ export function Sidebar() {
                       href={href}
                       onClick={() => setOpen(false)}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-2 rounded-md px-2 py-1 hover:bg-black/[0.04] ${active ? "bg-black/[0.05] font-medium text-[#37352f]" : ""}`}
+                      className={`flex items-center gap-2 rounded-md px-2 py-1 hover:bg-black/[0.04] focus-visible:outline-2 focus-visible:outline-blue ${active ? "bg-black/[0.05] font-medium text-[#37352f]" : ""}`}
                     >
                       <span className="w-5 text-center" aria-hidden>
                         {p.icon}
