@@ -3,7 +3,7 @@ import Link from "next/link";
 const LINKS = [
   { href: "/app", label: "App" },
   { href: "/owner", label: "For owners" },
-  { href: "/wallet", label: "For suppliers" },
+  { href: "/docs/claiming", label: "For suppliers" },
   { href: "/docs", label: "Docs" },
   { href: "/agent.json", label: "Agent card" },
 ];
@@ -29,7 +29,7 @@ export function NavBar({ sticky = true }: { sticky?: boolean } = {}) {
         </ul>
         <Link
           href="/wallet"
-          aria-label="Wallet"
+          aria-label="My wallet" title="My wallet"
           className="grid h-11 w-11 place-items-center rounded-full border-2 border-ink transition hover:bg-lemon"
         >
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
