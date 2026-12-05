@@ -1,4 +1,4 @@
-/** Notion page top: cover band, overlapping emoji icon, big title, optional lede. */
+/** Docs page top: brand cover band, overlapping emoji icon, display title, optional lede. */
 export function PageHeader({ icon, title, lede }: { icon: string; title: string; lede?: string }) {
   return (
     <header>
@@ -7,8 +7,8 @@ export function PageHeader({ icon, title, lede }: { icon: string; title: string;
         <div className="relative z-10 -mt-10 text-[64px] leading-none sm:-mt-12 sm:text-[78px]" aria-hidden>
           {icon}
         </div>
-        <h1 className="mt-4 font-display text-[34px] leading-tight text-[#37352f] sm:text-[40px]">{title}</h1>
-        {lede && <p className="mt-3 text-[17px] leading-relaxed text-[#5f5e5b]">{lede}</p>}
+        <h1 className="mt-4 font-display text-[36px] font-bold leading-[1.05] tracking-tight text-ink sm:text-[46px]">{title}</h1>
+        {lede && <p className="mt-4 max-w-xl border-l-4 border-lemon pl-4 text-[18px] leading-relaxed text-ink/75">{lede}</p>}
       </div>
     </header>
   );
