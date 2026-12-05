@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DOCS_NAV, docHref } from "@/lib/docs/nav";
 
-/** Notion-style left rail: workspace switcher, grouped pages with emoji icons. */
+/** Dozi-branded left rail: navy panel, grouped pages, lemon pill for the open page. */
 export function Sidebar() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -27,16 +27,16 @@ export function Sidebar() {
       </button>
       <aside
         id="docs-sidebar"
-        className={`${open ? "translate-x-0" : "-translate-x-full"} fixed inset-y-0 left-0 z-40 w-64 shrink-0 overflow-y-auto border-r border-black/[0.06] bg-[#f7f7f5] px-2 py-3 text-[14px] text-[#5f5e5b] transition-transform md:sticky md:top-0 md:h-[100svh] md:translate-x-0`}
+        className={`${open ? "translate-x-0" : "-translate-x-full"} fixed inset-y-0 left-0 z-40 w-64 shrink-0 overflow-y-auto bg-ink px-3 py-4 text-[14px] text-paper/75 transition-transform md:sticky md:top-0 md:h-[100svh] md:translate-x-0`}
       >
-        <Link href="/" className="mb-3 flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-black/[0.04]">
+        <Link href="/" className="mb-4 flex items-center gap-2 rounded-full px-3 py-2 hover:bg-paper/10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.svg" alt="" width={22} height={22} className="rounded-[5px]" />
-          <span className="font-semibold text-[#37352f]">Dozi Docs</span>
+          <span className="font-display text-[16px] font-bold text-paper">Dozi Docs</span>
         </Link>
         {DOCS_NAV.map((section) => (
           <div key={section.title} className="mb-4">
-            <p className="px-2 pb-1 text-[12px] font-medium text-[#91918e]">{section.title}</p>
+            <p className="px-3 pb-1.5 font-mono text-[11px] uppercase tracking-wider text-lemon/80">{section.title}</p>
             <ul>
               {section.pages.map((p) => {
                 const href = docHref(p.slug);
@@ -47,7 +47,7 @@ export function Sidebar() {
                       href={href}
                       onClick={() => setOpen(false)}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-2 rounded-md px-2 py-1 hover:bg-black/[0.04] focus-visible:outline-2 focus-visible:outline-blue ${active ? "bg-black/[0.05] font-medium text-[#37352f]" : ""}`}
+                      className={`flex items-center gap-2 rounded-full px-3 py-1.5 transition ${active ? "bg-lemon font-semibold text-ink" : "hover:bg-paper/10 hover:text-paper"}`}
                     >
                       <span className="w-5 text-center" aria-hidden>
                         {p.icon}
