@@ -5,7 +5,7 @@ export const metadata = { title: { absolute: "Dozi Docs" } };
 
 export default function Page() {
   return (
-    <DocPage slug="" lede="Dozi is an AI payout agent for Nigerian brands that sell abroad. Customers pay in dollars; your tailor, supplier and rider get naira.">
+    <DocPage slug="" lede="Sell abroad. Settle your local suppliers locally in minutes. Dozi is an AI payout agent on Celo: customers pay in dollars, and your tailor, fabric vendor and dispatch rider get naira stablecoin, automatically.">
       <Properties
         items={[
           { icon: "⛓️", name: "Network", value: <Tag color="green">Celo mainnet · 42220</Tag> },
