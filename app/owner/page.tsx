@@ -16,6 +16,7 @@ import { MigratePayees } from "./MigratePayees";
 import { decisionMessage, type Decision } from "@/lib/dozi/decisionMessage";
 import { AppBar } from "@/components/ui/Frame";
 import { OwnerNav } from "@/components/owner/OwnerNav";
+import { OwnerStats } from "@/components/owner/OwnerStats";
 
 const ACTIVE = activeClaims();
 const CLAIMS = ACTIVE.address;
@@ -207,6 +208,7 @@ export default function OwnerPage() {
       <div className="space-y-4 px-4 pt-4 sm:px-6">
         {!TAG && <p className="dz-err-box">NEXT_PUBLIC_ATTRIBUTION_TAG is not set. Untagged transactions are refused.</p>}
         {account && !isOwner && <p className="dz-warn">This wallet isn&apos;t the owner ({short(OWNER)}). You can look around, but changes will be refused. <button className="dz-link" onClick={switchWallet}>Switch wallet</button></p>}
+        {!unavailable && <OwnerStats orders={orders} />}
         {ACTIVE.version === 2 && <MigratePayees canSend={ready} add={async (a) => void (await send("addPayee", a))} refreshKey={txs.length} />}
 
         {!unavailable && (
