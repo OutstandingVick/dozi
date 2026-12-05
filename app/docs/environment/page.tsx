@@ -21,7 +21,8 @@ export default function Page() {
           [k("RPC_URL"), "Celo RPC endpoint"],
           [k("MAX_RATE_DEVIATION_BPS"), "How far a quote may drift from the reference rate"],
           [k("LLM_API_KEY"), "Optional: adds the LLM note check"],
-          [k("WHATSAPP_TOKEN"), "Optional: sends claim links and held alerts"],
+          [k("RESEND_API_KEY / OWNER_EMAIL"), "Emails the owner when an order is held; without them the hold is only logged"],
+          [k("WHATSAPP_TOKEN"), "Optional (needs a Meta business setup): also sends held alerts and claim links on WhatsApp"],
         ]}
       />
       <H2>Browser</H2>

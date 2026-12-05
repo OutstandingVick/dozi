@@ -39,7 +39,7 @@ The first mainnet order, `DOZI-P1-0001` ([receipt](receipts/DOZI-P1-0001.json)):
 - **Can't pay twice.** `orderPaid[orderId]` is set before funds move, and a repeated order reverts on-chain (see above).
 - **Only the payee claims.** Not the agent, not another payee. The owner can reclaim unclaimed funds after 30 days, and can pause.
 - **Every tx is tagged.** All wallet clients come from one factory that wraps them with `withAttribution`, and it refuses to start without `ATTRIBUTION_TAG`. `deployContract` isn't wrapped by `withAttribution`, so deploys go through the tagged `sendTransaction`.
-- **Rule-based guards, run before anything is sent:** amounts match the cost sheet, the order isn't already paid, every payee is allowlisted, USD₮ needed ≤ USD₮ paid, and the FX rate is within `MAX_RATE_DEVIATION_BPS` of the reference (Phase 1 uses a fixed reference rate from env).
+- **Rule-based guards, run before anything is sent:** amounts match the cost sheet, the order isn't already paid, every payee is allowlisted, USD₮ needed ≤ USD₮ paid, and the FX rate is within `MAX_RATE_DEVIATION_BPS` of the reference (the Phase 1 script uses a fixed reference from env; the Phase 2 agent uses a live reference, see **FX reference** below).
 
 Contract details and invariants: [contracts/README.md](contracts/README.md).
 
@@ -56,7 +56,7 @@ customer ──pays exact USD₮──▶ agent wallet
               ┌── note check: regex always + LLM (optional, can only ADD a hold)
               ├── guards: cost sheet · not already paid · payees allowlisted
               ▼
-   flagged? ──yes──▶ HELD ─▶ owner sees reason on /owner (+ WhatsApp) ─▶ Approve (signed) │ Reject
+   flagged? ──yes──▶ HELD ─▶ owner sees reason on /owner (+ email) ─▶ Approve (signed) │ Reject
       │no                                    approve re-runs every guard ◀──┘
       ▼
   quote (Textile, exact cNGN) ─▶ funds-cover + FX-deviation guards ─▶ convert ─▶ createClaims ─▶ receipt ─▶ SETTLED
@@ -65,8 +65,10 @@ customer ──pays exact USD₮──▶ agent wallet
 
 - **Invoices:** `POST /api/invoices {productId, note}` returns a `/pay/<id>` link with the exact amount, the agent address and an EIP-681 QR. The customer's payment is theirs, so Dozi doesn't tag it.
 - **Agent:** `lib/dozi/agent.ts` uses only the four verbs. Every decision is written to the `events` audit log in `data/dozi.db` (SQLite, local).
+- **Escalation:** a held order stays in the `/owner` queue until the owner approves or rejects it. The owner is notified by **email** (Resend: `RESEND_API_KEY` + `OWNER_EMAIL`; chosen because it needs no bot, no business account and no domain to email yourself). The email and each held card carry a `wa.me` link to forward the details on WhatsApp in one tap. Automatic WhatsApp messages are sent **only if** `WHATSAPP_TOKEN` is set (Meta Cloud API, optional). With nothing configured, the watcher logs the hold.
+- **FX reference:** the rate guard compares each firm quote with a live reference: the median of a public FX API (open.er-api.com) and a Textile preview quote for the same size, cached 60 s, 3 s timeout per source. If the quote is worse than the reference by more than `MAX_RATE_DEVIATION_BPS`, Dozi re-quotes once, then holds. If no source answers, it uses `REFERENCE_NGN_PER_USDT` and logs `reference: fallback`. Each receipt records the reference, its sources and the deviation.
 - **LLM:** extraction, flagging and explanations only. It has no tools and never moves money. Invalid output or a refusal counts as suspicious. Without `LLM_API_KEY`, the regex checks run alone.
-- **Owner (`/owner`):** payee allowlist (MetaMask) · held queue with plain-English reasons and **Approve / Reject**, signed by the owner wallet and verified server-side · orders with receipts · Altana mandate.
+- **Owner (`/owner`):** payee allowlist (MetaMask) · held queue with plain-English reasons and **Approve / Reject**, signed by the owner wallet and verified server-side. Nothing moves until the owner decides · orders with receipts · Altana mandate.
 
 ### Guarantees
 
@@ -112,7 +114,7 @@ curl -X POST localhost:3000/api/invoices -H 'content-type: application/json' \
 
 ## Phase 3: the product people see
 
-A maker with no crypto wallet and no CELO can join with Google, get added as a payee, receive a WhatsApp claim link, and claim their naira without paying gas. The owner runs everything from a phone at a deployed URL.
+A maker with no crypto wallet and no CELO can join with Google, get added as a payee, receive a claim link (the owner shares it on WhatsApp in one tap), and claim their naira without paying gas. The owner runs everything from a phone at a deployed URL.
 
 ### Flows
 
@@ -124,7 +126,7 @@ create invite ──WhatsApp link──▶  /join/<id> → Google sign-in → em
                                                                           customer pays invoice
                                                                           → watcher → guards →
                                                                           convert → createClaims (v2)
-                                  ◀── WhatsApp claim link (auto, or Share button on /owner)
+                                  ◀── claim link: owner's one-tap WhatsApp Share on /owner (auto-sent only if WHATSAPP_TOKEN is set)
                                   /claim/<id> → Google → signs EIP-712 Claim ──▶ POST /api/claims/<id>/relay
                                                                           verify sig · simulate ·
                                                                           tagged relayer → claimWithSig

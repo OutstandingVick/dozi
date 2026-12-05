@@ -211,7 +211,7 @@ export default function OwnerPage() {
         {ACTIVE.version === 2 && <MigratePayees canSend={ready} add={async (a) => void (await send("addPayee", a))} refreshKey={txs.length} />}
 
         {!unavailable && (
-          <Card id="held" title="Held for your review" hint="Dozi paused these and paid no one. Approve to pay the cost sheet, or reject.">
+          <Card id="held" title="Held for your review" hint="Held for your approval: Dozi paid no one. You’re notified by email when one lands here. Approve to pay the cost sheet, or reject.">
             <HeldQueue orders={orders} canDecide={!!wallet && account === OWNER} decide={decide} />
           </Card>
         )}

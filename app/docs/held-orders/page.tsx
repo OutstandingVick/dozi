@@ -20,6 +20,10 @@ export default function Page() {
         Each held order shows the reason. <b>Approve</b> re-runs every <Link href="/docs/guards">guard</Link> and then settles; <b>Reject</b> closes the
         order with nothing paid out. Both are signed by the owner wallet.
       </P>
+      <Callout icon="📧" tone="yellow">
+        When an order is held you get an <b>email</b> with the reason and a link to <code>/owner</code>, plus a one-tap link to forward the details on
+        WhatsApp. Dozi sends WhatsApp messages itself only if the WhatsApp Cloud API is configured.
+      </Callout>
       <Callout icon="🔁" tone="blue">
         Approval is not a bypass. If a guard still fails after you approve, the order still doesn’t pay.
       </Callout>

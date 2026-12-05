@@ -18,7 +18,7 @@ const GUARANTEES = [
   ["Can't pay a stranger", "Your payee list lives on-chain. Dozi can only pay addresses you added; the contract rejects anything else."],
   ["Can't pay twice", "Every order can be paid once. A repeated order reverts on-chain."],
   ["Bounded and revocable", "With an Altana mandate, Dozi works within a daily cap, on approved contracts, until an expiry. Revoke it with one tap."],
-  ["Checks before money moves", "Cost-sheet, duplicate-order and exchange-rate guards run first. Suspicious order notes wait for you, explained in plain English."],
+  ["Checks before money moves", "Cost-sheet, duplicate-order and live exchange-rate guards run first. Anything odd is held for your approval, explained in plain English; you’re notified by email."],
   ["Every step on the record", "Each payout has a public receipt, and every transaction carries Dozi's on-chain attribution tag."],
 ] as const;
 

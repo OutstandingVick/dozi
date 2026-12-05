@@ -12,10 +12,16 @@ export default function Page() {
           ["Duplicate order", "The order ID was never paid, in the store and on-chain", "Refused"],
           ["Allowlist", "Every payee is on the DoziClaims allowlist", "Order held"],
           ["Funds cover", "USD₮ the swap needs ≤ USD₮ the customer paid", "Refused"],
-          ["FX deviation", <>Quoted rate is within <C key="b">MAX_RATE_DEVIATION_BPS</C> of the reference</>, "Refused"],
+          ["FX rate", <>Firm quote is not worse than the live market reference by more than <C key="b">MAX_RATE_DEVIATION_BPS</C></>, "Re-quoted once, then held"],
           ["Note check", "Regex for payment instructions or injection, plus the optional LLM", "Order held"],
         ]}
       />
+      <H2>The rate check</H2>
+      <P>
+        The reference is the median of two live sources: a public FX API (open.er-api.com) and a Textile preview quote for the same order size. It is
+        cached for 60 seconds and each source has 3 seconds to answer. A quote better than market always passes. If no source answers, Dozi uses{" "}
+        <C>REFERENCE_NGN_PER_USDT</C> and logs <C>reference: fallback</C>. Every receipt records the reference, its sources and the deviation.
+      </P>
       <H2>The note check</H2>
       <P>
         Customers can leave a note. The regex check always runs; if <C>LLM_API_KEY</C> is set, an LLM also reads it. The LLM can only add a hold, never
