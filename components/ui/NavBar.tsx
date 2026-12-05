@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IconWallet } from "@tabler/icons-react";
 
 const LINKS = [
   { href: "/app", label: "App" },
@@ -32,10 +33,7 @@ export function NavBar({ sticky = true }: { sticky?: boolean } = {}) {
           aria-label="My wallet" title="My wallet"
           className="grid h-11 w-11 place-items-center rounded-full border-2 border-ink transition hover:bg-lemon"
         >
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="6" width="18" height="13" rx="2.5" />
-            <path d="M3 10h18M16 14.5h2" />
-          </svg>
+          <IconWallet size={19} stroke={2.2} aria-hidden />
         </Link>
       </div>
     </nav>
