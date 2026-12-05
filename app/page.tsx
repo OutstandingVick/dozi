@@ -35,10 +35,10 @@ export default function Home() {
       {/* Hero */}
       <section className="relative mx-auto grid min-h-[100svh] w-full max-w-6xl items-center gap-8 px-4 pb-20 pt-10 sm:px-8 md:grid-cols-[1.2fr_1fr]">
         <div className="order-2 md:order-1">
-          <h1 className="font-display text-[clamp(2.75rem,8vw,6.5rem)] font-bold leading-[0.95] tracking-tight">
+          <h1 className="font-display text-[clamp(2rem,5.2vw,4.75rem)] leading-[1] tracking-tight">
             Dollars arrive.
             <br />
-            <span className="block text-lemon md:pl-[0.6em]">Makers get naira.</span>
+            <span className="mt-1 block font-accent text-lemon">Makers get naira.</span>
           </h1>
           <div className="mt-8 max-w-sm space-y-4 sm:ml-auto md:ml-0">
             <p className="text-[15px] leading-snug text-paper/80">

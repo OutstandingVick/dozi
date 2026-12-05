@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import { Geist_Mono, Nunito, Special_Gothic_Expanded_One } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const body = Nunito({
+  variable: "--font-nunito",
   subsets: ["latin"],
 });
 
-const display = Space_Grotesk({
-  variable: "--font-space",
+const display = Special_Gothic_Expanded_One({
+  variable: "--font-gothic",
   subsets: ["latin"],
-  weight: ["500", "700"],
+  weight: "400",
 });
 
 const geistMono = Geist_Mono({
@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}
+      className={`${body.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

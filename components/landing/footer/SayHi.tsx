@@ -3,7 +3,7 @@ import Link from "next/link";
 export function SayHi() {
   return (
     <div className="flex flex-col items-start md:items-center md:text-center">
-      <h2 className="font-display text-2xl font-bold">Say Hi!</h2>
+      <h2 className="font-accent text-3xl">Say Hi!</h2>
       <p className="mt-4 text-[17px]">Selling abroad? Pay your makers in naira.</p>
       <Link
         href="/owner"
