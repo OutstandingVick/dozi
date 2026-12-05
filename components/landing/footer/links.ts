@@ -5,7 +5,8 @@ export const NAV_LINKS = [
   { href: "/wallet", label: "Maker wallet" },
   { href: "/agent.json", label: "Agent card" },
   { href: `${GITHUB}/blob/main/receipts/DOZI-P1-0001.json`, label: "Live receipt" },
-  { href: `${GITHUB}#readme`, label: "How it works" },
+  { href: "/docs", label: "Docs" },
+  { href: "/docs/how-it-works", label: "How it works" },
 ];
 
 export const SOCIAL_LINKS = [
