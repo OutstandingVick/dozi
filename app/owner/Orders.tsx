@@ -3,15 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import type { OrderView } from "@/lib/dozi/orders";
 import { claimMessage, waLink } from "@/lib/dozi/claimMessage";
+import { StatusPill } from "@/components/app/StatusPill";
 
-const STATUS_STYLE: Record<string, string> = {
-  settled: "dz-ok",
-  held: "text-lemon",
-  failed: "dz-err",
-  rejected: "dz-muted",
-  paid: "text-paper",
-  open: "text-paper/40",
-};
 const short = (h: string) => `${h.slice(0, 8)}…${h.slice(-4)}`;
 
 export function useOrders() {
@@ -42,8 +35,8 @@ export function OrdersList({ orders, unavailable }: { orders: OrderView[]; unava
       {orders.map((o) => (
         <li key={o.id} className="dz-card p-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="font-bold">{o.product}</span>
-            <span className={STATUS_STYLE[o.status]}>{o.status}</span>
+            <span className="font-display text-lg font-bold">{o.product}</span>
+            <StatusPill status={o.status} />
           </div>
           <div className="mt-2 grid grid-cols-3 gap-2 text-center text-sm">
             <div className="dz-tile">
