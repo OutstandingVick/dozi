@@ -136,3 +136,7 @@ body {
     radial-gradient(circle at 1px 1px, rgba(10, 26, 74, 0.35) 1px, transparent 0) 0 0 / 14px 14px,
     linear-gradient(100deg, #1f4fff 0%, #1f4fff 55%, #fff44f 55%, #fff44f 100%);
 }
+.dz-docs ::selection {
+  background: #fff44f;
+  color: #0a1a4a;
+}
