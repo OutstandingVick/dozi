@@ -17,14 +17,14 @@ export function Properties({ items }: { items: { icon: string; name: string; val
   );
 }
 
-/** Notion select tag. */
+/** Pill tag in brand colours. */
 export function Tag({ children, color = "yellow" }: { children: ReactNode; color?: "yellow" | "blue" | "green" | "gray" | "red" }) {
   const c = {
-    yellow: "bg-[#fdecc8] text-[#402c1b]",
-    blue: "bg-[#d3e5ef] text-[#183347]",
-    green: "bg-[#dbeddb] text-[#1c3829]",
-    gray: "bg-[#e3e2e0] text-[#32302c]",
-    red: "bg-[#ffe2dd] text-[#5d1715]",
+    yellow: "bg-lemon text-ink",
+    blue: "bg-blue text-paper",
+    green: "bg-ink text-lemon",
+    gray: "bg-ink/10 text-ink",
+    red: "bg-[#ff8f8f] text-ink",
   }[color];
-  return <span className={`mr-1 inline-block rounded px-1.5 py-px text-[13px] ${c}`}>{children}</span>;
+  return <span className={`mr-1 inline-block rounded-full px-2.5 py-px text-[12px] font-semibold ${c}`}>{children}</span>;
 }
