@@ -10,7 +10,7 @@ export function Code({ children, lang = "bash" }: { children: string; lang?: str
   );
 }
 
-/** Inline code, Notion's red-on-gray style. */
+/** Inline code: ink on a soft blue tint. */
 export function C({ children }: { children: React.ReactNode }) {
-  return <code className="rounded bg-[rgba(135,131,120,0.15)] px-1 py-px font-mono text-[0.85em] text-[#eb5757]">{children}</code>;
+  return <code className="rounded-md bg-blue/10 px-1.5 py-px font-mono text-[0.85em] text-blue">{children}</code>;
 }
