@@ -1,5 +1,6 @@
 "use client";
 
+import { IconCircleCheck, IconCircleX } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { getAddress, type Address } from "viem";
 import { MakerShell } from "@/components/maker/MakerShell";
@@ -126,7 +127,7 @@ export function GaslessClaim({ claimId }: { claimId: string }) {
               <a className="dz-link" href={`https://celoscan.io/tx/${done?.tx ?? info.claimTx}`} target="_blank" rel="noreferrer">
                 View transaction
               </a>
-              {done && <> · Dozi tag {done.tagged ? "✔" : "✖"}</>}
+              {done && <> · Dozi tag {done.tagged ? <IconCircleCheck size={14} className="inline-block align-[-2px]" aria-hidden /> : <IconCircleX size={14} className="inline-block align-[-2px]" aria-hidden />}</>}
             </p>
           )}
           {info.orderId && (

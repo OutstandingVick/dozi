@@ -1,3 +1,4 @@
+import { IconCircleCheck, IconCircleX } from "@tabler/icons-react";
 import { Suspense } from "react";
 import { Frame } from "@/components/ui/Frame";
 import Link from "next/link";
@@ -96,7 +97,7 @@ async function Receipt({ params }: { params: Promise<{ orderId: string }> }) {
       <section>
         <h2 className="mb-1 font-bold">Every transaction</h2>
         <p className="mb-2 text-xs dz-muted">
-          {r.allTagged ? "✔ " : "✖ "}Every transaction Dozi sent carries its ERC-8021 attribution tag <code>{r.attributionTag}</code>, checked with <code>verifyTx</code>.
+          {r.allTagged ? <IconCircleCheck size={14} className="inline-block align-[-2px]" aria-hidden /> : <IconCircleX size={14} className="inline-block align-[-2px]" aria-hidden />} Every transaction Dozi sent carries its ERC-8021 attribution tag <code>{r.attributionTag}</code>, checked with <code>verifyTx</code>.
         </p>
         <ul className="divide-y divide-paper/15 border border-paper/15">
           {r.transactions.map((t) => (
@@ -110,7 +111,7 @@ async function Receipt({ params }: { params: Promise<{ orderId: string }> }) {
                 </a>
               </span>
               <span className={`text-xs ${!t.doziSent ? "dz-muted" : t.tagged ? "dz-ok" : "dz-err"}`} title={t.codes.join(", ")}>
-                {!t.doziSent ? "customer's tx" : t.tagged ? `✔ ${r.attributionTag}` : "✖ tag missing"}
+                {!t.doziSent ? "customer's tx" : t.tagged ? <><IconCircleCheck size={14} className="inline-block align-[-2px]" aria-hidden /> {r.attributionTag}</> : <><IconCircleX size={14} className="inline-block align-[-2px]" aria-hidden /> tag missing</>}
               </span>
             </li>
           ))}

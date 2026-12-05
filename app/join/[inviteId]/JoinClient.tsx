@@ -1,5 +1,6 @@
 "use client";
 
+import { IconArrowRight } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { MakerShell } from "@/components/maker/MakerShell";
 import { useMaker } from "@/components/maker/useMaker";
@@ -190,7 +191,7 @@ export function JoinClient({ inviteId }: { inviteId: string }) {
             <p className="font-mono text-[11px]">Next</p>
             <p className="mt-3 font-display text-lg font-bold leading-tight">
               {invite.status === "added" ? "Watch WhatsApp for your claim link" : invite.status === "ready" ? "Wait for the seller to add you" : "Sign in with Google"}{" "}
-              <span aria-hidden>→</span>
+              <IconArrowRight size={18} stroke={2.2} aria-hidden />
             </p>
           </div>
         </div>
@@ -201,7 +202,7 @@ export function JoinClient({ inviteId }: { inviteId: string }) {
 
 /** "Fig. 02": the supplier's payee card, tilted on a blueprint grid like the landing page's claim card. */
 function PayeeCard({ name, role, address, status }: { name: string; role: string; address: string | null; status: Invite["status"] }) {
-  const badge = status === "added" ? "Payee ✔" : status === "ready" ? "Joined" : status === "cancelled" ? "Cancelled" : "Invited";
+  const badge = status === "added" ? "Payee added" : status === "ready" ? "Joined" : status === "cancelled" ? "Cancelled" : "Invited";
   return (
     <figure className="relative mx-auto aspect-[5/4] w-full max-w-[380px] font-mono text-[11px] text-paper/70">
       <div className="absolute inset-[4%] rounded-full border border-dashed border-paper/15" />

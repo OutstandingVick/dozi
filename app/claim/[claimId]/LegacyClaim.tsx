@@ -1,5 +1,6 @@
 "use client";
 
+import { IconCircleCheck, IconCircleX } from "@tabler/icons-react";
 import { useCallback, useEffect, useState } from "react";
 import { createPublicClient, custom, erc20Abi, formatUnits, getAddress, http, type Address, type EIP1193Provider, type Hash } from "viem";
 import { celo } from "viem/chains";
@@ -160,7 +161,7 @@ export function LegacyClaim({ claimId }: { claimId: string }) {
               <a className="dz-link" href={`https://celoscan.io/tx/${tx.hash}`} target="_blank" rel="noreferrer">
                 {short(tx.hash)}
               </a>
-              {tx.tagged !== undefined && <> · tag {tx.tagged ? "✔" : "✖"}</>}
+              {tx.tagged !== undefined && <> · tag {tx.tagged ? <IconCircleCheck size={14} className="inline-block align-[-2px]" aria-hidden /> : <IconCircleX size={14} className="inline-block align-[-2px]" aria-hidden />}</>}
             </p>
           )}
           {error && <p className="mt-4 dz-err">{error}</p>}
