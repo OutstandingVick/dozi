@@ -81,12 +81,19 @@ export function InvitesPanel({
       {invites?.length === 0 && <p className="dz-muted">No invites yet.</p>}
       <ul className="space-y-2">
         {invites?.map((i) => (
-          <li key={i.id} className="dz-card p-3">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="font-bold">
-                {i.label} <span className="font-normal dz-muted">· {i.role}</span>
+          <li key={i.id} className="rounded-3xl bg-paper/[0.04] p-4 outline outline-1 outline-paper/10">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="flex items-center gap-3">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-paper font-display font-bold text-ink">{i.label.trim()[0]?.toUpperCase() ?? "?"}</span>
+                <span className="font-bold">
+                  {i.label} <span className="font-normal dz-muted">· {i.role}</span>
+                </span>
               </span>
-              <span className={i.status === "ready" ? "text-lemon" : i.status === "added" ? "dz-ok" : "dz-muted"}>{STATUS[i.status]}</span>
+              <span
+                className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] ${i.status === "added" ? "bg-lemon text-ink" : i.status === "ready" ? "bg-blue text-paper" : "border border-paper/30 text-paper/70"}`}
+              >
+                {STATUS[i.status]}
+              </span>
             </div>
             {i.address && <p className="mt-1 break-all font-mono text-xs dz-muted">{i.address}</p>}
             <div className="mt-2 flex flex-wrap gap-2 text-sm">
