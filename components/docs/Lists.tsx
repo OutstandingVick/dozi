@@ -12,13 +12,16 @@ export function Bullets({ items }: { items: ReactNode[] }) {
   );
 }
 
-/** Numbered steps. */
+/** Numbered steps with lemon number badges. */
 export function Steps({ items }: { items: ReactNode[] }) {
   return (
-    <ol className="my-2 space-y-1 pl-6 [list-style:decimal]">
+    <ol className="my-4 space-y-2.5">
       {items.map((it, i) => (
-        <li key={i} className="pl-1 leading-[1.7]">
-          {it}
+        <li key={i} className="flex items-start gap-3 leading-[1.7]">
+          <span aria-hidden className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-lemon font-display text-[13px] font-bold text-ink">
+            {i + 1}
+          </span>
+          <span className="min-w-0 flex-1">{it}</span>
         </li>
       ))}
     </ol>
