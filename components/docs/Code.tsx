@@ -3,7 +3,7 @@ export function Code({ children, lang = "bash" }: { children: string; lang?: str
   return (
     <figure className="my-4 overflow-hidden rounded-md bg-[#f7f6f3]">
       <figcaption className="px-4 pt-2.5 font-mono text-[11px] text-[#91918e]">{lang}</figcaption>
-      <pre className="overflow-x-auto px-4 pb-4 pt-2 font-mono text-[13px] leading-relaxed text-[#37352f]">
+      <pre tabIndex={0} className="overflow-x-auto px-4 pb-4 pt-2 font-mono text-[13px] leading-relaxed text-[#37352f]">
         <code>{children.trim()}</code>
       </pre>
     </figure>
