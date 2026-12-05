@@ -4,7 +4,7 @@ import { DocIcon } from "./DocIcon";
 export function PageHeader({ slug, title, lede }: { slug: string; title: string; lede?: string }) {
   return (
     <header>
-      <div aria-hidden className="dz-docs-cover relative left-1/2 h-36 w-[100vw] -translate-x-1/2 sm:h-48 md:w-[calc(100vw-16rem)]" />
+      <div aria-hidden className="dz-docs-cover relative left-1/2 h-[4.5rem] w-[100vw] -translate-x-1/2 sm:h-24 md:w-[calc(100vw-16rem)]" />
       <div>
         <div className="relative z-10 -mt-10 grid h-20 w-20 place-items-center rounded-3xl bg-ink text-lemon shadow-[0_8px_30px_rgba(10,26,74,0.35)] sm:-mt-12 sm:h-24 sm:w-24" aria-hidden>
           <DocIcon slug={slug} size={44} />
