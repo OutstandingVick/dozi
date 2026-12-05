@@ -23,8 +23,8 @@ export function Topbar() {
           </span>
         </>
       )}
-      <Link href="/owner" className="ml-auto rounded px-2 py-1 font-medium hover:bg-black/[0.04]">
-        Open app ↗
+      <Link href="/app" className="ml-auto rounded-full bg-ink px-3 py-1 font-sans text-[13px] font-semibold text-paper transition hover:bg-blue">
+        Open app →
       </Link>
     </div>
   );
