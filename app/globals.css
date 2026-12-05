@@ -1,11 +1,5 @@
 @import "tailwindcss";
 
-/* Glister is a commercial display face: drop Glister.woff2 into public/fonts to enable it. */
-@font-face {
-  font-family: "Glister";
-  src: url("/fonts/Glister.woff2") format("woff2"), url("/fonts/Glister.otf") format("opentype");
-  font-display: swap;
-}
 
 :root {
   --background: #0a1a4a;
@@ -19,7 +13,7 @@
   --font-sans: var(--font-nunito);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-gothic);
-  --font-accent: "Glister", var(--font-gothic);
+  --font-accent: var(--font-gasoek);
   --color-ink: #0a1a4a;
   --color-ink-2: #12276b;
   --color-blue: #1f4fff;

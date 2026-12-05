@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Nunito, Special_Gothic_Expanded_One } from "next/font/google";
+import { Gasoek_One, Geist_Mono, Nunito, Special_Gothic_Expanded_One } from "next/font/google";
 import "./globals.css";
+
+const accent = Gasoek_One({
+  variable: "--font-gasoek",
+  subsets: ["latin"],
+  weight: "400",
+});
 
 const body = Nunito({
   variable: "--font-nunito",
@@ -28,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${body.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}
+      className={`${body.variable} ${accent.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
