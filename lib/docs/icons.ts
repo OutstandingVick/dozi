@@ -1,12 +1,12 @@
 import {
   IconApi, IconBook, IconCash, IconCompass, IconFileCode, IconFileInvoice, IconHandStop, IconHelpCircle, IconKey, IconLayoutDashboard,
   IconLayoutGrid, IconLock, IconMail, IconMapPin, IconNeedleThread, IconReceipt, IconRocket, IconSettings, IconShield, IconTable,
-  IconTerminal2, IconTicket, IconWaveSine, type Icon,
+  IconTerminal2, IconTicket, IconHome, type Icon,
 } from "@tabler/icons-react";
 
 /** Tabler icon for each docs page, by slug ("" is the introduction). */
 export const DOC_ICONS: Record<string, Icon> = {
-  "": IconWaveSine,
+  "": IconHome,
   quickstart: IconRocket,
   "how-it-works": IconCompass,
   invoices: IconFileInvoice,
