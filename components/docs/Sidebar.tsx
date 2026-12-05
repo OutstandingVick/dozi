@@ -21,7 +21,7 @@ export function Sidebar() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="docs-sidebar"
-        className="fixed bottom-4 right-4 z-50 rounded-full bg-ink px-4 py-2.5 text-sm font-semibold text-lemon shadow-lg md:hidden"
+        className="fixed bottom-4 right-4 z-50 rounded-full bg-lemon px-5 py-3 font-display text-sm font-bold text-ink shadow-[0_8px_30px_rgba(10,26,74,0.35)] md:hidden"
       >
         {open ? "Close" : "☰ Pages"}
       </button>
