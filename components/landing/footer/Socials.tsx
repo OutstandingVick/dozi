@@ -14,7 +14,7 @@ export function Socials() {
               href={s.href}
               aria-label={s.label}
               title={s.label}
-              className="grid h-12 w-12 place-items-center rounded-full bg-ink text-lemon transition hover:bg-blue"
+              className="grid h-12 w-12 place-items-center rounded-full bg-ink text-lemon transition hover:bg-blue focus-visible:outline-4 focus-visible:outline-blue"
             >
               <Icon />
             </a>
