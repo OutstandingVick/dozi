@@ -21,5 +21,5 @@ export function H3({ children }: { children: ReactNode }) {
 
 /** Body paragraph. */
 export function P({ children }: { children: ReactNode }) {
-  return <p className="my-2.5 text-[16px] leading-[1.7]">{children}</p>;
+  return <p className="my-3 text-[16.5px] leading-[1.75] text-ink/85">{children}</p>;
 }
