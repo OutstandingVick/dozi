@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ALL_DOCS, docHref } from "@/lib/docs/nav";
+import { DocIcon } from "./DocIcon";
 
 /** Breadcrumb bar: section / page, plus a link to the app. */
 export function Topbar() {
@@ -18,8 +19,8 @@ export function Topbar() {
           <span className="text-ink/25">/</span>
           <span className="hidden px-1.5 sm:inline">{page.section}</span>
           <span className="hidden text-ink/25 sm:inline">/</span>
-          <span className="truncate px-1.5 font-semibold text-ink">
-            {page.icon} {page.title}
+          <span className="flex min-w-0 items-center gap-1.5 truncate px-1.5 font-semibold text-ink">
+            <DocIcon slug={page.slug} size={14} className="shrink-0" /> {page.title}
           </span>
         </>
       )}
