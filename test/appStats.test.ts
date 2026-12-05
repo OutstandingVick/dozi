@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { appStats } from "../lib/dozi/appStats";
+import { appStats, suppliersFrom } from "../lib/dozi/appStats";
 import { ago, naira, shortAddr, usd } from "../lib/dozi/format";
 import type { OrderView } from "../lib/dozi/orders";
 
@@ -32,6 +32,17 @@ test("appStats on no orders", () => {
   assert.equal(s.total, 0);
   assert.equal(s.avgRate, null);
   assert.equal(s.lastOrderAt, null);
+});
+
+test("suppliersFrom merges a payee across products", () => {
+  const rows = suppliersFrom([
+    { id: "a", name: "A", costSheet: [{ payeeLabel: "tailor", payeeAddress: "0xAbC", ngnAmount: "1000" }] },
+    { id: "b", name: "B", costSheet: [{ payeeLabel: "tailor", payeeAddress: "0xabc", ngnAmount: "500" }, { payeeLabel: "rider", payeeAddress: "0xdef", ngnAmount: "200" }] },
+  ]);
+  assert.equal(rows.length, 2);
+  const tailor = rows.find((r) => r.labels.includes("tailor"))!;
+  assert.deepEqual(tailor.products, ["A", "B"]);
+  assert.equal(tailor.ngnPerRun, 1500);
 });
 
 test("format helpers", () => {
