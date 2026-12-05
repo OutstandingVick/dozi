@@ -43,6 +43,11 @@ const schema = z.object({
   /** 1 = Phase 1 contract (payee pays gas), 2 = gasless claims via claimWithSig. */
   DOZI_CLAIMS_VERSION: z.coerce.number().int().min(1).max(2).default(1),
   MAX_RATE_DEVIATION_BPS: z.coerce.number().int().min(0).max(10_000).default(150),
+  /**
+   * "live" (default): median of the FX API and a Textile preview. "fallback": skip live sources and
+   * use REFERENCE_NGN_PER_USDT, logged as reference: fallback (used to prove the rate hold).
+   */
+  RATE_REFERENCE_SOURCES: z.enum(["live", "fallback"]).default("live"),
   /** Fallback reference FX rate (cNGN per 1 USD₮), used and logged only when no live source answers. */
   REFERENCE_NGN_PER_USDT: z.string().regex(/^\d+(\.\d+)?$/).optional(),
 });

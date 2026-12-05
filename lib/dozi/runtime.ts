@@ -32,7 +32,7 @@ export async function liveAgentDeps(
     decimals,
     // Live median of a public FX API and a Textile preview; the env rate is only a logged fallback.
     referenceRate: liveReferenceRate({
-      sources: [fxApiSource(), textilePreviewSource(textile, config.CHAIN_ID, decimals)],
+      sources: config.RATE_REFERENCE_SOURCES === "fallback" ? [] : [fxApiSource(), textilePreviewSource(textile, config.CHAIN_ID, decimals)],
       fallback: config.REFERENCE_NGN_PER_USDT,
     }),
     maxRateBps: config.MAX_RATE_DEVIATION_BPS,
