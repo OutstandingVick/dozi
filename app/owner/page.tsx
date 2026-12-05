@@ -15,6 +15,7 @@ import { ownerActionMessage } from "@/lib/dozi/ownerAction";
 import { MigratePayees } from "./MigratePayees";
 import { decisionMessage, type Decision } from "@/lib/dozi/decisionMessage";
 import { AppBar } from "@/components/ui/Frame";
+import { OwnerNav } from "@/components/owner/OwnerNav";
 
 const ACTIVE = activeClaims();
 const CLAIMS = ACTIVE.address;
@@ -196,13 +197,7 @@ export default function OwnerPage() {
             </span>
           )}
         </div>
-        <nav className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 text-sm">
-          {NAV.map(([id, label]) => (
-            <a key={id} href={`#${id}`} className={`dz-chip shrink-0 px-3 py-1 font-mono text-[12px] ${id === "held" && held ? "border-lemon text-lemon" : ""}`}>
-              {label}
-            </a>
-          ))}
-        </nav>
+        <OwnerNav items={NAV} alert={held ? "held" : undefined} />
       </header>
 
       <div className="space-y-4 px-4 pt-4 sm:px-6">
