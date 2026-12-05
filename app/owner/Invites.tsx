@@ -30,7 +30,7 @@ export function InvitesPanel({
   }, []);
   useEffect(() => {
     const t = setTimeout(load, 0);
-    const i = setInterval(load, 10_000); // makers join from their phones
+    const i = setInterval(load, 10_000); // suppliers join from their phones
     return () => {
       clearTimeout(t);
       clearInterval(i);

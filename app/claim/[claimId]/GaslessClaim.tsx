@@ -73,7 +73,7 @@ function ClaimAction({ info, onClaimed, onStale }: { info: ClaimInfo; onClaimed:
             }
             onClaimed(j.hash, !!j.tagged);
           } catch (e) {
-            // Usually the maker closed the signing popup.
+            // Usually the supplier closed the signing popup.
             const msg = e instanceof Error ? e.message : String(e);
             setError(/reject|denied|cancel|closed/i.test(msg) ? "You closed the approval. Tap Claim when you're ready." : explainClaimFailure(0).message);
           } finally {

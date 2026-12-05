@@ -162,7 +162,7 @@ export default function OwnerPage() {
     ["held", `Review${held ? ` (${held})` : ""}`],
     ["orders", "Orders"],
     ["products", "Products"],
-    ["makers", "Suppliers"],
+    ["suppliers", "Suppliers"],
     ["mandate", "Mandate"],
     ["payees", "Payees"],
   ] as const;
@@ -224,7 +224,7 @@ export default function OwnerPage() {
           <ProductsPanel canOwner={ready} signAction={signAction} />
         </Card>
 
-        <Card id="makers" title="Suppliers" hint="Invite a supplier, they join with Google, then add them as a payee.">
+        <Card id="suppliers" title="Suppliers" hint="Invite a supplier, they join with Google, then add them as a payee.">
           <InvitesPanel canOwner={ready} signAction={signAction} addPayee={(a) => send("addPayee", a)} />
         </Card>
 

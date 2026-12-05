@@ -199,7 +199,7 @@ export function JoinClient({ inviteId }: { inviteId: string }) {
   );
 }
 
-/** "Fig. 02": the maker's payee card, tilted on a blueprint grid like the landing page's claim card. */
+/** "Fig. 02": the supplier's payee card, tilted on a blueprint grid like the landing page's claim card. */
 function PayeeCard({ name, role, address, status }: { name: string; role: string; address: string | null; status: Invite["status"] }) {
   const badge = status === "added" ? "Payee ✔" : status === "ready" ? "Joined" : status === "cancelled" ? "Cancelled" : "Invited";
   return (
