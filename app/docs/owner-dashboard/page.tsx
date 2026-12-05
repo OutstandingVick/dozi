@@ -1,3 +1,4 @@
+import { IconPlayerPause, IconWallet } from "@tabler/icons-react";
 import Link from "next/link";
 import { C, Callout, DocPage, H2, P, Table, docMeta } from "@/components/docs";
 
@@ -22,10 +23,10 @@ export default function Page() {
           ["Allowlist", "The raw on-chain payee list"],
         ]}
       />
-      <Callout icon="🦊" tone="yellow">
+      <Callout icon={IconWallet} tone="yellow">
         Connected the wrong account? Use <b>Switch wallet</b> in the notice to pick the owner account again.
       </Callout>
-      <Callout icon="⏸️" tone="red">
+      <Callout icon={IconPlayerPause} tone="red">
         To stop everything in one action, <C>pause</C> the contract from the owner wallet. Claims and new payouts wait until you unpause.
       </Callout>
     </DocPage>

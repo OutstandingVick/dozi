@@ -1,3 +1,4 @@
+import { IconBan, IconCircleCheck } from "@tabler/icons-react";
 import { C, Callout, DocPage, H2, Steps, docMeta } from "@/components/docs";
 
 export const metadata = docMeta("invites");
@@ -15,10 +16,10 @@ export default function Page() {
           "Add their address to the product’s cost sheet so new orders pay them.",
         ]}
       />
-      <Callout icon="✅" tone="green">
+      <Callout icon={IconCircleCheck} tone="green">
         The invite page shows the supplier a four-step ledger: invite sent, joined with Google, added as payee, first payout.
       </Callout>
-      <Callout icon="🚫" tone="gray">
+      <Callout icon={IconBan} tone="gray">
         You can cancel a pending invite at any time. Removing a payee later is a separate on-chain <C>removePayee</C> call.
       </Callout>
     </DocPage>

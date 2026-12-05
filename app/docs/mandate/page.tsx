@@ -1,3 +1,4 @@
+import { IconCoin, IconHandOff } from "@tabler/icons-react";
 import { C, Callout, DocPage, H2, P, Steps, Table, docMeta } from "@/components/docs";
 
 export const metadata = docMeta("mandate");
@@ -27,10 +28,10 @@ export default function Page() {
           <>Point <C>DoziClaims.setAgent</C> at the passkey wallet and set <C>AGENT_MODE=altana</C>.</>,
         ]}
       />
-      <Callout icon="🛑" tone="red">
+      <Callout icon={IconHandOff} tone="red">
         <b>Revoke (passkey)</b> on <C>/owner</C> ends the session in one transaction. Dozi refuses to sign from then on.
       </Callout>
-      <Callout icon="💰" tone="yellow">
+      <Callout icon={IconCoin} tone="yellow">
         A first grant costs about 18.6 CELO in KeyStore fees. MetaMask can’t be the admin here because it won’t sign the EIP-7702 flow, so your
         passkey is.
       </Callout>
