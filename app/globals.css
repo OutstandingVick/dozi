@@ -115,19 +115,21 @@ body {
   .dz-peek { animation: none; }
 }
 
-/* Docs: Notion-like light pages inside the navy app */
+/* Docs: Dozi-branded reading pages (white paper, ink text, blue links, lemon highlights) */
 .dz-docs {
   color-scheme: light;
 }
 .dz-docs a:not([class]) {
-  color: inherit;
+  color: #1f4fff;
+  font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: rgba(55, 53, 47, 0.4);
+  text-decoration-color: rgba(31, 79, 255, 0.35);
+  text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
 .dz-docs a:not([class]):hover {
-  text-decoration-color: #1f4fff;
-  color: #1f4fff;
+  color: #0a1a4a;
+  text-decoration-color: #fff44f;
 }
 .dz-docs-cover {
   background:
