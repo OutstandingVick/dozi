@@ -1,3 +1,4 @@
+import { NavBar } from "@/components/ui/NavBar";
 import Link from "next/link";
 import { BootIntro } from "@/components/landing/BootIntro";
 import { ClaimCard } from "@/components/landing/ClaimCard";
@@ -28,6 +29,7 @@ export default function Home() {
   return (
     <main className="w-full bg-ink text-paper">
       <BootIntro />
+      <NavBar />
 
       {/* Hero */}
       <section className="relative mx-auto grid min-h-[100svh] w-full max-w-6xl items-center gap-8 px-4 pb-20 pt-10 sm:px-8 md:grid-cols-[1.2fr_1fr]">
