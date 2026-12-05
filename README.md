@@ -1,6 +1,6 @@
 # Dozi
 
-**Sell abroad. Settle your local suppliers locally in minutes.**
+**Sell abroad. Pay local suppliers instantly.**
 
 Dozi is an AI payout agent on Celo for Nigerian businesses that sell abroad. When a customer pays in dollars, Dozi converts on Textile FX and pays each supplier (tailor, fabric vendor, dispatch rider) in naira stablecoin, automatically.
 

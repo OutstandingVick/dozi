@@ -62,7 +62,7 @@ export default function Home() {
           <h1 className="font-display text-[clamp(2rem,5.2vw,4.75rem)] leading-[1] tracking-tight">
             Sell abroad.
             <br />
-            <span className="mt-1 block font-accent text-lemon">Settle your local suppliers locally in minutes.</span>
+            <span className="mt-1 block font-accent text-lemon">Pay local suppliers instantly.</span>
           </h1>
           <div className="mt-8 max-w-sm space-y-4 sm:ml-auto md:ml-0">
             <p className="text-[15px] leading-snug text-paper/80">
