@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export function Toggle({ title, children }: { title: string; children: ReactNode }) {
   return (
     <details className="group my-1.5">
-      <summary className="flex cursor-pointer list-none items-start gap-1.5 rounded px-1 py-0.5 hover:bg-black/[0.03] [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-start gap-1.5 rounded px-1 py-0.5 hover:bg-black/[0.03] focus-visible:outline-2 focus-visible:outline-blue [&::-webkit-details-marker]:hidden">
         <span aria-hidden className="mt-[3px] inline-block w-4 text-[11px] text-[#91918e] transition-transform group-open:rotate-90">
           ▶
         </span>
