@@ -1,3 +1,4 @@
+import { SiteFooter } from "@/components/landing/footer/SiteFooter";
 import { NavBar } from "@/components/ui/NavBar";
 import Link from "next/link";
 import { BootIntro } from "@/components/landing/BootIntro";
@@ -100,15 +101,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="mx-auto flex w-full max-w-6xl flex-wrap justify-between gap-3 px-4 py-6 font-mono text-[11px] text-paper/50 sm:px-8">
-        <span>Dozi · Since 2026</span>
-        <span>
-          ERC-8004 agent{" "}
-          <a className="underline hover:text-lemon" href="https://8004scan.io/agents/celo/10200">#10200</a> ·{" "}
-          <a className="underline hover:text-lemon" href="/agent.json">agent card</a> ·{" "}
-          <a className="underline hover:text-lemon" href={GITHUB}>source</a>
-        </span>
-      </footer>
+      <SiteFooter />
     </main>
   );
 }
