@@ -16,8 +16,8 @@ export function Topbar() {
       {page && (
         <>
           <span className="text-[#c7c6c4]">/</span>
-          <span className="px-1.5 text-[#91918e]">{page.section}</span>
-          <span className="text-[#c7c6c4]">/</span>
+          <span className="hidden px-1.5 text-[#91918e] sm:inline">{page.section}</span>
+          <span className="hidden text-[#c7c6c4] sm:inline">/</span>
           <span className="truncate px-1.5 text-[#37352f]">
             {page.icon} {page.title}
           </span>
