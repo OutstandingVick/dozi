@@ -153,3 +153,10 @@ body {
 .dz-owner .dz-tile {
   border-radius: 1rem;
 }
+.dz-owner .dz-btn,
+.dz-owner .dz-btn-ghost,
+.dz-owner .dz-chip,
+.dz-owner .dz-danger,
+.dz-owner .dz-input {
+  border-radius: 9999px;
+}
