@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export function Bullets({ items }: { items: ReactNode[] }) {
   return (
-    <ul className="my-2 space-y-1 pl-6 [list-style:disc] marker:text-[#37352f]">
+    <ul className="my-3 space-y-1.5 pl-6 [list-style:disc] marker:text-blue">
       {items.map((it, i) => (
         <li key={i} className="pl-1 leading-[1.7]">
           {it}
