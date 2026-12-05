@@ -24,6 +24,7 @@ export const DOCS_NAV: DocSection[] = [
   {
     title: "For owners",
     pages: [
+      { slug: "app", title: "The app", icon: "🍱" },
       { slug: "owner-dashboard", title: "Owner dashboard", icon: "🗂️" },
       { slug: "invites", title: "Inviting suppliers", icon: "✉️" },
       { slug: "held-orders", title: "Held orders", icon: "✋" },
