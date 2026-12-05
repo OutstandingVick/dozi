@@ -1,5 +1,6 @@
 "use client";
 
+import { IconCheck } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 
 const STEPS = [
@@ -27,7 +28,7 @@ function Screen({ step }: { step: number }) {
         <ul className="mt-auto space-y-2">
           {["cost sheet", "payee allowlist", "not paid before", "rate 40 bps off"].map((g) => (
             <li key={g} className="flex items-center gap-2">
-              <span className="grid h-4 w-4 place-items-center bg-blue text-[9px] text-paper">✓</span>
+              <span className="grid h-4 w-4 place-items-center bg-blue text-paper"><IconCheck size={11} stroke={3} aria-hidden /></span>
               {g}
             </li>
           ))}

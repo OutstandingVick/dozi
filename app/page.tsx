@@ -1,3 +1,4 @@
+import { IconArrowRight, IconArrowUpRight } from "@tabler/icons-react";
 import { SiteFooter } from "@/components/landing/footer/SiteFooter";
 import { NavBar } from "@/components/ui/NavBar";
 import Link from "next/link";
@@ -70,17 +71,17 @@ export default function Home() {
             </p>
             <div className="flex flex-col gap-2 sm:flex-row">
               <a href={RECEIPT} className="flex items-center justify-between gap-6 bg-lemon px-4 py-3 text-[14px] font-medium text-ink hover:bg-paper">
-                See a live receipt <span aria-hidden>↗</span>
+                See a live receipt <IconArrowUpRight size={15} className="inline-block align-[-2px]" aria-hidden />
               </a>
               <Link href="/docs/how-it-works" className="border border-paper/40 px-4 py-3 text-[14px] hover:border-paper">
                 How it works
               </Link>
               <a href={GITHUB} className="border border-paper/40 px-4 py-3 text-[14px] hover:border-paper">
-                GitHub ↗
+                GitHub <IconArrowUpRight size={15} className="inline-block align-[-2px]" aria-hidden />
               </a>
             </div>
             <Link href="/app" className="inline-block text-[14px] text-paper/80 underline underline-offset-4 hover:text-lemon">
-              Open the app →
+              Open the app <IconArrowRight size={15} className="inline-block align-[-2px]" aria-hidden />
             </Link>
           </div>
         </div>
@@ -157,7 +158,7 @@ export default function Home() {
             <li className="flex flex-col justify-between bg-lemon p-6 text-ink">
               <p className="font-mono text-[11px]">Try it</p>
               <Link href="/owner" className="mt-6 font-display text-xl font-bold underline-offset-4 hover:underline">
-                Open the owner dashboard ↗
+                Open the owner dashboard <IconArrowUpRight size={15} className="inline-block align-[-2px]" aria-hidden />
               </Link>
             </li>
           </ol>
