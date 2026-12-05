@@ -79,8 +79,8 @@ export function ProductsPanel({ canOwner, signAction }: { canOwner: boolean; sig
           + Add product
         </button>
       ) : (
-        <div className="space-y-2 dz-card p-3">
-          <p className="font-bold">{draft.id ? "Edit product" : "New product"}</p>
+        <div className="space-y-3 rounded-3xl border-2 border-dashed border-lemon/50 p-4">
+          <p className="font-display text-lg font-bold">{draft.id ? "Edit product" : "New product"}</p>
           <div className="flex flex-wrap gap-2">
             <input className="min-w-0 flex-1 dz-input" placeholder="Name, e.g. Ankara two-piece" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
             <input className="w-28 dz-input" placeholder="Price $" inputMode="decimal" value={draft.priceUsdt} onChange={(e) => setDraft({ ...draft, priceUsdt: e.target.value })} />
