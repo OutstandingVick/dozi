@@ -160,3 +160,8 @@ body {
 .dz-owner .dz-input {
   border-radius: 9999px;
 }
+.dz-owner .dz-warn,
+.dz-owner .dz-err-box,
+.dz-owner .dz-mono {
+  border-radius: 1rem;
+}
