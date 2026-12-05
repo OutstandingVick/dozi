@@ -28,7 +28,7 @@ export function Steps({ items }: { items: ReactNode[] }) {
   );
 }
 
-/** Notion to-do list, read-only. */
+/** Read-only checklist in brand colours. */
 export function Todos({ items }: { items: { done: boolean; text: ReactNode }[] }) {
   return (
     <ul className="my-2 space-y-1">
@@ -36,11 +36,11 @@ export function Todos({ items }: { items: { done: boolean; text: ReactNode }[] }
         <li key={i} className="flex items-start gap-2 leading-[1.7]">
           <span
             aria-hidden
-            className={`mt-[5px] grid h-4 w-4 shrink-0 place-items-center rounded-[3px] border text-[11px] ${t.done ? "border-blue bg-blue text-white" : "border-[#c7c6c4]"}`}
+            className={`mt-[5px] grid h-4 w-4 shrink-0 place-items-center rounded-[4px] border-2 text-[10px] ${t.done ? "border-blue bg-blue text-paper" : "border-ink/30"}`}
           >
             {t.done ? "✓" : ""}
           </span>
-          <span className={t.done ? "text-[#91918e] line-through" : ""}>{t.text}</span>
+          <span className={t.done ? "text-ink/45 line-through decoration-lemon decoration-2" : ""}>{t.text}</span>
         </li>
       ))}
     </ul>
