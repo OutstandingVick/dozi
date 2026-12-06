@@ -124,7 +124,9 @@ export const listOrdersTool = def({
     const db = await deps.db();
     const [all, names] = await Promise.all([orderViews(db, deps.v1Address), customerNames(db)]);
     const rows = all.filter((o) => (!a.status || o.status === a.status) && (!a.since || o.createdAt.slice(0, 10) >= a.since)).slice(0, a.limit ?? 10);
-    return { orders: rows.map((o) => summarizeOrder(o, deps.baseUrl, names)) };
+    const counts: Record<string, number> = {};
+    for (const o of all) counts[o.status] = (counts[o.status] ?? 0) + 1;
+    return { total: all.length, counts, orders: rows.map((o) => summarizeOrder(o, deps.baseUrl, names)) };
   },
 });
 
