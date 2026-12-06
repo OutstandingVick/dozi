@@ -37,9 +37,10 @@ const def = <S extends z.ZodRawShape>(t: ToolDef<S>) => ({ annotations: READ, ..
 const ORDER_ID = z.string().trim().regex(/^inv_[0-9a-f]{6,32}$/, "order ids look like inv_1a2b3c4d5e6f");
 
 /** Owner-safe order summary: no wallet addresses, no raw rows. */
-export function summarizeOrder(o: OrderView, baseUrl: string) {
+export function summarizeOrder(o: OrderView, baseUrl: string, names?: Map<string, string>) {
   return {
     orderId: o.id,
+    customerName: names?.get(o.id) ?? null,
     product: o.product,
     status: o.status,
     amountUsdt: o.amountUsdt,
@@ -55,6 +56,21 @@ export function summarizeOrder(o: OrderView, baseUrl: string) {
 /** The order id inside a Dozi pay or receipt link, e.g. https://…/pay/inv_1a2b3c or …/r/inv_1a2b3c. */
 export function orderIdFromLink(link: string): string | undefined {
   return /\/(?:pay|r)\/(inv_[0-9a-f]{6,32})(?:[/?#]|$)/.exec(link)?.[1];
+}
+
+/** Customer names given to create_invoice, keyed by invoice id (stored on the invoice.created event). */
+export async function customerNames(db: Db): Promise<Map<string, string>> {
+  const rows = await db.all<{ invoice_id: string; data: string }>("SELECT invoice_id, data FROM events WHERE kind = 'invoice.created' AND data IS NOT NULL");
+  const out = new Map<string, string>();
+  for (const r of rows) {
+    try {
+      const name = (JSON.parse(r.data) as { customerName?: unknown }).customerName;
+      if (typeof name === "string") out.set(r.invoice_id, name);
+    } catch {
+      /* not JSON: ignore */
+    }
+  }
+  return out;
 }
 
 async function findOrder(deps: McpDeps, id: string): Promise<OrderView> {
@@ -89,7 +105,7 @@ export const getOrderTool = def({
   async run(deps, a) {
     const id = a.orderId ?? a.invoiceId ?? (a.link ? orderIdFromLink(a.link) : undefined);
     if (!id) throw new ToolError("pass orderId, invoiceId or a Dozi pay/receipt link");
-    return { order: summarizeOrder(await findOrder(deps, id), deps.baseUrl) };
+    return { order: summarizeOrder(await findOrder(deps, id), deps.baseUrl, await customerNames(await deps.db())) };
   },
 });
 
@@ -105,9 +121,10 @@ export const listOrdersTool = def({
     limit: z.number().int().min(1).max(50).default(10),
   },
   async run(deps, a) {
-    const all = await orderViews(await deps.db(), deps.v1Address);
+    const db = await deps.db();
+    const [all, names] = await Promise.all([orderViews(db, deps.v1Address), customerNames(db)]);
     const rows = all.filter((o) => (!a.status || o.status === a.status) && (!a.since || o.createdAt.slice(0, 10) >= a.since)).slice(0, a.limit ?? 10);
-    return { orders: rows.map((o) => summarizeOrder(o, deps.baseUrl)) };
+    return { orders: rows.map((o) => summarizeOrder(o, deps.baseUrl, names)) };
   },
 });
 
