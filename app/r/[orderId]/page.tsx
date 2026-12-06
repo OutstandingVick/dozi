@@ -1,6 +1,7 @@
-import { IconCircleCheck, IconCircleX } from "@tabler/icons-react";
+import { IconArrowUpRight, IconCircleCheck, IconCircleX, IconClock, IconShieldCheck } from "@tabler/icons-react";
 import { Suspense } from "react";
-import { Frame } from "@/components/ui/Frame";
+import { Bento, BentoGrid } from "@/components/app/Bento";
+import { NavBar } from "@/components/ui/NavBar";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -18,11 +19,16 @@ const short = (h: string) => `${h.slice(0, 10)}…${h.slice(-6)}`;
 
 export default function ReceiptPage({ params }: { params: Promise<{ orderId: string }> }) {
   return (
-    <Frame section="Receipt" fig="Fig. 06 · Public receipt" wide>
-      <Suspense fallback={<p>Loading receipt…</p>}>
-        <Receipt params={params} />
-      </Suspense>
-    </Frame>
+    <div className="min-h-[100svh] bg-ink pb-16 text-paper">
+      <div className="pb-6">
+        <NavBar />
+      </div>
+      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <Suspense fallback={<p className="dz-label">Loading receipt…</p>}>
+          <Receipt params={params} />
+        </Suspense>
+      </main>
+    </div>
   );
 }
 
@@ -38,97 +44,108 @@ async function Receipt({ params }: { params: Promise<{ orderId: string }> }) {
   });
   if (!r) notFound();
 
+  const ok = <IconCircleCheck size={16} stroke={2} className="inline-block align-[-3px]" aria-hidden />;
+  const no = <IconCircleX size={16} stroke={2} className="inline-block align-[-3px]" aria-hidden />;
+  const rate = (v: string) => `₦${Number(v).toLocaleString("en-NG", { maximumFractionDigits: 2 })}`;
   return (
-    <article className="space-y-8">
-      <header>
-        <p className="dz-label">
-          Dozi receipt · {r.seller} · {new Date(r.settledAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
-        </p>
-        <h1 className="mt-1 dz-title text-3xl">{r.product}</h1>
-        <p className="mt-1 font-mono text-xs dz-muted">order {r.orderId}</p>
-      </header>
-
-      <section className="grid grid-cols-3 gap-3 text-center">
-        <div className="dz-card p-3">
-          <p className="text-xs dz-muted">Paid by customer</p>
-          <p className="dz-title text-xl">${Number(r.usdtReceived).toFixed(2)}</p>
-          <p className="text-xs dz-muted">USD₮</p>
+    <article>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="dz-label">
+            Receipt · {r.seller} · {new Date(r.settledAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
+          </p>
+          <h1 className="dz-title mt-2 text-4xl sm:text-5xl">{r.product}</h1>
+          <p className="mt-2 font-mono text-xs opacity-60">order {r.orderId}</p>
         </div>
-        <div className="dz-card p-3">
-          <p className="text-xs dz-muted">To suppliers</p>
-          <p className="dz-title text-xl">{naira(r.totalNaira)}</p>
-          <p className="text-xs dz-muted">cNGN</p>
-        </div>
-        <div className="dz-card p-3">
-          <p className="text-xs dz-muted">Rate</p>
-          <p className="dz-title text-xl">₦{Number(r.rate).toLocaleString("en-NG", { maximumFractionDigits: 2 })}</p>
-          <p className="text-xs dz-muted">per $1 (Textile FX)</p>
-          {r.reference && (
-            <p className="mt-1 text-xs dz-muted">
-              Market ₦{Number(r.reference.rate).toLocaleString("en-NG", { maximumFractionDigits: 2 })} ({r.reference.fallback ? "fallback rate" : r.reference.sources.join(" + ")}),{" "}
-              {(Math.abs(r.reference.deviationBps) / 100).toFixed(2)}% {r.reference.deviationBps < 0 ? "below" : "above"}
-            </p>
-          )}
-        </div>
-      </section>
+        <span className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium ${r.allTagged ? "bg-lemon text-ink" : "bg-[#ff8f8f] text-ink"}`}>
+          {r.allTagged ? ok : no} {r.allTagged ? "Settled on Celo · every tx tagged" : "Settled on Celo · tag check failed"}
+        </span>
+      </div>
 
-      <section>
-        <h2 className="mb-2 font-bold">Suppliers</h2>
-        <ul className="divide-y divide-paper/15 border border-paper/15">
-          {r.makers.map((m) => (
-            <li key={m.claimId} className="flex items-center justify-between gap-3 p-3">
-              <span>
-                {m.label}
-                {m.role && <span className="dz-muted"> · {m.role}</span>}
-              </span>
-              <span className="text-right">
-                <span className="font-bold">{naira(m.naira)}</span>
-                <br />
-                <span className={`text-xs ${m.claimed ? "dz-ok" : "text-lemon"}`}>{m.claimed === null ? "status unavailable" : m.claimed ? "claimed" : "waiting to be claimed"}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2 text-xs dz-muted">
-          ${Number(r.usdtConverted).toFixed(4)} of the payment was converted; each share is locked on-chain in DoziClaims until that supplier claims it.
-        </p>
-      </section>
+      <BentoGrid>
+        <Bento tone="blue" span={2} title="Paid by customer">
+          <p className="font-display text-5xl font-bold leading-none">${Number(r.usdtReceived).toFixed(2)}</p>
+          <p className="mt-auto pt-3 text-sm opacity-80">USD₮ on Celo</p>
+        </Bento>
+        <Bento tone="lemon" span={2} title="To suppliers">
+          <p className="font-display text-5xl font-bold leading-none">{naira(r.totalNaira)}</p>
+          <p className="mt-auto pt-3 text-sm opacity-80">cNGN, locked in DoziClaims until claimed</p>
+        </Bento>
+        <Bento tone="paper" span={2} title="Rate">
+          <p className="font-display text-5xl font-bold leading-none">{rate(r.rate)}</p>
+          <p className="mt-auto pt-3 text-sm opacity-80">
+            per $1 on Textile FX
+            {r.reference && (
+              <>
+                {" "}· market {rate(r.reference.rate)}, {(Math.abs(r.reference.deviationBps) / 100).toFixed(2)}% {r.reference.deviationBps < 0 ? "below" : "above"}
+              </>
+            )}
+          </p>
+        </Bento>
 
-      <section>
-        <h2 className="mb-1 font-bold">Every transaction</h2>
-        <p className="mb-2 text-xs dz-muted">
-          {r.allTagged ? <IconCircleCheck size={14} className="inline-block align-[-2px]" aria-hidden /> : <IconCircleX size={14} className="inline-block align-[-2px]" aria-hidden />} Every transaction Dozi sent carries its ERC-8021 attribution tag <code>{r.attributionTag}</code>, checked with <code>verifyTx</code>.
-        </p>
-        <ul className="divide-y divide-paper/15 border border-paper/15">
-          {r.transactions.map((t) => (
-            <li key={t.hash} className="flex flex-wrap items-center justify-between gap-2 p-2">
-              <span className="text-sm">
-                {t.label}
-                {t.expectRevert && <span className="dz-muted"> (reverted by design)</span>}
-                <br />
-                <a className="font-mono text-xs dz-link" href={t.url} target="_blank" rel="noreferrer">
-                  {short(t.hash)}
-                </a>
-              </span>
-              <span className={`text-xs ${!t.doziSent ? "dz-muted" : t.tagged ? "dz-ok" : "dz-err"}`} title={t.codes.join(", ")}>
-                {!t.doziSent ? "customer's tx" : t.tagged ? <><IconCircleCheck size={14} className="inline-block align-[-2px]" aria-hidden /> {r.attributionTag}</> : <><IconCircleX size={14} className="inline-block align-[-2px]" aria-hidden /> tag missing</>}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <Bento span={3} title="Suppliers">
+          <ul className="space-y-2">
+            {r.makers.map((m) => (
+              <li key={m.claimId} className="flex items-center justify-between gap-3 rounded-2xl bg-paper/[0.06] px-4 py-3">
+                <span>
+                  <span className="font-medium">{m.label}</span>
+                  {m.role && <span className="opacity-60"> · {m.role}</span>}
+                </span>
+                <span className="text-right">
+                  <span className="font-display text-xl font-bold">{naira(m.naira)}</span>
+                  <span className={`ml-3 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${m.claimed ? "bg-[#1fbf6b] text-ink" : "bg-lemon text-ink"}`}>
+                    {m.claimed ? <IconCircleCheck size={13} aria-hidden /> : <IconClock size={13} aria-hidden />}
+                    {m.claimed === null ? "unknown" : m.claimed ? "claimed" : "waiting"}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-auto pt-4 text-sm opacity-70">
+            ${Number(r.usdtConverted).toFixed(4)} of the payment was converted. Each share stays locked on-chain until that supplier claims it.
+          </p>
+        </Bento>
 
-      <footer className="border-t border-paper/15 pt-4 text-xs dz-muted">
+        <Bento tone="blue" span={3} title="Why you can trust it">
+          <IconShieldCheck size={36} stroke={1.8} aria-hidden />
+          <p className="mt-3 text-lg leading-snug">Dozi can only pay suppliers the owner allowlisted on the DoziClaims contract, and each order can pay out once.</p>
+          <a href={`https://celoscan.io/address/${r.contract}`} target="_blank" rel="noreferrer" className="mt-auto pt-4 text-sm underline underline-offset-4">
+            DoziClaims {short(r.contract)} on Celoscan <IconArrowUpRight size={15} className="inline-block align-[-2px]" aria-hidden />
+          </a>
+        </Bento>
+
+        <Bento span={6} title="Every transaction">
+          <p className="mb-3 text-sm opacity-70">
+            Each one Dozi sent carries its ERC-8021 attribution tag <code className="font-mono text-lemon">{r.attributionTag}</code>, checked with <code className="font-mono">verifyTx</code>.
+          </p>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {r.transactions.map((t) => (
+              <li key={t.hash} className="flex items-center justify-between gap-3 rounded-2xl bg-paper/[0.06] px-4 py-3">
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-medium">
+                    {t.label}
+                    {t.expectRevert && <span className="opacity-60"> (reverted by design)</span>}
+                  </span>
+                  <a className="font-mono text-xs opacity-70 underline underline-offset-4 hover:text-lemon" href={t.url} target="_blank" rel="noreferrer">
+                    {short(t.hash)}
+                  </a>
+                </span>
+                <span className={`shrink-0 text-xs ${!t.doziSent ? "opacity-60" : t.tagged ? "text-lemon" : "text-[#ff8f8f]"}`} title={t.codes.join(", ")}>
+                  {!t.doziSent ? "customer's tx" : t.tagged ? <>{ok} tagged</> : <>{no} tag missing</>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Bento>
+      </BentoGrid>
+
+      <p className="mt-6 text-center text-sm opacity-60">
         Paid out by{" "}
-        <Link className="dz-link" href="/">
+        <Link className="underline underline-offset-4 hover:text-lemon" href="/">
           Dozi
         </Link>
-        . Contract{" "}
-        <a className="dz-link" href={`https://celoscan.io/address/${r.contract}`} target="_blank" rel="noreferrer">
-          {short(r.contract)}
-        </a>
-        .
-      </footer>
+        , an AI payout agent on Celo.
+      </p>
     </article>
   );
 }
