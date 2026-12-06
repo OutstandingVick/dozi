@@ -4,6 +4,7 @@ import { formatUnits } from "viem";
 import { logEvent } from "../lib/dozi/store/db";
 import { createInvoice, InvoiceError } from "../lib/dozi/store/invoices";
 import { listProducts, type Product } from "../lib/dozi/store/products";
+import { naira, usd } from "../lib/dozi/format";
 import { orderViews, type OrderView } from "../lib/dozi/orders";
 
 /**
@@ -46,6 +47,7 @@ export function summarizeOrder(o: OrderView, baseUrl: string, names?: Map<string
     amountUsdt: o.amountUsdt,
     rate: o.rate,
     cngnTotal: o.cngnTotal,
+    summary: `${usd(o.amountUsdt)} in${o.cngnTotal ? `, ${naira(o.cngnTotal)} to suppliers` : ""} · ${o.status}`,
     createdAt: o.createdAt,
     updatedAt: o.updatedAt,
     suppliers: o.claims.map((c) => ({ label: c.label ?? "supplier", ngn: c.amount, claimUrl: `${baseUrl}${c.path}` })),
@@ -91,7 +93,7 @@ export const listProductsTool = def({
         id: p.id,
         name: p.name,
         priceUsdt: p.priceUsdt,
-        supplierShares: p.costSheet.map((l) => ({ label: l.payeeLabel, ngn: l.ngnAmount })),
+        supplierShares: p.costSheet.map((l) => ({ label: l.payeeLabel, ngn: l.ngnAmount, display: naira(l.ngnAmount) })),
       })),
     };
   },

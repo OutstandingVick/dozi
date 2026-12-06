@@ -44,7 +44,7 @@ test("list_products shows prices and naira shares but never wallet addresses", a
   const r = await call(await connect(db), "list_products");
   const out = data<{ products: { name: string; supplierShares: { label: string; ngn: string }[] }[] }>(r);
   assert.equal(out.products[0].name, "Ankara two-piece");
-  assert.deepEqual(out.products[0].supplierShares, [{ label: "tailor", ngn: "1200" }, { label: "rider", ngn: "300" }]);
+  assert.deepEqual(out.products[0].supplierShares, [{ label: "tailor", ngn: "1200", display: "₦1,200" }, { label: "rider", ngn: "300", display: "₦300" }]);
   const text = r.content[0].text;
   for (const a of [TAILOR, RIDER]) assert.ok(!text.toLowerCase().includes(a.toLowerCase().slice(2)), "address leaked");
 });
