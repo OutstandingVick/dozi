@@ -91,11 +91,15 @@ const STATUS = z.enum(["open", "paid", "held", "settled", "rejected", "failed"])
 export const listOrdersTool = def({
   name: "list_orders",
   title: "List orders",
-  description: "Recent orders, newest first. Optionally filter by status.",
-  input: { status: STATUS.optional(), limit: z.number().int().min(1).max(50).default(10) },
+  description: "Recent orders, newest first. Optionally filter by status or by a start date (YYYY-MM-DD).",
+  input: {
+    status: STATUS.optional(),
+    since: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").optional(),
+    limit: z.number().int().min(1).max(50).default(10),
+  },
   async run(deps, a) {
     const all = await orderViews(await deps.db(), deps.v1Address);
-    const rows = all.filter((o) => !a.status || o.status === a.status).slice(0, a.limit ?? 10);
+    const rows = all.filter((o) => (!a.status || o.status === a.status) && (!a.since || o.createdAt.slice(0, 10) >= a.since)).slice(0, a.limit ?? 10);
     return { orders: rows.map((o) => summarizeOrder(o, deps.baseUrl)) };
   },
 });
