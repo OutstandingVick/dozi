@@ -18,7 +18,8 @@
     "test:file": "DOZI_TEST_STORE=file npm test",
     "check": "npm test && npm run test:contracts && next build",
     "test:e2e": "node --import tsx --test \"test/e2e/*.e2e.ts\"",
-    "mcp": "tsx mcp/stdio.mts"
+    "mcp": "tsx mcp/stdio.mts",
+    "mcp:check": "tsx scripts/mcp-check.mts"
   },
   "dependencies": {
     "@altananetwork/sdk": "^1.2.0",
