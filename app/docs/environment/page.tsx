@@ -24,6 +24,7 @@ export default function Page() {
           [k("LLM_API_KEY"), "Optional: adds the LLM note check"],
           [k("RESEND_API_KEY / OWNER_EMAIL"), "Emails the owner when an order is held; without them the hold is only logged"],
           [k("WHATSAPP_TOKEN"), "Optional (needs a Meta business setup): also sends held alerts and claim links on WhatsApp"],
+          [k("DOZI_MCP_API_KEY"), "Bearer key for the /api/mcp endpoint (16+ chars); without it the endpoint refuses every request"],
         ]}
       />
       <H2>Browser</H2>
