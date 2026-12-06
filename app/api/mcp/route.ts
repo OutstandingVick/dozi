@@ -10,6 +10,13 @@ const json = (status: number, error: string) =>
 
 /** Streamable HTTP MCP endpoint (stateless). Requires DOZI_MCP_API_KEY as a Bearer token or x-api-key. */
 async function handle(req: Request): Promise<Response> {
+  const res = await serve(req);
+  const headers = new Headers(res.headers);
+  headers.set("Cache-Control", "no-store");
+  return new Response(res.body, { status: res.status, headers });
+}
+
+async function serve(req: Request): Promise<Response> {
   const auth = checkApiKey(req.headers, process.env.DOZI_MCP_API_KEY);
   if (!auth.ok) return json(auth.status, auth.error);
   const server = createDoziMcpServer({ db: serverDb, baseUrl: (process.env.PUBLIC_URL ?? new URL(req.url).origin).replace(/\/$/, ""), v1Address: V1.address });
