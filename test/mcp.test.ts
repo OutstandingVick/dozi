@@ -97,7 +97,7 @@ test("get_order rejects bad ids and unknown orders", async () => {
   const c = await connect(db);
   assert.ok((await call(c, "get_order", { orderId: "'; DROP TABLE invoices; --" })).isError);
   assert.match((await call(c, "get_order", { orderId: "inv_000000000000" })).content[0].text, /no order/);
-  assert.match((await call(c, "get_order", {})).content[0].text, /orderId or invoiceId/);
+  assert.match((await call(c, "get_order", {})).content[0].text, /orderId, invoiceId or a Dozi/);
   assert.ok((await call(c, "list_orders", { limit: 500 })).isError);
 });
 

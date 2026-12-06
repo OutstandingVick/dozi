@@ -52,6 +52,11 @@ export function summarizeOrder(o: OrderView, baseUrl: string) {
   };
 }
 
+/** The order id inside a Dozi pay or receipt link, e.g. https://…/pay/inv_1a2b3c or …/r/inv_1a2b3c. */
+export function orderIdFromLink(link: string): string | undefined {
+  return /\/(?:pay|r)\/(inv_[0-9a-f]{6,32})(?:[/?#]|$)/.exec(link)?.[1];
+}
+
 async function findOrder(deps: McpDeps, id: string): Promise<OrderView> {
   const o = (await orderViews(await deps.db(), deps.v1Address)).find((x) => x.id === id);
   if (!o) throw new ToolError(`no order ${id}`);
@@ -79,11 +84,11 @@ export const listProductsTool = def({
 export const getOrderTool = def({
   name: "get_order",
   title: "Get an order",
-  description: "One order's status, USD₮ received, rate, each supplier's naira share and claim link, and the receipt link once settled.",
-  input: { orderId: ORDER_ID.optional(), invoiceId: ORDER_ID.optional() },
+  description: "Look up an order by id or by its pay/receipt link. Returns its status, USD₮ received, rate, each supplier's naira share and claim link, and the receipt link once settled.",
+  input: { orderId: ORDER_ID.optional(), invoiceId: ORDER_ID.optional(), link: z.string().trim().max(300).optional() },
   async run(deps, a) {
-    const id = a.orderId ?? a.invoiceId;
-    if (!id) throw new ToolError("pass orderId or invoiceId");
+    const id = a.orderId ?? a.invoiceId ?? (a.link ? orderIdFromLink(a.link) : undefined);
+    if (!id) throw new ToolError("pass orderId, invoiceId or a Dozi pay/receipt link");
     return { order: summarizeOrder(await findOrder(deps, id), deps.baseUrl) };
   },
 });
