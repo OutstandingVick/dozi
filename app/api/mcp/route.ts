@@ -2,6 +2,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { V1 } from "@/lib/dozi/deployments";
 import { serverDb } from "@/lib/dozi/server";
 import { checkApiKey } from "@/mcp/auth";
+import { mcpBaseUrl } from "@/mcp/config";
 import { createDoziMcpServer } from "@/mcp/server";
 
 
@@ -19,7 +20,7 @@ async function handle(req: Request): Promise<Response> {
 async function serve(req: Request): Promise<Response> {
   const auth = checkApiKey(req.headers, process.env.DOZI_MCP_API_KEY);
   if (!auth.ok) return json(auth.status, auth.error);
-  const server = createDoziMcpServer({ db: serverDb, baseUrl: (process.env.PUBLIC_URL ?? new URL(req.url).origin).replace(/\/$/, ""), v1Address: V1.address });
+  const server = createDoziMcpServer({ db: serverDb, baseUrl: mcpBaseUrl(process.env, new URL(req.url).origin), v1Address: V1.address });
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   await server.connect(transport);
   return transport.handleRequest(req);
