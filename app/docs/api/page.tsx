@@ -17,6 +17,7 @@ export default function Page() {
           ["GET", <C key="5">/api/invites/[id]</C>, "An invite’s state"],
           ["POST", <C key="6">/api/invites/[id]/accept</C>, "A supplier joins with a signed message"],
           ["GET", <C key="7">/api/health</C>, "What’s configured (never values)"],
+          ["POST", <C key="8">/api/mcp</C>, "MCP server for AI chat apps (Bearer DOZI_MCP_API_KEY; request and inspect only)"],
         ]}
       />
       <H2>Owner</H2>
