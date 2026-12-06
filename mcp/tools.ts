@@ -1,6 +1,9 @@
 import { z } from "zod";
 import type { Db } from "../lib/dozi/store/db";
-import { listProducts } from "../lib/dozi/store/products";
+import { formatUnits } from "viem";
+import { logEvent } from "../lib/dozi/store/db";
+import { createInvoice, InvoiceError } from "../lib/dozi/store/invoices";
+import { listProducts, type Product } from "../lib/dozi/store/products";
 import { orderViews, type OrderView } from "../lib/dozi/orders";
 
 /**
@@ -94,4 +97,46 @@ export const listOrdersTool = def({
   },
 });
 
-export const TOOLS: ToolDef[] = [listProductsTool, getOrderTool, listOrdersTool];
+/** Match a product by id or by name (exact, then partial), refusing ambiguous names. */
+export function resolveProduct(products: Product[], ref: { productId?: string; productName?: string }): Product {
+  if (ref.productId) {
+    const p = products.find((x) => x.id === ref.productId);
+    if (!p) throw new ToolError(`no product with id ${ref.productId}`);
+    return p;
+  }
+  const q = ref.productName?.trim().toLowerCase();
+  if (!q) throw new ToolError("pass productId or productName");
+  const exact = products.filter((p) => p.name.toLowerCase() === q);
+  const hits = exact.length ? exact : products.filter((p) => p.name.toLowerCase().includes(q));
+  if (hits.length === 1) return hits[0];
+  if (!hits.length) throw new ToolError(`no product matches "${ref.productName}"; call list_products`);
+  throw new ToolError(`"${ref.productName}" matches ${hits.map((p) => p.name).join(", ")}; pass productId`);
+}
+
+export const createInvoiceTool = def({
+  name: "create_invoice",
+  title: "Create an invoice",
+  description:
+    "Bill a customer for a product and get a pay link. Only creates the invoice; Dozi pays suppliers after the customer pays and every guard passes. The note is customer text and is checked later like any order.",
+  input: {
+    productId: z.string().trim().min(1).max(80).optional(),
+    productName: z.string().trim().min(1).max(120).optional(),
+    customerName: z.string().trim().min(1).max(80).optional(),
+    note: z.string().max(2000).optional(),
+  },
+  async run(deps, a) {
+    const db = await deps.db();
+    const product = resolveProduct(await listProducts(db), a);
+    try {
+      const inv = await createInvoice(db, product.id, a.note ?? "");
+      const amountUsdt = formatUnits(inv.amountAtomic, 6);
+      await logEvent(db, inv.id, "invoice.created", `invoice for ${product.id} at ${amountUsdt} USD₮ (via MCP)`, a.customerName ? { customerName: a.customerName } : undefined);
+      return { invoiceId: inv.id, product: product.name, amountUsdt, payUrl: `${deps.baseUrl}/pay/${inv.id}`, expiresAt: null, expiryNote: "Open until paid; send the exact amount shown." };
+    } catch (e) {
+      if (e instanceof InvoiceError) throw new ToolError(e.message);
+      throw e;
+    }
+  },
+});
+
+export const TOOLS: ToolDef[] = [listProductsTool, getOrderTool, listOrdersTool, createInvoiceTool];
