@@ -139,4 +139,99 @@ export const createInvoiceTool = def({
   },
 });
 
-export const TOOLS: ToolDef[] = [listProductsTool, getOrderTool, listOrdersTool, createInvoiceTool];
+export const listHeldOrdersTool = def({
+  name: "list_held_orders",
+  title: "List held orders",
+  description: "Orders Dozi paused for the owner, with the plain-English reason and a link to approve or reject in the owner dashboard (approval needs the owner's wallet signature).",
+  input: {},
+  async run(deps) {
+    const held = (await orderViews(await deps.db(), deps.v1Address)).filter((o) => o.status === "held");
+    return {
+      held: held.map((o) => ({
+        orderId: o.id,
+        product: o.product,
+        amountUsdt: o.amountUsdt,
+        reason: o.explanation ?? (o.reasons.join("; ") || "held for review"),
+        reasons: o.reasons,
+        reviewUrl: `${deps.baseUrl}/owner#held`,
+      })),
+      howToDecide: "Open reviewUrl and approve or reject with the owner wallet. This chat cannot approve orders.",
+    };
+  },
+});
+
+const STEP: Record<string, string> = {
+  "invoice.created": "Invoice created",
+  "invoice.paid": "Customer paid",
+  "order.paid": "Payment matched",
+  "note.flagged": "Customer note flagged",
+  "note.waived": "Note check waived",
+  "guard.passed": "Safety check passed",
+  "rate.checked": "Rate checked against the market",
+  "rate.reference_fallback": "Rate reference fallback",
+  "rate.requote": "Re-quoted the rate",
+  "order.quoted": "Quoted USD₮ to naira",
+  "order.held": "Held for the owner",
+  "owner.approved": "Owner approved",
+  "order.rejected": "Owner rejected",
+  "order.ready": "Ready to pay suppliers",
+  "order.converted": "Converted to cNGN",
+  "order.settled": "Suppliers' claims created",
+  "order.failed": "Step failed",
+  "order.retry": "Retried",
+  "order.resumed": "Resumed",
+  "order.resume_blocked": "Resume blocked",
+  "notify.failed": "Supplier notification failed",
+};
+
+const VERDICT: Record<OrderView["status"], string> = {
+  open: "Waiting for the customer to pay the exact amount.",
+  paid: "Paid; Dozi is running its checks.",
+  held: "Held: a check did not pass, so nothing was paid out. The owner decides in /owner.",
+  settled: "Settled: every check passed and each supplier's naira claim was created.",
+  rejected: "Rejected by the owner; no supplier was paid.",
+  failed: "A step failed before payout; it can be resumed.",
+};
+
+export const explainOrderTool = def({
+  name: "explain_order",
+  title: "Explain an order",
+  description: "Why an order settled or was held: its decision log in plain English.",
+  input: { orderId: ORDER_ID },
+  async run(deps, a) {
+    const o = await findOrder(deps, a.orderId);
+    return {
+      orderId: o.id,
+      status: o.status,
+      verdict: VERDICT[o.status],
+      heldBecause: o.status === "held" ? o.reasons : undefined,
+      steps: o.timeline.map((t) => ({ at: t.at, step: STEP[t.kind] ?? t.kind, detail: t.reason })),
+    };
+  },
+});
+
+export const SAFEGUARDS = {
+  guarantee: "Dozi can't pay a stranger: payouts only go to suppliers the owner allowlisted on the DoziClaims contract, which enforces it on-chain.",
+  checks: [
+    { name: "Exact-amount match", what: "Each invoice has a unique USD₮ amount, so a payment maps to exactly one order." },
+    { name: "Customer note check", what: "Notes with payment instructions or addresses are flagged and the order is held; addresses in notes are never paid." },
+    { name: "Cost sheet", what: "Suppliers and naira amounts come only from the product's cost sheet, never from the customer or the chat." },
+    { name: "Market rate", what: "The USD₮→naira rate must be within the limit of the live market reference, or the order is held." },
+    { name: "Funds cover", what: "The payment must cover the conversion before anything is swapped." },
+    { name: "Allowlisted payees", what: "Every payee must be on the DoziClaims allowlist." },
+    { name: "Paid once", what: "DoziClaims records each order id, so an order can never pay twice." },
+  ],
+  aiChat: "This chat can create invoices and read orders. It cannot sign, send transactions, approve held orders, add suppliers or move money. Those need the owner's wallet in /owner.",
+};
+
+export const getSafeguardsTool = def({
+  name: "get_safeguards",
+  title: "Dozi's safeguards",
+  description: "What Dozi checks before paying anyone, and what this chat integration can and cannot do.",
+  input: {},
+  async run() {
+    return SAFEGUARDS;
+  },
+});
+
+export const TOOLS: ToolDef[] = [listProductsTool, getOrderTool, listOrdersTool, createInvoiceTool, listHeldOrdersTool, explainOrderTool, getSafeguardsTool];
