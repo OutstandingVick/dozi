@@ -1,4 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { DAILY_SUMMARY } from "./prompts";
 import { TOOLS, ToolError, type McpDeps } from "./tools";
 
 export const SERVER_INFO = { name: "dozi", version: "0.1.0" };
@@ -17,5 +18,8 @@ export function createDoziMcpServer(deps: McpDeps): McpServer {
       }
     });
   }
+  server.registerPrompt(DAILY_SUMMARY.name, { title: DAILY_SUMMARY.title, description: DAILY_SUMMARY.description }, async () => ({
+    messages: await DAILY_SUMMARY.messages(deps),
+  }));
   return server;
 }
