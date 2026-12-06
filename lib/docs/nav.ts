@@ -29,6 +29,7 @@ export const DOCS_NAV: DocSection[] = [
       { slug: "invites", title: "Inviting suppliers" },
       { slug: "held-orders", title: "Held orders" },
       { slug: "mandate", title: "Altana mandate" },
+      { slug: "ai-chat", title: "Dozi in your AI chat" },
     ],
   },
   {
