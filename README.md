@@ -87,6 +87,50 @@ Altana's admin key can't be a MetaMask wallet (MetaMask won't sign the EIP-7702 
 Two limits: Altana policies can't restrict an `approve` spender or a transfer recipient, so the daily caps bound approvals and the `DoziClaims` allowlist bounds recipients. A first grant costs about 18.6 CELO in KeyStore fees.
 </details>
 
+## Dozi in your AI chat
+
+Business owners already run their day in ChatGPT and Claude. With the Dozi MCP server, Ada can type "Bill Sarah in London $45 for the Ankara two-piece" and get a pay link, or ask "Which orders are waiting for me?" without opening another app.
+
+Dozi's safety model is unchanged: **the MCP can request and inspect payments, but it can never move money.** Payouts still happen only after a customer pays, through Dozi's guards and the on-chain DoziClaims contract. Anything that needs the owner's signature (approving a held order, adding a supplier, revoking the mandate) comes back as a link to `/owner`.
+
+| Tool | What it does |
+| --- | --- |
+| `create_invoice` | Bill a customer for a product (by id or name) and return the unique USD₮ amount and pay link |
+| `list_products` | Products, prices and each supplier's naira share (labels only, no addresses) |
+| `get_order` | One order's status, USD₮ in, rate, supplier shares, claim links and receipt |
+| `list_orders` | Recent orders, newest first, optionally by status |
+| `list_held_orders` | Held orders with the plain-English reason and an `/owner` link to decide |
+| `explain_order` | The order's decision log in plain English: why it settled or was held |
+| `get_safeguards` | Dozi's checks and the "can't pay a stranger" guarantee |
+
+There is also a `daily_summary` prompt: today's sales, naira paid out and anything waiting.
+
+### Claude Desktop (stdio)
+
+Add this to `claude_desktop_config.json` (Settings → Developer → Edit Config), then restart Claude Desktop. It reads the same hosted store as the app, using the `TURSO_*` values in your `.env`.
+
+```json
+{
+  "mcpServers": {
+    "dozi": {
+      "command": "npx",
+      "args": ["tsx", "/absolute/path/to/dozi/mcp/stdio.mts"]
+    }
+  }
+}
+```
+
+### Remote clients (HTTP)
+
+Set `DOZI_MCP_API_KEY` (16+ characters) in the deployment, then point a Streamable HTTP MCP client at:
+
+```
+URL:    https://dozipay.vercel.app/api/mcp
+Header: Authorization: Bearer <DOZI_MCP_API_KEY>
+```
+
+The endpoint refuses every request when the key is unset, and also accepts `x-api-key: <key>`.
+
 ## Built on Celo
 
 - **Textile FX** (RFQ v2): exact-output USD₮ → cNGN quotes, settled through the LimitOrderReactor. Firm quotes have a 1 USD₮ minimum; the fee is 2 bps, inside the price.
