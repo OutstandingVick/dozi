@@ -31,6 +31,8 @@ export type ToolDef<S extends z.ZodRawShape = z.ZodRawShape> = {
 export class ToolError extends Error {}
 
 const READ = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+/** Drop control characters (except newlines and tabs) from free text before it is stored. */
+export const cleanText = (s: string) => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, "");
 const def = <S extends z.ZodRawShape>(t: ToolDef<S>) => ({ annotations: READ, ...t }) as unknown as ToolDef;
 const ORDER_ID = z.string().trim().regex(/^inv_[0-9a-f]{6,32}$/, "order ids look like inv_1a2b3c4d5e6f");
 
@@ -136,9 +138,9 @@ export const createInvoiceTool = def({
     const db = await deps.db();
     const product = resolveProduct(await listProducts(db), a);
     try {
-      const inv = await createInvoice(db, product.id, a.note ?? "");
+      const inv = await createInvoice(db, product.id, cleanText(a.note ?? ""));
       const amountUsdt = formatUnits(inv.amountAtomic, 6);
-      await logEvent(db, inv.id, "invoice.created", `invoice for ${product.id} at ${amountUsdt} USD₮ (via MCP)`, a.customerName ? { customerName: a.customerName } : undefined);
+      await logEvent(db, inv.id, "invoice.created", `invoice for ${product.id} at ${amountUsdt} USD₮ (via MCP)`, a.customerName ? { customerName: cleanText(a.customerName) } : undefined);
       return { invoiceId: inv.id, product: product.name, amountUsdt, payUrl: `${deps.baseUrl}/pay/${inv.id}`, expiresAt: null, expiryNote: "Open until paid; send the exact amount shown." };
     } catch (e) {
       if (e instanceof InvoiceError) throw new ToolError(e.message);
