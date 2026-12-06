@@ -1,5 +1,5 @@
 import {
-  IconApi, IconBook, IconCash, IconCompass, IconFileCode, IconFileInvoice, IconHandStop, IconHelpCircle, IconKey, IconLayoutDashboard,
+  IconApi, IconBook, IconCash, IconCompass, IconFileCode, IconFileInvoice, IconHandStop, IconHelpCircle, IconKey, IconLayoutDashboard, IconMessageChatbot,
   IconLayoutGrid, IconLock, IconMail, IconMapPin, IconNeedleThread, IconReceipt, IconRocket, IconSettings, IconShield, IconTable,
   IconTerminal2, IconTicket, IconHome, type Icon,
 } from "@tabler/icons-react";
@@ -19,6 +19,7 @@ export const DOC_ICONS: Record<string, Icon> = {
   invites: IconMail,
   "held-orders": IconHandStop,
   mandate: IconKey,
+  "ai-chat": IconMessageChatbot,
   join: IconNeedleThread,
   claiming: IconCash,
   contracts: IconFileCode,
