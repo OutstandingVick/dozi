@@ -23,12 +23,15 @@ export type ToolDef<S extends z.ZodRawShape = z.ZodRawShape> = {
   title: string;
   description: string;
   input: S;
+  /** MCP hints for clients. Only create_invoice writes, and it only adds an invoice row. */
+  annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean; idempotentHint?: boolean; openWorldHint?: boolean };
   run(deps: McpDeps, args: z.infer<z.ZodObject<S>>): Promise<Record<string, unknown>>;
 };
 
 export class ToolError extends Error {}
 
-const def = <S extends z.ZodRawShape>(t: ToolDef<S>) => t as unknown as ToolDef;
+const READ = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const def = <S extends z.ZodRawShape>(t: ToolDef<S>) => ({ annotations: READ, ...t }) as unknown as ToolDef;
 const ORDER_ID = z.string().trim().regex(/^inv_[0-9a-f]{6,32}$/, "order ids look like inv_1a2b3c4d5e6f");
 
 /** Owner-safe order summary: no wallet addresses, no raw rows. */
@@ -116,6 +119,7 @@ export function resolveProduct(products: Product[], ref: { productId?: string; p
 export const createInvoiceTool = def({
   name: "create_invoice",
   title: "Create an invoice",
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   description:
     "Bill a customer for a product and get a pay link. Only creates the invoice; Dozi pays suppliers after the customer pays and every guard passes. The note is customer text and is checked later like any order.",
   input: {
