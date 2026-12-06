@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { DAILY_SUMMARY } from "./prompts";
-import { TOOLS, ToolError, type McpDeps } from "./tools";
+import { SAFEGUARDS, TOOLS, ToolError, type McpDeps } from "./tools";
 
 export const SERVER_INFO = { name: "dozi", version: "0.1.0" };
 
@@ -27,5 +27,11 @@ export function createDoziMcpServer(deps: McpDeps): McpServer {
   server.registerPrompt(DAILY_SUMMARY.name, { title: DAILY_SUMMARY.title, description: DAILY_SUMMARY.description }, async () => ({
     messages: await DAILY_SUMMARY.messages(deps),
   }));
+  server.registerResource(
+    "safeguards",
+    "dozi://safeguards",
+    { title: "Dozi's safeguards", description: "The checks Dozi runs before paying anyone.", mimeType: "application/json" },
+    async (uri) => ({ contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify(SAFEGUARDS, null, 2) }] }),
+  );
   return server;
 }
