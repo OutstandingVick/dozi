@@ -158,3 +158,12 @@ test("the HTTP endpoint key check fails closed", () => {
   assert.equal((checkApiKey(h({ authorization: `Bearer ${key}` }), undefined) as { status: number }).status, 503);
   assert.equal((checkApiKey(h({ authorization: "Bearer short" }), "short") as { status: number }).status, 503);
 });
+
+test("only create_invoice is marked as writing; every tool is non-destructive", async () => {
+  const { db } = await seededDb();
+  const { tools } = await (await connect(db)).listTools();
+  for (const t of tools) {
+    assert.equal(t.annotations?.destructiveHint, false, t.name);
+    assert.equal(t.annotations?.readOnlyHint, t.name !== "create_invoice", t.name);
+  }
+});
