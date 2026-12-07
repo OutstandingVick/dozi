@@ -9,7 +9,7 @@ export function PageHeader({ slug, title, lede }: { slug: string; title: string;
         <div className="relative z-10 -mt-10 grid h-20 w-20 place-items-center rounded-3xl bg-ink text-lemon shadow-[0_8px_30px_rgba(10,26,74,0.35)] sm:-mt-12 sm:h-24 sm:w-24" aria-hidden>
           <DocIcon slug={slug} size={44} />
         </div>
-        <h1 className="mt-4 font-display text-[36px] font-bold leading-[1.05] tracking-tight text-ink sm:text-[46px]">{title}</h1>
+        <h1 className="mt-4 break-words font-display text-[30px] font-bold leading-[1.05] tracking-tight text-ink sm:text-[46px]">{title}</h1>
         {lede && <p className="mt-4 max-w-xl border-l-4 border-lemon pl-4 text-[18px] leading-relaxed text-ink/75">{lede}</p>}
       </div>
     </header>
