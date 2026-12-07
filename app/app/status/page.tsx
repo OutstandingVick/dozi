@@ -38,9 +38,9 @@ export default function StatusPage() {
             </a>
           </Bento>
           <Bento span={6} title="Settings (values never shown)">
-            <ul className="grid gap-2 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {h.vars.map((v) => (
-                <li key={v.key} className="flex items-center gap-3 rounded-2xl bg-paper/[0.05] px-3 py-2">
+                <li key={v.key} className="flex min-w-0 items-center gap-3 rounded-2xl bg-paper/[0.05] px-3 py-2">
                   <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${v.set ? "bg-lemon" : v.required ? "bg-[#ff8f8f]" : "bg-paper/30"}`} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-mono text-[12px]">{v.key}</span>
