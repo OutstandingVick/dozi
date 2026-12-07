@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Easing, interpolate, useCurrentFrame } from "remotion";
 import { sec } from "./timings";
-import { C, FONT } from "./theme";
+import { ACCENT, C, DISPLAY, FONT } from "./theme";
 
 const ease = Easing.bezier(0.22, 1, 0.36, 1);
 
@@ -27,8 +27,9 @@ export function Stage({ children, style }: { children: ReactNode; style?: CSSPro
   );
 }
 
-export const Headline = ({ children, size = 112, color = C.text }: { children: ReactNode; size?: number; color?: string }) => (
-  <div style={{ fontSize: size, fontWeight: 700, letterSpacing: -3, lineHeight: 1.02, textAlign: "center", color }}>{children}</div>
+/** Big type in Dozi's display face; `accent` switches to the chunky Gasoek face used for the hero line on the site. */
+export const Headline = ({ children, size = 112, color = C.text, accent }: { children: ReactNode; size?: number; color?: string; accent?: boolean }) => (
+  <div style={{ fontFamily: accent ? ACCENT : DISPLAY, fontSize: size * (accent ? 1 : 0.86), fontWeight: 400, letterSpacing: accent ? -1 : -2, lineHeight: 1.05, textAlign: "center", color }}>{children}</div>
 );
 
 export const Sub = ({ children, color = C.muted }: { children: ReactNode; color?: string }) => (

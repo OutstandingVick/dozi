@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { interpolate, useCurrentFrame } from "remotion";
+import { Img, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { Arrow, Check, Clock, Dollar, Naira, Receipt, Shield, Split, Swap } from "./icons";
-import { Headline, Reveal, Stage, Sub, useIn } from "./motion";
+import { Headline, Reveal, Stage, useIn } from "./motion";
 import { sec } from "./timings";
 import { C, MONO } from "./theme";
 
@@ -36,7 +36,7 @@ export function Problem() {
           <Reveal key={s} at={1.3 + i * 0.9}>
             <div style={{ width: 420, height: 260, borderRadius: 36, background: C.card, border: `2px solid ${C.line}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 20 }}>
               <Naira size={84} />
-              <div style={{ fontSize: 48, fontWeight: 600 }}>
+              <div style={{ fontSize: 48, fontWeight: 800 }}>
                 {s} <span style={{ color: C.gold }}>₦</span>
               </div>
             </div>
@@ -88,10 +88,9 @@ export function Intro() {
   return (
     <Stage>
       <Reveal at={0.1} out={1.2}>
-        <div style={{ transform: `scale(${scale})` }}>
-          <Headline size={260} color={C.green}>
-            Dozi
-          </Headline>
+        <div style={{ transform: `scale(${scale})`, display: "flex", alignItems: "center", gap: 56 }}>
+          <Img src={staticFile("logo.svg")} style={{ width: 260, height: 260 }} />
+          <Headline size={260}>Dozi</Headline>
         </div>
       </Reveal>
       <div style={{ position: "absolute", display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
@@ -99,7 +98,7 @@ export function Intro() {
           <Headline size={104}>Sell abroad.</Headline>
         </Reveal>
         <Reveal at={2.4}>
-          <Headline size={104} color={C.green}>
+          <Headline size={112} color={C.lemon} accent>
             Pay local suppliers instantly.
           </Headline>
         </Reveal>
@@ -109,12 +108,19 @@ export function Intro() {
 }
 
 /* 5 · How it works (17s) */
-const STEPS: { label: ReactNode; icon: ReactNode; at: number }[] = [
-  { label: <>Customer pays <span style={{ color: C.green }}>USD₮</span></>, icon: <Dollar size={92} />, at: 0.5 },
-  { label: "Dozi splits the order", icon: <Split size={92} />, at: 3.6 },
-  { label: "Converts on Textile FX", icon: <Swap size={92} />, at: 6.8 },
-  { label: <>Suppliers paid in <span style={{ color: C.gold }}>cNGN</span></>, icon: <Naira size={92} />, at: 10.2 },
-  { label: "Receipt", icon: <Receipt size={92} />, at: 15.6 },
+const STEPS: { label: ReactNode; icon: (c: string) => ReactNode; at: number }[] = [
+  { label: <>Customer pays USD₮</>, icon: (c) => <Dollar size={92} color={c} />, at: 0.5 },
+  { label: "Dozi splits the order", icon: (c) => <Split size={92} color={c} />, at: 3.6 },
+  { label: "Converts on Textile FX", icon: (c) => <Swap size={92} color={c} />, at: 6.8 },
+  { label: <>Suppliers paid in cNGN</>, icon: (c) => <Naira size={92} color={c} />, at: 10.2 },
+  { label: "Receipt", icon: (c) => <Receipt size={92} color={c} />, at: 15.6 },
+];
+const TONES = [
+  { bg: "#1f4fff", fg: "#ffffff" },
+  { bg: "#12276b", fg: "#ffffff" },
+  { bg: "#ffffff", fg: "#0a1a4a" },
+  { bg: "#fff44f", fg: "#0a1a4a" },
+  { bg: "#12276b", fg: "#ffffff" },
 ];
 export function How() {
   return (
@@ -128,9 +134,9 @@ export function How() {
               </Reveal>
             )}
             <Reveal at={s.at}>
-              <div style={{ width: 280, height: 300, borderRadius: 32, background: C.card, border: `2px solid ${C.line}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 28, padding: 24, textAlign: "center" }}>
-                {s.icon}
-                <div style={{ fontSize: 34, fontWeight: 600, lineHeight: 1.2 }}>{s.label}</div>
+              <div style={{ width: 280, height: 300, borderRadius: 40, background: TONES[i].bg, color: TONES[i].fg, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 28, padding: 24, textAlign: "center" }}>
+                {s.icon(TONES[i].fg)}
+                <div style={{ fontSize: 34, fontWeight: 800, lineHeight: 1.2 }}>{s.label}</div>
               </div>
             </Reveal>
           </div>
@@ -173,7 +179,7 @@ function CheckRow({ at, children }: { at: number; children: ReactNode }) {
     <Reveal at={at} dx={30} dy={0}>
       <div style={{ display: "flex", alignItems: "center", gap: 30 }}>
         <Check size={66} progress={tick} />
-        <div style={{ fontSize: 64, fontWeight: 600, letterSpacing: -1 }}>{children}</div>
+        <div style={{ fontSize: 64, fontWeight: 800, letterSpacing: -1 }}>{children}</div>
       </div>
     </Reveal>
   );
@@ -192,7 +198,7 @@ function Bubble({ me, children }: { me?: boolean; children: ReactNode }) {
         borderRadius: 44,
         borderBottomRightRadius: me ? 12 : 44,
         borderBottomLeftRadius: me ? 44 : 12,
-        background: me ? C.green : C.card,
+        background: me ? C.lemon : C.card,
         color: me ? C.bg : C.text,
         border: me ? "none" : `2px solid ${C.line}`,
       }}
@@ -236,9 +242,7 @@ export function Handoff() {
           </div>
         </Reveal>
         <Reveal at={2.2}>
-          <Sub color={C.text}>
-            <span style={{ fontSize: 120, fontWeight: 700, letterSpacing: -3 }}>Let&apos;s see it work.</span>
-          </Sub>
+          <Headline size={128}>Let&apos;s see it work.</Headline>
         </Reveal>
       </Stage>
       <div style={{ position: "absolute", inset: 0, background: "#000", opacity: black }} />
