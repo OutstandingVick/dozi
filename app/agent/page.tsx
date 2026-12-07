@@ -33,7 +33,7 @@ export default function AgentPage() {
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="dz-label">ERC-8004 · Agent #{reg.agentId}</p>
-            <h1 className="dz-title mt-2 text-4xl sm:text-5xl">Meet {card.name}, the payout agent</h1>
+            <h1 className="dz-title mt-2 text-3xl sm:text-5xl">Meet {card.name}, the payout agent</h1>
           </div>
           <a href="/agent.json" className="dz-btn-ghost rounded-full">
             View raw JSON <IconArrowUpRight size={15} className="inline-block align-[-2px]" aria-hidden />
@@ -48,7 +48,7 @@ export default function AgentPage() {
             </div>
           </Bento>
           <Bento tone="blue" span={2} title="Identity">
-            <p className="font-display text-5xl font-bold leading-none">#{reg.agentId}</p>
+            <p className="font-display text-4xl font-bold leading-none sm:text-5xl">#{reg.agentId}</p>
             <p className="mt-2 text-sm opacity-80">on Celo&apos;s ERC-8004 identity registry</p>
             <a href={`https://celoscan.io/address/${ADDRESSES.identityRegistry}`} target="_blank" rel="noreferrer" className="mt-auto pt-3 text-sm underline underline-offset-4">
               Registry on Celoscan <IconArrowUpRight size={15} className="inline-block align-[-2px]" aria-hidden />
