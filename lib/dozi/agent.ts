@@ -1,4 +1,4 @@
-import { formatUnits, type Address } from "viem";
+import { formatUnits, parseUnits, type Address } from "viem";
 import { convert, pay, quote, receipt, type Conversion, type PayeeShare, type Payment, type Quote, type Receipt } from "./index";
 import type { DoziPublicClient, TaggedWalletClient } from "./clients";
 import type { ChainId } from "./config";
@@ -63,7 +63,16 @@ export async function checkOrder(deps: AgentDeps, invoice: Invoice, opts: { owne
   const note = await analyzeNote(invoice.customerNote, deps.llm);
   await logEvent(deps.db, invoice.id, note.suspicious ? "note.flagged" : "note.clean", note.suspicious ? note.reasons.join("; ") : "note has no payment instructions", note);
 
+  // Invoices carry the price plus sub-cent dust. If the product's price moved since, its cost sheet
+  // may have too, so the order is no longer the one the customer paid for.
+  const priced = parseUnits(product.priceUsdt, deps.decimals.usdt);
+  const dust = invoice.amountAtomic - priced;
+  const priceGuard: GuardResult = dust >= 0n && dust < 10n ** BigInt(Math.max(deps.decimals.usdt - 2, 0))
+    ? { guard: "product-unchanged", ok: true, detail: `invoice matches the current price ${product.priceUsdt}` }
+    : { guard: "product-unchanged", ok: false, detail: `product price is now ${product.priceUsdt}; the invoice was for a different price, so its cost sheet may have changed` };
+
   const guards: GuardResult[] = [
+    priceGuard,
     checkCostSheet(order, deps.decimals.cngn),
     await checkNotDuplicate(deps.claims, order.orderId),
     await checkPayeesAllowlisted(deps.claims, shares.map((s) => s.address)),
@@ -165,6 +174,13 @@ export async function settleOrder(deps: SettleDeps, invoiceId: string, opts: { o
   const first = await firmQuote();
   if (!isQuote(first)) return first;
   let q = first;
+  // Spend only this order's own payment, never other customers' money in the wallet.
+  if (q.usdtIn > invoice.amountAtomic) {
+    await deps.exec.cancel(q).catch(() => undefined);
+    await transition(deps.db, invoiceId, "paid", "failed");
+    await logEvent(deps.db, invoiceId, "order.failed", `quote needs ${q.usdtIn} atomic USD₮ but this order paid ${invoice.amountAtomic}`);
+    return { invoiceId, status: "failed", reasons: ["conversion costs more than this order's payment"] };
+  }
 
   // Live market reference. With no live source the env fallback is used, and that is logged.
   const reference = await referenceFor(deps.referenceRate, cngnOut);
@@ -355,6 +371,11 @@ export async function resumeOrder(deps: SettleDeps, invoiceId: string): Promise<
 /** Retry every failed order. */
 export async function resumeFailed(deps: SettleDeps): Promise<ProcessResult[]> {
   const out: ProcessResult[] = [];
-  for (const inv of (await listInvoices(deps.db, "failed")).reverse()) out.push(await resumeOrder(deps, inv.id));
+  // Only orders whose swap already landed: their cNGN belongs to them. An order that failed before
+  // converting has no money set aside, so retrying it would spend whatever the wallet holds,
+  // including the next customer's payment. Retry those by hand (scripts/run-order.ts).
+  for (const inv of (await listInvoices(deps.db, "failed")).reverse()) {
+    if (await recordedConversion(deps.db, inv.id)) out.push(await resumeOrder(deps, inv.id));
+  }
   return out;
 }
