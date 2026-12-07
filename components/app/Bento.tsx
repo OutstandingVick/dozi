@@ -31,7 +31,7 @@ export function Bento({
 }) {
   const spans = { 1: "lg:col-span-1", 2: "lg:col-span-2", 3: "lg:col-span-3", 4: "lg:col-span-4", 6: "lg:col-span-6" }[span];
   return (
-    <section className={`flex flex-col rounded-3xl p-5 ${TONES[tone]} ${spans} ${rows === 2 ? "lg:row-span-2" : ""} sm:col-span-2 ${className}`}>
+    <section className={`flex min-w-0 flex-col rounded-3xl p-4 sm:p-5 ${TONES[tone]} ${spans} ${rows === 2 ? "lg:row-span-2" : ""} sm:col-span-2 ${className}`}>
       {(title || action) && (
         <header className="mb-3 flex items-center justify-between gap-3">
           {title && <h2 className="font-mono text-[12px] uppercase tracking-wider opacity-70">{title}</h2>}
