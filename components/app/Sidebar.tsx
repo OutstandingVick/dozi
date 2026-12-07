@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { IconActivity, IconArrowUpRight, IconChartLine, IconLayoutDashboard, IconListDetails, IconPackage, IconPlus, IconUsers } from "@tabler/icons-react";
 
 export const APP_NAV = [
@@ -19,13 +20,18 @@ export const isActive = (path: string, href: string) => (href === "/app" ? path 
 /** Left rail on desktop, scrollable pill row on phones. */
 export function Sidebar() {
   const path = usePathname() ?? "/app";
+  const list = useRef<HTMLUListElement>(null);
+  // On phones the row scrolls sideways: keep the current page's pill in view.
+  useEffect(() => {
+    list.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [path]);
   return (
     <nav aria-label="App" className="lg:w-56 lg:shrink-0">
-      <ul className="flex gap-2 overflow-x-auto pb-1 lg:sticky lg:top-6 lg:flex-col lg:overflow-visible">
+      <ul ref={list} className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:sticky lg:mx-0 lg:px-0 lg:top-6 lg:flex-col lg:overflow-visible">
         {APP_NAV.map((n) => {
           const on = isActive(path, n.href);
           return (
-            <li key={n.href} className="shrink-0">
+            <li key={n.href} className="shrink-0 snap-start">
               <Link
                 href={n.href}
                 aria-current={on ? "page" : undefined}
