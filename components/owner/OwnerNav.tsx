@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { IconAlertTriangle, IconListDetails, IconLock, IconPackage, IconShieldCheck, IconUsers, type Icon } from "@tabler/icons-react";
 
 const ICONS: Record<string, Icon> = {
@@ -16,6 +16,14 @@ const ICONS: Record<string, Icon> = {
 export function OwnerNav({ items, alert }: { items: readonly (readonly [string, string])[]; alert?: string }) {
   const [active, setActive] = useState<string>(items[0]?.[0] ?? "");
 
+  const rail = useRef<HTMLElement>(null);
+  // Keep the highlighted pill visible in the sideways-scrolling row on phones.
+  useEffect(() => {
+    const nav = rail.current;
+    const pill = nav?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (nav && pill) nav.scrollTo({ left: pill.offsetLeft - nav.clientWidth / 2 + pill.clientWidth / 2, behavior: "smooth" });
+  }, [active]);
+
   useEffect(() => {
     const els = items.map(([id]) => document.getElementById(id)).filter((e): e is HTMLElement => !!e);
     const io = new IntersectionObserver(
@@ -30,7 +38,7 @@ export function OwnerNav({ items, alert }: { items: readonly (readonly [string, 
   }, [items]);
 
   return (
-    <nav aria-label="Dashboard sections" className="-mx-4 mt-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6">
+    <nav ref={rail} aria-label="Dashboard sections" className="relative -mx-4 mt-4 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:px-6">
       <ul className="flex gap-2 pb-1">
         {items.map(([id, label]) => {
           const on = active === id;
