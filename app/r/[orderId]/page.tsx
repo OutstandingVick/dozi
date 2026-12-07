@@ -54,7 +54,7 @@ async function Receipt({ params }: { params: Promise<{ orderId: string }> }) {
           <p className="dz-label">
             Receipt · {r.seller} · {new Date(r.settledAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
           </p>
-          <h1 className="dz-title mt-2 text-4xl sm:text-5xl">{r.product}</h1>
+          <h1 className="dz-title mt-2 break-words text-3xl sm:text-5xl">{r.product}</h1>
           <p className="mt-2 font-mono text-xs opacity-60">order {r.orderId}</p>
         </div>
         <span className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium ${r.allTagged ? "bg-lemon text-ink" : "bg-[#ff8f8f] text-ink"}`}>
