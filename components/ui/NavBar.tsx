@@ -17,9 +17,9 @@ export function NavBar({ sticky = true }: { sticky?: boolean } = {}) {
         <Link href="/" aria-label="Dozi home" className="flex items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.svg" alt="" width={36} height={36} className="block" />
-          <span className="font-display text-lg font-bold">Dozi</span>
+          <span className="whitespace-nowrap font-display text-lg font-bold">Dozi</span>
         </Link>
-        <ul className="hidden items-center gap-10 font-display text-[17px] font-medium md:flex">
+        <ul className="hidden items-center gap-10 whitespace-nowrap font-display text-[17px] font-medium lg:flex">
           {LINKS.map((l) => (
             <li key={l.href}>
               <Link href={l.href} className="underline-offset-8 decoration-blue decoration-2 hover:underline">

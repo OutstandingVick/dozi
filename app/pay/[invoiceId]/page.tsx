@@ -67,7 +67,7 @@ async function Invoice({ params }: { params: Promise<{ invoiceId: string }> }) {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="dz-label">Invoice · {invoice.id}</p>
-          <h1 className="dz-title mt-2 text-4xl sm:text-5xl">{product.name}</h1>
+          <h1 className="dz-title mt-2 text-3xl sm:text-5xl">{product.name}</h1>
           {invoice.customerNote && <p className="mt-2 text-sm opacity-60">Note: {invoice.customerNote}</p>}
         </div>
         <span className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium ${status.tone}`}>
@@ -78,8 +78,8 @@ async function Invoice({ params }: { params: Promise<{ invoiceId: string }> }) {
       {invoice.status === "open" ? (
         <BentoGrid>
           <Bento tone="lemon" span={4} title="Send exactly">
-            <p className="font-display text-6xl font-bold leading-none tracking-tight sm:text-7xl">
-              {amount} <span className="text-2xl">USD₮</span>
+            <p className="font-display whitespace-nowrap text-[clamp(2.25rem,11vw,4.5rem)] font-bold leading-none tracking-tight">
+              {amount} <span className="text-lg sm:text-2xl">USD₮</span>
             </p>
             <p className="mt-4 max-w-md text-base">On Celo. The last digits identify your order, so send the exact amount.</p>
             <div className="mt-auto pt-5">
