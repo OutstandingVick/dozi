@@ -6,14 +6,15 @@
 export const FPS = 30;
 
 export const SCENES = [
-  { id: "hook", start: 0, end: 7 },
-  { id: "problem", start: 7, end: 20 },
-  { id: "risk", start: 20, end: 27 },
-  { id: "intro", start: 27, end: 33 },
-  { id: "how", start: 33, end: 50 },
-  { id: "checks", start: 50, end: 63 },
-  { id: "chat", start: 63, end: 70 },
-  { id: "handoff", start: 70, end: 75 },
+  // Measured from public/voiceover.mp3 (73.5 s): each scene starts in the pause before its line.
+  { id: "hook", start: 0, end: 5.9 },
+  { id: "problem", start: 5.9, end: 21.2 },
+  { id: "risk", start: 21.2, end: 26.8 },
+  { id: "intro", start: 26.8, end: 31.5 },
+  { id: "how", start: 31.5, end: 49.1 },
+  { id: "checks", start: 49.1, end: 62.9 },
+  { id: "chat", start: 62.9, end: 70.1 },
+  { id: "handoff", start: 70.1, end: 75 },
 ] as const;
 
 export type SceneId = (typeof SCENES)[number]["id"];

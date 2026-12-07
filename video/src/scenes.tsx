@@ -9,14 +9,14 @@ import { C, MONO } from "./theme";
 export function Hook() {
   return (
     <Stage>
-      <Reveal at={0.3} out={3.2}>
+      <Reveal at={0.2} out={2.9}>
         <Headline>Sold to London.</Headline>
       </Reveal>
       <div style={{ position: "absolute", display: "flex", alignItems: "center", gap: 48 }}>
-        <Reveal at={3.6} dx={-30} dy={0}>
+        <Reveal at={3.2} dx={-30} dy={0}>
           <Dollar size={170} />
         </Reveal>
-        <Reveal at={3.8}>
+        <Reveal at={3.4}>
           <Headline color={C.green}>$45 received.</Headline>
         </Reveal>
       </div>
@@ -28,12 +28,12 @@ export function Hook() {
 const SUPPLIERS = ["Tailor", "Fabric maker", "Farmer / Rider"];
 export function Problem() {
   const f = useCurrentFrame();
-  const clock = interpolate(f, [sec(7), sec(13)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const clock = interpolate(f, [sec(11.6), sec(15.3)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <Stage style={{ gap: 80 }}>
       <div style={{ display: "flex", gap: 40 }}>
         {SUPPLIERS.map((s, i) => (
-          <Reveal key={s} at={0.6 + i * 0.9}>
+          <Reveal key={s} at={1.3 + i * 0.9}>
             <div style={{ width: 420, height: 260, borderRadius: 36, background: C.card, border: `2px solid ${C.line}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 20 }}>
               <Naira size={84} />
               <div style={{ fontSize: 48, fontWeight: 600 }}>
@@ -43,7 +43,7 @@ export function Problem() {
           </Reveal>
         ))}
       </div>
-      <Reveal at={7}>
+      <Reveal at={11.6}>
         <div style={{ display: "flex", alignItems: "center", gap: 40 }}>
           <Clock size={130} progress={clock} />
           <Headline size={96} color={C.muted}>
@@ -74,7 +74,7 @@ export function Risk() {
   return (
     <Stage style={{ gap: 44 }}>
       {RISKS.map((r, i) => (
-        <Struck key={r} at={0.4 + i * 1.6}>
+        <Struck key={r} at={1.1 + i * 1.3}>
           {r}
         </Struck>
       ))}
@@ -87,7 +87,7 @@ export function Intro() {
   const scale = interpolate(useIn(0.2, 0.6), [0, 1], [0.9, 1]);
   return (
     <Stage>
-      <Reveal at={0.2} out={2.6}>
+      <Reveal at={0.1} out={1.2}>
         <div style={{ transform: `scale(${scale})` }}>
           <Headline size={260} color={C.green}>
             Dozi
@@ -95,10 +95,10 @@ export function Intro() {
         </div>
       </Reveal>
       <div style={{ position: "absolute", display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
-        <Reveal at={3}>
+        <Reveal at={1.5}>
           <Headline size={104}>Sell abroad.</Headline>
         </Reveal>
-        <Reveal at={3.4}>
+        <Reveal at={2.4}>
           <Headline size={104} color={C.green}>
             Pay local suppliers instantly.
           </Headline>
@@ -111,10 +111,10 @@ export function Intro() {
 /* 5 · How it works (17s) */
 const STEPS: { label: ReactNode; icon: ReactNode; at: number }[] = [
   { label: <>Customer pays <span style={{ color: C.green }}>USD₮</span></>, icon: <Dollar size={92} />, at: 0.5 },
-  { label: "Dozi splits the order", icon: <Split size={92} />, at: 4 },
-  { label: "Converts on Textile FX", icon: <Swap size={92} />, at: 7.5 },
-  { label: <>Suppliers paid in <span style={{ color: C.gold }}>cNGN</span></>, icon: <Naira size={92} />, at: 10.5 },
-  { label: "Receipt", icon: <Receipt size={92} />, at: 14 },
+  { label: "Dozi splits the order", icon: <Split size={92} />, at: 3.6 },
+  { label: "Converts on Textile FX", icon: <Swap size={92} />, at: 6.8 },
+  { label: <>Suppliers paid in <span style={{ color: C.gold }}>cNGN</span></>, icon: <Naira size={92} />, at: 10.2 },
+  { label: "Receipt", icon: <Receipt size={92} />, at: 15.6 },
 ];
 export function How() {
   return (
@@ -147,6 +147,8 @@ export function How() {
 }
 
 /* 6 · Dozi checks itself (13s) */
+/** When each check is spoken, in seconds from the scene start. */
+const CHECK_AT = [3.3, 4.6, 6.1, 7.4, 10.8];
 const CHECKS = ["Real invoice", "Never paid twice", "Fair rate", "Only listed suppliers", "Scam notes caught"];
 export function Checks() {
   const shield = useIn(0.6, 0.8);
@@ -157,7 +159,7 @@ export function Checks() {
       </Reveal>
       <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
         {CHECKS.map((c, i) => (
-          <CheckRow key={c} at={2.4 + i * 1.8}>
+          <CheckRow key={c} at={CHECK_AT[i]}>
             {c}
           </CheckRow>
         ))}
@@ -208,7 +210,7 @@ export function Chat() {
             <Bubble me>Bill Sarah $45 for the Ankara two-piece</Bubble>
           </div>
         </Reveal>
-        <Reveal at={2.2}>
+        <Reveal at={2.8}>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <Bubble>
               Here&apos;s the pay link. <span style={{ color: C.green, textDecoration: "underline" }}>pay/inv_…</span>
@@ -223,7 +225,7 @@ export function Chat() {
 /* 8 · Handoff (5s) */
 export function Handoff() {
   const f = useCurrentFrame();
-  const black = interpolate(f, [sec(4.2), sec(5)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const black = interpolate(f, [sec(3.8), sec(4.8)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
     <>
       <Stage style={{ gap: 40 }}>
@@ -233,7 +235,7 @@ export function Handoff() {
             Live on Celo mainnet
           </div>
         </Reveal>
-        <Reveal at={1.4}>
+        <Reveal at={2.2}>
           <Sub color={C.text}>
             <span style={{ fontSize: 120, fontWeight: 700, letterSpacing: -3 }}>Let&apos;s see it work.</span>
           </Sub>

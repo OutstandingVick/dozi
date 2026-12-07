@@ -18,14 +18,20 @@ Both tracks are optional; the video renders without them.
 
 ## Matching the timings to your voiceover
 
+The current timings are measured from the included `voiceover.mp3` (73.5 s). If you record a new take, find the pauses with:
+
+```bash
+npx remotion ffmpeg -i public/voiceover.mp3 -af silencedetect=noise=-35dB:d=0.35 -f null - 2>&1 | grep silence_
+```
+
 Every scene's start and end, in seconds, lives in `src/timings.ts`:
 
 ```ts
 export const SCENES = [
-  { id: "hook", start: 0, end: 7 },
-  { id: "problem", start: 7, end: 20 },
+  { id: "hook", start: 0, end: 5.9 },
+  { id: "problem", start: 5.9, end: 21.2 },
   ...
-  { id: "handoff", start: 70, end: 75 },
+  { id: "handoff", start: 70.1, end: 75 },
 ];
 ```
 
