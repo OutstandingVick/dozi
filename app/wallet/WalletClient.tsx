@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useWeb3Auth } from "@web3auth/modal/react";
 import { MakerShell } from "@/components/maker/MakerShell";
 import { useMaker } from "@/components/maker/useMaker";
+import type { EIP1193Provider } from "viem";
+import { SendTokens } from "./SendTokens";
 
 /**
  * A maker's own wallet page. The private key is fetched from the embedded wallet
@@ -44,6 +46,7 @@ function Wallet() {
     <div className="space-y-4">
       <p className="dz-muted">Your payment account</p>
       <p className="dz-mono">{m.address}</p>
+      {m.address && <SendTokens address={m.address} provider={provider as EIP1193Provider | undefined} />}
       {!key ? (
         <button className="dz-btn-ghost w-full py-3" onClick={reveal}>Show private key</button>
       ) : (
