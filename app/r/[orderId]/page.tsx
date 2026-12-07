@@ -64,15 +64,15 @@ async function Receipt({ params }: { params: Promise<{ orderId: string }> }) {
 
       <BentoGrid>
         <Bento tone="blue" span={2} title="Paid by customer">
-          <p className="font-display text-5xl font-bold leading-none">${Number(r.usdtReceived).toFixed(2)}</p>
+          <p className="break-all font-display text-4xl font-bold leading-none sm:text-5xl">${Number(r.usdtReceived).toFixed(2)}</p>
           <p className="mt-auto pt-3 text-sm opacity-80">USD₮ on Celo</p>
         </Bento>
         <Bento tone="lemon" span={2} title="To suppliers">
-          <p className="font-display text-5xl font-bold leading-none">{naira(r.totalNaira)}</p>
+          <p className="break-all font-display text-4xl font-bold leading-none sm:text-5xl">{naira(r.totalNaira)}</p>
           <p className="mt-auto pt-3 text-sm opacity-80">cNGN, locked in DoziClaims until claimed</p>
         </Bento>
         <Bento tone="paper" span={2} title="Rate">
-          <p className="font-display text-5xl font-bold leading-none">{rate(r.rate)}</p>
+          <p className="break-all font-display text-4xl font-bold leading-none sm:text-5xl">{rate(r.rate)}</p>
           <p className="mt-auto pt-3 text-sm opacity-80">
             per $1 on Textile FX
             {r.reference && (
