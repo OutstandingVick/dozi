@@ -120,7 +120,7 @@ export function LegacyClaim({ claimId }: { claimId: string }) {
 
       {info && (
         <>
-          <h1 className="mt-2 dz-title text-5xl">₦{naira}</h1>
+          <h1 className="mt-2 dz-title break-all text-4xl sm:text-5xl">₦{naira}</h1>
           <p className="dz-muted">
             in cNGN, for {short(info.payee)} · locked {new Date(Number(info.createdAt) * 1000).toLocaleDateString()}
           </p>
