@@ -112,7 +112,7 @@ export function GaslessClaim({ claimId }: { claimId: string }) {
           Payment from {info.seller}
           {info.product ? ` · ${info.product}` : ""}
         </p>
-        <h1 className="mt-1 dz-title text-5xl">{naira(info.amount)}</h1>
+        <h1 className="mt-1 dz-title break-all text-4xl sm:text-5xl">{naira(info.amount)}</h1>
         <p className="mt-1 text-sm dz-muted">
           for {info.payeeLabel ?? short(info.payee)} · in cNGN (1 cNGN = ₦1)
         </p>
