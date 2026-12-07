@@ -11,7 +11,7 @@ const TONES: Record<Tone, string> = {
   paper: "bg-paper text-ink",
 };
 
-/** A rounded bento card. `span` sets its width in the 6-column grid on large screens. */
+/** A rounded bento card. `span` sets its width in the 6-column grid on large screens; on tablets wide cards (4+) take the full row and the rest sit two to a row. */
 export function Bento({
   tone = "ink",
   span = 2,
@@ -31,7 +31,7 @@ export function Bento({
 }) {
   const spans = { 1: "lg:col-span-1", 2: "lg:col-span-2", 3: "lg:col-span-3", 4: "lg:col-span-4", 6: "lg:col-span-6" }[span];
   return (
-    <section className={`flex min-w-0 flex-col rounded-3xl p-4 sm:p-5 ${TONES[tone]} ${spans} ${rows === 2 ? "lg:row-span-2" : ""} sm:col-span-2 ${className}`}>
+    <section className={`flex min-w-0 flex-col rounded-3xl p-4 sm:p-5 ${TONES[tone]} ${spans} ${rows === 2 ? "lg:row-span-2" : ""} ${span >= 4 ? "sm:col-span-2" : "sm:col-span-1"} ${className}`}>
       {(title || action) && (
         <header className="mb-3 flex items-center justify-between gap-3">
           {title && <h2 className="font-mono text-[12px] uppercase tracking-wider opacity-70">{title}</h2>}
