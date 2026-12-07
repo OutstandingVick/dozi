@@ -175,8 +175,8 @@ export default function OwnerPage() {
       <AppBar section="Owner" right={`DoziClaims v${ACTIVE.version}`} />
     <main className="mx-auto w-full max-w-6xl pb-24 text-[15px]">
       <header className="sticky top-0 z-10 bg-ink/95 px-4 pt-5 pb-3 backdrop-blur sm:px-6">
-        <div className="flex items-center justify-between gap-3">
-          <div>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0">
             <p className="dz-label">Owner console</p>
             <h1 className="dz-title mt-1 text-3xl sm:text-4xl">Dashboard</h1>
             <a
@@ -189,11 +189,11 @@ export default function OwnerPage() {
             </a>
           </div>
           {!account ? (
-            <button className="dz-btn px-5 py-2.5 text-sm font-semibold" onClick={connect}>
+            <button className="dz-btn shrink-0 whitespace-nowrap px-5 py-2.5 text-sm font-semibold" onClick={connect}>
               Connect wallet
             </button>
           ) : !onCelo ? (
-            <button className="dz-btn-ghost px-3 py-1.5 text-sm" onClick={switchToCelo}>
+            <button className="dz-btn-ghost shrink-0 whitespace-nowrap px-3 py-1.5 text-sm" onClick={switchToCelo}>
               Switch to Celo
             </button>
           ) : (
