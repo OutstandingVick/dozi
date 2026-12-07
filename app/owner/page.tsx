@@ -174,7 +174,7 @@ export default function OwnerPage() {
     <div className="dz-owner min-h-[100svh] w-full bg-ink text-paper">
       <AppBar section="Owner" right={`DoziClaims v${ACTIVE.version}`} />
     <main className="mx-auto w-full max-w-6xl pb-24 text-[15px]">
-      <header className="sticky top-0 z-10 bg-ink/95 px-4 pt-5 pb-3 backdrop-blur sm:px-6">
+      <header className="z-10 bg-ink/95 px-4 pt-5 pb-3 backdrop-blur sm:sticky sm:top-0 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             <p className="dz-label">Owner console</p>
