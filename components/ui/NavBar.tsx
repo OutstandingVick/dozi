@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { IconWallet } from "@tabler/icons-react";
+import { Suspense } from "react";
 import { NavMenu } from "./NavMenu";
 
 const LINKS = [
@@ -30,7 +31,10 @@ export function NavBar({ sticky = true }: { sticky?: boolean } = {}) {
           ))}
         </ul>
         <div className="flex items-center gap-2">
-        <NavMenu links={LINKS} />
+        {/* NavMenu reads the URL, so it streams in rather than blocking prerender. */}
+        <Suspense fallback={<span className="h-11 w-11 lg:hidden" />}>
+          <NavMenu links={LINKS} />
+        </Suspense>
         <Link
           href="/wallet"
           aria-label="My wallet" title="My wallet"
