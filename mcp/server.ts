@@ -1,8 +1,18 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { DOZI_ICON_DATA_URI } from "./icon";
 import { DAILY_SUMMARY } from "./prompts";
 import { SAFEGUARDS, TOOLS, ToolError, type McpDeps } from "./tools";
 
-export const SERVER_INFO = { name: "dozi", version: "0.1.0" };
+export const SERVER_INFO = {
+  name: "dozi",
+  title: "Dozi",
+  version: "0.1.0",
+  websiteUrl: "https://dozipay.vercel.app",
+  icons: [
+    { src: DOZI_ICON_DATA_URI, mimeType: "image/png", sizes: ["96x96"] },
+    { src: "https://dozipay.vercel.app/dozi.png", mimeType: "image/png", sizes: ["512x512"] },
+  ],
+};
 
 export const INSTRUCTIONS =
   "Dozi pays a shop's local suppliers in naira after an overseas customer pays in USD₮. " +
