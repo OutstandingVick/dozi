@@ -110,7 +110,7 @@ export default function Home() {
       <section className="bg-ink text-paper">
         <div className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-8">
           <Label>Before any money moves</Label>
-          <h2 className="mt-4 max-w-2xl font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
+          <h2 className="mt-4 max-w-2xl font-display text-3xl font-bold leading-[1.05] tracking-tight sm:text-5xl">
             Dozi <span className="text-lemon">checks itself.</span>
           </h2>
           <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -144,7 +144,7 @@ export default function Home() {
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-transparent via-blue/20 to-ink/85" />
         <div className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-8">
           <Label>Guardrails</Label>
-          <h2 className="mt-4 max-w-2xl font-display text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+          <h2 className="mt-4 max-w-2xl font-display text-3xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
             Built so it can&apos;t go wrong <span className="text-lemon">quietly.</span>
           </h2>
           <ol className="mt-14 grid gap-px sm:grid-cols-2 lg:grid-cols-3">
