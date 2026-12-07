@@ -19,7 +19,7 @@ export default function DocsLayout({ children }: { children: ReactNode }) {
         <Sidebar />
         <div className="min-w-0 flex-1 overflow-x-clip">
           <Topbar />
-          <main className="mx-auto w-full max-w-[720px] px-6 pb-32 sm:px-10">{children}</main>
+          <main className="mx-auto w-full max-w-[720px] px-5 pb-32 sm:px-10">{children}</main>
         </div>
       </div>
     </div>
