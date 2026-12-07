@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { IconMenu2, IconWallet, IconX } from "@tabler/icons-react";
+import { IconWallet } from "@tabler/icons-react";
+import { NavMenu } from "./NavMenu";
 
 const LINKS = [
   { href: "/app", label: "App" },
@@ -29,24 +30,7 @@ export function NavBar({ sticky = true }: { sticky?: boolean } = {}) {
           ))}
         </ul>
         <div className="flex items-center gap-2">
-        <details className="group relative lg:hidden">
-          <summary
-            aria-label="Menu"
-            className="grid h-11 w-11 cursor-pointer list-none place-items-center rounded-full border-2 border-ink transition hover:bg-lemon [&::-webkit-details-marker]:hidden"
-          >
-            <IconMenu2 size={19} stroke={2.2} className="group-open:hidden" aria-hidden />
-            <IconX size={19} stroke={2.2} className="hidden group-open:block" aria-hidden />
-          </summary>
-          <ul className="absolute right-0 top-14 w-56 rounded-3xl bg-paper p-2 font-display text-[17px] text-ink shadow-[0_12px_40px_rgba(10,26,74,0.45)]">
-            {LINKS.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className="block rounded-2xl px-4 py-3 hover:bg-lemon">
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </details>
+        <NavMenu links={LINKS} />
         <Link
           href="/wallet"
           aria-label="My wallet" title="My wallet"
